@@ -488,7 +488,7 @@ private fun SellerInviteCard(onSellClick: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Pay listing fee via MTN MoMo or Orange Money for CEO approval. Standard 5% partner shop commission applies on completed sales.",
+                    text = "Pay listing fee via MTN MoMo for CEO approval. Standard 5% partner shop commission applies on completed sales.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                 )
