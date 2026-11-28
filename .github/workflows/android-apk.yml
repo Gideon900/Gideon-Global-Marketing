@@ -72,13 +72,16 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.gideonglobal.marketing'"
 
+      - name: Prepare the single named APK file
+        run: cp android-marketplace/app/build/outputs/apk/release/app-release.apk Gideon-Global-Marketing.apk
+
       - name: Publish the single stable APK download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
           name: Gideon Global Marketing — Latest Android App
           target_commitish: main
-          files: android-marketplace/app/build/outputs/apk/release/app-release.apk
+          files: Gideon-Global-Marketing.apk
           fail_on_unmatched_files: true
           overwrite_files: true
           make_latest: true
