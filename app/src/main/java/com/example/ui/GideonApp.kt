@@ -234,7 +234,7 @@ fun GideonApp(
                             putExtra(Intent.EXTRA_SUBJECT, "Gideon Global Marketing")
                             putExtra(
                                 Intent.EXTRA_TEXT,
-                                "Discover Gideon Global Marketing — browse products and property listings, or advertise your business.\n\nGet the app project and latest download here: https://github.com/Gideon900/Gideon-Global-Marketing"
+                                "Discover Gideon Global Marketing — browse land, products and services, or promote your business.\n\nOfficial marketplace and app download: https://gideon900.github.io/Gideon-Global-Marketing/"
                             )
                         }
                         context.startActivity(Intent.createChooser(shareIntent, "Share Gideon Global Marketing"))
