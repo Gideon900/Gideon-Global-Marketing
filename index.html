@@ -32,6 +32,7 @@ const CEO_EMAIL = 'agchu30@gmail.com';
 const CEO_NAME = 'LAGCHU LAGCHU GIDEON';
 const OWNER_PHONE = '+237676831188';
 const WHATSAPP_PHONE_2 = '+237683480584';
+const MOMO_PAYMENT_NUMBER = '+237674813259';
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app, DATABASE_ID);
@@ -78,7 +79,7 @@ async function ensureProfile(user){
  const snap=await getDoc(ref);
  const ceo=isCeo(user);
  if(!snap.exists()){
-  const profile={userId:user.uid,fullName:ceo?CEO_NAME:(user.displayName||user.email?.split('@')[0]||'Marketplace Member').slice(0,80),email:(user.email||'member@gideonglobal.cm').slice(0,120),phone:ceo?OWNER_PHONE+' / '+ORANGE_PHONE:'',role:ceo?'OWNER_ADMIN':'USER',createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+  const profile={userId:user.uid,fullName:ceo?CEO_NAME:(user.displayName||user.email?.split('@')[0]||'Marketplace Member').slice(0,80),email:(user.email||'member@gideonglobal.cm').slice(0,120),phone:ceo?OWNER_PHONE+' / '+WHATSAPP_PHONE_2:'',role:ceo?'OWNER_ADMIN':'USER',createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
   await setDoc(ref,profile);
   return profile;
  }
@@ -189,7 +190,7 @@ $('adForm').addEventListener('submit',async event=>{
    paymentStatus:ceo?'NOT_REQUIRED':'PAYMENT_SUBMITTED',
    paymentMethod:ceo?'Owner Direct':$('paymentMethod').value,
    paymentReference:ceo?'OWNER-OFFICIAL':reference.slice(0,80),
-   payerPhone:ceo?OWNER_PHONE:phone.slice(0,40),
+   payerPhone:ceo?MOMO_PAYMENT_NUMBER:phone.slice(0,40),
    listingFeeXaf:ceo?0:CATEGORY[category].fee,
    commissionRatePercent:ceo?0:5,
    adminNotes:ceo?'Published & approved by CEO '+CEO_NAME:'',
