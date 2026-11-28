@@ -218,7 +218,6 @@ $('adForm').addEventListener('submit',async event=>{
 $('shareBtn').addEventListener('click',shareApp);
 async function shareApp(){
  const data={title:'Gideon Global Marketing',text:'Discover land, products and services and promote your business.',url:location.href};
- if(window.AndroidShare&&typeof window.AndroidShare.share==='function'){window.AndroidShare.share(data.title,data.text,data.url);return;}
  if(navigator.share){try{await navigator.share(data);return;}catch(e){if(e.name==='AbortError')return;}}
  try{await navigator.clipboard.writeText(location.href);alert('Website link copied.');}
  catch(e){prompt('Copy the website link',location.href);}
