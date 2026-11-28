@@ -402,7 +402,7 @@ fun ListingDetailScreen(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "Gideon Global Escrow Guarantee: Funds are held safely via MTN MoMo (${MarketplaceRepository.OWNER_PHONE_PRIMARY}) or Orange Money (${MarketplaceRepository.OWNER_PHONE_SECONDARY}) and only released after handover.",
+                            text = "Gideon Global Escrow Guarantee: Funds are held safely via MTN MoMo (${MarketplaceRepository.OWNER_MOMO_NUMBER}) and only released after handover.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -419,7 +419,7 @@ fun ListingDetailScreen(
         var buyerName by remember { mutableStateOf(userProfile?.fullName ?: "") }
         var buyerEmail by remember { mutableStateOf(userProfile?.email ?: "") }
         var buyerPhone by remember { mutableStateOf(userProfile?.phone ?: "") }
-        var selectedChannel by remember { mutableStateOf("MTN Mobile Money (+237 676 831 188)") }
+        var selectedChannel by remember { mutableStateOf("MTN MoMo (+237 674 813 259)") }
         var paymentRef by remember { mutableStateOf("") }
 
         ModalBottomSheet(
@@ -490,7 +490,7 @@ fun ListingDetailScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val mtn = "MTN Mobile Money (+237 676 831 188)"
                     val orange = "Orange Money (+237 683 480 584)"
-                    listOf("MTN MoMo" to mtn, "Orange Money" to orange).forEach { (shortLabel, full) ->
+                    listOf("MTN MoMo" to mtn).forEach { (shortLabel, full) ->
                         val selected = selectedChannel == full
                         Surface(
                             color = if (selected) GoldBright else MaterialTheme.colorScheme.surfaceVariant,
@@ -536,7 +536,7 @@ fun ListingDetailScreen(
                 OutlinedTextField(
                     value = paymentRef,
                     onValueChange = { paymentRef = it },
-                    label = { Text("MoMo / Orange Transaction ID") },
+                    label = { Text("MTN MoMo Transaction ID") },
                     placeholder = { Text("e.g. MP261119.1422.A10492") },
                     singleLine = true,
                     modifier = Modifier
