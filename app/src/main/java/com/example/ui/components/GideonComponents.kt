@@ -223,7 +223,7 @@ fun OwnerContactStrip(modifier: Modifier = Modifier) {
             ) {
                 QuickActionPill(
                     icon = Icons.Filled.Call,
-                    label = "676 831 188",
+                    label = "WhatsApp 676 831 188",
                     onClick = { Formatters.dialPhone(context, MarketplaceRepository.OWNER_PHONE_PRIMARY) },
                     modifier = Modifier
                         .weight(1f)
@@ -231,7 +231,7 @@ fun OwnerContactStrip(modifier: Modifier = Modifier) {
                 )
                 QuickActionPill(
                     icon = Icons.Filled.Call,
-                    label = "683 480 584",
+                    label = "WhatsApp 683 480 584",
                     onClick = { Formatters.dialPhone(context, MarketplaceRepository.OWNER_PHONE_SECONDARY) },
                     modifier = Modifier
                         .weight(1f)
@@ -379,7 +379,7 @@ fun CeoSignatureFooter(modifier: Modifier = Modifier) {
                 color = Color.White.copy(alpha = 0.85f)
             )
             Text(
-                text = "${MarketplaceRepository.OWNER_PHONE_PRIMARY}  •  ${MarketplaceRepository.OWNER_PHONE_ORANGE_LOCAL}",
+                text = "${MarketplaceRepository.OWNER_PHONE_PRIMARY}  •  ${MarketplaceRepository.OWNER_PHONE_SECONDARY}",
                 style = MaterialTheme.typography.labelSmall,
                 color = GoldBright.copy(alpha = 0.95f)
             )
