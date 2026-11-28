@@ -86,7 +86,7 @@ class MarketplaceRepository(
                 UserAccountEntity(
                     email = OWNER_EMAIL,
                     fullName = CEO_NAME,
-                    phone = "$OWNER_PHONE_PRIMARY / $OWNER_PHONE_ORANGE_LOCAL",
+                    phone = "$OWNER_PHONE_PRIMARY / $OWNER_PHONE_SECONDARY",
                     role = AccountRole.OWNER_ADMIN.name,
                     pinCode = DEFAULT_OWNER_PIN
                 )
@@ -114,7 +114,7 @@ class MarketplaceRepository(
                     paymentStatus = PaymentStatus.NOT_REQUIRED.name,
                     paymentMethod = "Owner Direct",
                     paymentReference = "OWNER-OFFICIAL",
-                    payerPhone = OWNER_PHONE_PRIMARY,
+                    payerPhone = OWNER_MOMO_NUMBER,
                     listingFeeXaf = 0L,
                     adminNotes = "Official Gideon Global Property",
                     createdAtMillis = now - 86_400_000L * 3,
@@ -136,7 +136,7 @@ class MarketplaceRepository(
                     paymentStatus = PaymentStatus.NOT_REQUIRED.name,
                     paymentMethod = "Owner Direct",
                     paymentReference = "OWNER-OFFICIAL",
-                    payerPhone = OWNER_PHONE_SECONDARY,
+                    payerPhone = OWNER_MOMO_NUMBER,
                     listingFeeXaf = 0L,
                     adminNotes = "Official Gideon Global Property",
                     createdAtMillis = now - 86_400_000L * 2,
@@ -178,7 +178,7 @@ class MarketplaceRepository(
                     isOwnerListing = false,
                     approvalStatus = ApprovalStatus.APPROVED.name,
                     paymentStatus = PaymentStatus.PAYMENT_VERIFIED.name,
-                    paymentMethod = "MTN Mobile Money (+237 676 831 188)",
+                    paymentMethod = "MTN MoMo (+237 674 813 259)",
                     paymentReference = "MP261114.0942.B71204",
                     payerPhone = "+237677112233",
                     listingFeeXaf = 15_000L,
@@ -200,8 +200,8 @@ class MarketplaceRepository(
                     isOwnerListing = false,
                     approvalStatus = ApprovalStatus.PENDING_APPROVAL.name,
                     paymentStatus = PaymentStatus.PAYMENT_SUBMITTED.name,
-                    paymentMethod = "Orange Money (+237 683 480 584)",
-                    paymentReference = "OM261116.1018.C90341",
+                    paymentMethod = "MTN MoMo (+237 674 813 259)",
+                    paymentReference = "MP261116.1018.C90341",
                     payerPhone = "+237681994455",
                     listingFeeXaf = 5_000L,
                     adminNotes = "",
@@ -331,7 +331,7 @@ class MarketplaceRepository(
 
         if (!isOwner && paymentReference.trim().length < 4) {
             return Result.failure(
-                IllegalArgumentException("Please enter your Mobile Money / Bank payment transaction reference so CEO $CEO_NAME can approve your advert.")
+                IllegalArgumentException("Please enter your MTN MoMo payment transaction reference so CEO $CEO_NAME can approve your advert.")
             )
         }
 
@@ -356,7 +356,7 @@ class MarketplaceRepository(
             paymentStatus = if (isOwner) PaymentStatus.NOT_REQUIRED.name else PaymentStatus.PAYMENT_SUBMITTED.name,
             paymentMethod = if (isOwner) "Owner Direct" else paymentMethod,
             paymentReference = if (isOwner) "OWNER-OFFICIAL" else paymentReference.trim(),
-            payerPhone = if (isOwner) OWNER_PHONE_PRIMARY else payerPhone.trim(),
+            payerPhone = if (isOwner) OWNER_MOMO_NUMBER else payerPhone.trim(),
             listingFeeXaf = if (isOwner) 0L else category.feeXaf,
             adminNotes = if (isOwner) "Published & approved by CEO $CEO_NAME ($OWNER_EMAIL)" else "",
             createdAtMillis = now,
@@ -462,7 +462,7 @@ class MarketplaceRepository(
         const val OWNER_DISPLAY_NAME = "Gideon Global Marketing"
         const val OWNER_PHONE_PRIMARY = "+237676831188"
         const val OWNER_PHONE_SECONDARY = "+237683480584"
-        const val OWNER_PHONE_ORANGE_LOCAL = "683480584"
+        const val OWNER_MOMO_NUMBER = "+237674813259"
         const val DEFAULT_OWNER_PIN = "2370"
     }
 }
