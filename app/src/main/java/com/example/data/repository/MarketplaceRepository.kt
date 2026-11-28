@@ -225,7 +225,7 @@ class MarketplaceRepository(
                     buyerPhone = "+237699334411",
                     sellerName = OWNER_DISPLAY_NAME,
                     sellerPhone = OWNER_PHONE_PRIMARY,
-                    paymentChannel = "MTN Mobile Money (+237 676 831 188)",
+                    paymentChannel = "MTN MoMo (+237 674 813 259)",
                     buyerPaymentRef = "MP261115.1640.K44102",
                     escrowStatus = EscrowStatus.ESCROW_SECURED.name,
                     deliveryNote = "Payment confirmed by Gideon Global. Ready for insured dispatch to Yaoundé.",
