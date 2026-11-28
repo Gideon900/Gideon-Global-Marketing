@@ -87,39 +87,60 @@ enum class GideonTab(
 
 @Composable
 fun AppNavigation() {
+    val context = LocalContext.current
     val firebaseUser by Firebase.auth.authStateFlow()
         .collectAsStateWithLifecycle(initialValue = Firebase.auth.currentUser)
-
     val activeUser = firebaseUser
-    if (activeUser == null) {
-        GideonAuthScreen()
-    } else {
-        key(activeUser.uid) {
-            val context = LocalContext.current
-            val app = context.applicationContext
-            val isCeoAdmin = activeUser.email.equals(MarketplaceRepository.OWNER_EMAIL, ignoreCase = true) &&
-                activeUser.isEmailVerified
-            val viewModel: MainViewModel = viewModel(
-                key = activeUser.uid,
-                factory = MainViewModel.Factory(
-                    repository = FirestoreMarketplaceRepository(
-                        db = FirebaseFirestore.getInstance(app.getString(R.string.firestore_database_id)),
-                        auth = Firebase.auth,
-                        sessionPreferences = SessionPreferences(app)
-                    ),
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (activeUser == null) {
+            GideonAuthScreen()
+        } else {
+            key(activeUser.uid) {
+                val app = context.applicationContext
+                val isCeoAdmin = activeUser.email.equals(MarketplaceRepository.OWNER_EMAIL, ignoreCase = true) &&
+                    activeUser.isEmailVerified
+                val viewModel: MainViewModel = viewModel(
+                    key = activeUser.uid,
+                    factory = MainViewModel.Factory(
+                        repository = FirestoreMarketplaceRepository(
+                            db = FirebaseFirestore.getInstance(app.getString(R.string.firestore_database_id)),
+                            auth = Firebase.auth,
+                            sessionPreferences = SessionPreferences(app)
+                        ),
+                        currentUserId = activeUser.uid,
+                        currentUserEmail = activeUser.email ?: "",
+                        currentUserDisplayName = activeUser.displayName ?: "",
+                        isCeoAdmin = isCeoAdmin
+                    )
+                )
+                GideonApp(
+                    viewModel = viewModel,
                     currentUserId = activeUser.uid,
                     currentUserEmail = activeUser.email ?: "",
                     currentUserDisplayName = activeUser.displayName ?: "",
                     isCeoAdmin = isCeoAdmin
                 )
-            )
-            GideonApp(
-                viewModel = viewModel,
-                currentUserId = activeUser.uid,
-                currentUserEmail = activeUser.email ?: "",
-                currentUserDisplayName = activeUser.displayName ?: "",
-                isCeoAdmin = isCeoAdmin
-            )
+            }
+        }
+
+        FloatingActionButton(
+            onClick = {
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, "Gideon Global Marketing")
+                    putExtra(
+                        Intent.EXTRA_TEXT,
+                        "Discover Gideon Global Marketing — browse land, products and services, or promote your business.\n\nOfficial marketplace and app download: https://gideon900.github.io/Gideon-Global-Marketing/"
+                    )
+                }
+                context.startActivity(Intent.createChooser(shareIntent, "Share Gideon Global Marketing"))
+            },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 16.dp, bottom = if (activeUser == null) 16.dp else 88.dp)
+        ) {
+            Icon(Icons.Filled.Share, contentDescription = "Share Gideon Global Marketing")
         }
     }
 }
@@ -226,23 +247,6 @@ fun GideonApp(
         Scaffold(
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             contentWindowInsets = WindowInsets.safeDrawing,
-            floatingActionButton = {
-                FloatingActionButton(
-                    onClick = {
-                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_SUBJECT, "Gideon Global Marketing")
-                            putExtra(
-                                Intent.EXTRA_TEXT,
-                                "Discover Gideon Global Marketing — browse land, products and services, or promote your business.\n\nOfficial marketplace and app download: https://gideon900.github.io/Gideon-Global-Marketing/"
-                            )
-                        }
-                        context.startActivity(Intent.createChooser(shareIntent, "Share Gideon Global Marketing"))
-                    }
-                ) {
-                    Icon(Icons.Filled.Share, contentDescription = "Share app")
-                }
-            },
             bottomBar = {
                 if (!useRail) {
                     NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
