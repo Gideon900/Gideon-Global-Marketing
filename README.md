@@ -2,27 +2,37 @@
 
 One connected Cameroon marketplace for land and property, products, services, and business adverts.
 
-## Website
-GitHub Pages: https://gideon900.github.io/Gideon-Global-Marketing/
+## Official website
 
-The website uses the existing Firebase Authentication and Firestore configuration already used by the Android project. Google sign-in is preserved. The Android WebView loads this same website, so the installed app and website share the same listings and approval process. The current advert form accepts a public HTTPS image URL; direct photo upload/storage still needs a configured storage bucket and rules.
+https://gideon900.github.io/Gideon-Global-Marketing/
 
-## Android APK
-The Android WebView project is in `android-marketplace/`. It opens the same live website and supports image selection for advert submissions.
+The website and Android app open the same marketplace and use the same Firebase authentication, listings, and administrator approval process. Google sign-in remains in the website code. The Android app is a WebView client of this same website; it is not a second marketplace.
 
-To build an APK:
-1. Open the **Actions** tab.
-2. Select **Gideon Global Marketing APK Builder**.
-3. Select **Run workflow**.
-4. Wait for the workflow to finish successfully.
-5. Open the completed run and download the artifact named **Gideon-Global-Marketing-APK**.
+## One Android download
 
-The generated APK is a debug build for direct installation/testing. A signed Google Play release is a separate publishing step.
+The website has one Android APK download button. It points to the single stable release asset:
 
-## Website installation
-On Android Chrome, open the website and choose **Install app** or **Add to Home screen** from the browser menu when available.
+https://github.com/Gideon900/Gideon-Global-Marketing/releases/download/android-latest/Gideon-Global-Marketing.apk
+
+The release workflow builds the release APK, verifies its signature and package ID, and replaces that same release asset when a new build is published.
+
+**Package ID:** `com.gideonglobal.marketing`
+
+**Release signing:** The workflow requires the original app keystore. Configure these GitHub Actions repository secrets before a signed release can be published:
+
+- `ANDROID_KEYSTORE_BASE64` — Base64-encoded original .jks/.keystore file
+- `ANDROID_KEY_ALIAS` — key alias
+- `ANDROID_KEYSTORE_PASSWORD` — keystore password
+- `ANDROID_KEY_PASSWORD` — key password
+
+Do not commit the keystore or passwords into the repository. A different signing key may prevent the APK from updating an existing installation.
+
+## One sharing control
+
+The website has one share button. In the Android app it opens the phone's native share sheet; on supported browsers it uses the browser share sheet, with a copy-link fallback.
 
 ## Business contact
+
 - WhatsApp: +237 676 831 188 and +237 683 480 584
 - MTN MoMo payments only: +237 674 813 259
 - Email: agchu30@gmail.com
