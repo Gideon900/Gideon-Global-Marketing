@@ -30,6 +30,17 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Compile-check Android project
+        working-directory: android-marketplace
+        run: gradle --no-daemon clean assembleDebug
+
+      - name: Confirm debug build package ID
+        run: |
+          APK="android-marketplace/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.gideonglobal.marketing'"
+
       - name: Require the original release signing key
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
