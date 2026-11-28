@@ -24,7 +24,7 @@ public class MainActivity extends Activity {
           Intent send = new Intent(Intent.ACTION_SEND);
           send.setType("text/plain");
           send.putExtra(Intent.EXTRA_SUBJECT, title);
-          send.putExtra(Intent.EXTRA_TEXT, text + "\\n" + url);
+          send.putExtra(Intent.EXTRA_TEXT, text + "\n" + url);
           startActivity(Intent.createChooser(send, "Share Gideon Global Marketing"));
         });
       }
