@@ -6,30 +6,28 @@ One connected Cameroon marketplace for land and property, products, services, an
 
 https://gideon900.github.io/Gideon-Global-Marketing/
 
-The website and Android app open the same marketplace and use the same Firebase authentication, listings, and administrator approval process. Google sign-in remains in the website code. The Android app is a WebView client of this same website; it is not a second marketplace.
+The website and the native Android app use the same Firebase project and the same named Firestore database. They share Google accounts, seller profiles, approved listings, pending adverts, and escrow activity. The website reads and writes the same `users`, `listings`, and `escrow_transactions` collections used by the Android app.
 
-## One Android download
+## One Android app and one download
 
-The website has one Android APK download button. It points to the single stable release asset:
+The official Android application is the native Jetpack Compose app in `app/` (not a separate WebView wrapper).
+
+- Package ID: `com.gideonglobal.marketing`
+- Version: `1.1` (version code `2`)
+- The app retains its established Android signing key in the GitHub Actions cache.
+- The build workflow verifies the package ID, version and signing certificate before publishing.
+
+The website has one Android APK download button pointing to the single permanent release asset:
 
 https://github.com/Gideon900/Gideon-Global-Marketing/releases/download/android-latest/Gideon-Global-Marketing.apk
 
-The release workflow builds the release APK, verifies its signature and package ID, and replaces that same release asset when a new build is published.
-
-**Package ID:** `com.gideonglobal.marketing`
-
-**Release signing:** The workflow requires the original app keystore. Configure these GitHub Actions repository secrets before a signed release can be published:
-
-- `ANDROID_KEYSTORE_BASE64` — Base64-encoded original .jks/.keystore file
-- `ANDROID_KEY_ALIAS` — key alias
-- `ANDROID_KEYSTORE_PASSWORD` — keystore password
-- `ANDROID_KEY_PASSWORD` — key password
-
-Do not commit the keystore or passwords into the repository. A different signing key may prevent the APK from updating an existing installation.
+Every successful build replaces that same release asset, so users do not need to choose between different APK links.
 
 ## One sharing control
 
-The website has one share button. In the Android app it opens the phone's native share sheet; on supported browsers it uses the browser share sheet, with a copy-link fallback.
+The website has one share button and the native Android app has one app-wide share button. Both share the official marketplace website:
+
+https://gideon900.github.io/Gideon-Global-Marketing/
 
 ## Business contact
 
