@@ -123,7 +123,7 @@ class MainViewModel(
 
     val commissionSummary: StateFlow<PartnerCommissionSummary> = visibleTransactions
         .map { txs ->
-            val partnerTxs = txs.filter { it.commissionRatePercent > 0L }
+            val partnerTxs = txs.filter { it.commissionRatePercent > 0L && it.escrowStatus == EscrowStatus.COMPLETED_RELEASED.name }
             PartnerCommissionSummary(
                 partnerOrderCount = partnerTxs.size,
                 grossPartnerSalesXaf = partnerTxs.sumOf { it.amountXaf },
