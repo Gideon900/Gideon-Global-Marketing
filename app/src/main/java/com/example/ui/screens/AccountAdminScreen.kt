@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Payment
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.AlertDialog
@@ -133,15 +132,6 @@ fun AccountAdminScreen(
                         context,
                         MarketplaceRepository.OWNER_EMAIL,
                         "Gideon Global Marketing — Partner / Client Support"
-                    )
-                },
-                onShareApp = {
-                    Formatters.shareText(
-                        context,
-                        "Gideon Global Marketing",
-                        "Shop verified land & products or advertise under approval on Gideon Global Marketing!\n" +
-                            "MTN MoMo payments: ${MarketplaceRepository.OWNER_MOMO_NUMBER}\\nWhatsApp support: ${MarketplaceRepository.OWNER_PHONE_PRIMARY} / ${MarketplaceRepository.OWNER_PHONE_SECONDARY}\n" +
-                            "Email: ${MarketplaceRepository.OWNER_EMAIL}"
                     )
                 }
             )
@@ -303,8 +293,7 @@ fun AccountAdminScreen(
 private fun LinkedOwnerIdentityCard(
     onCallPrimary: () -> Unit,
     onCallSecondary: () -> Unit,
-    onEmailOwner: () -> Unit,
-    onShareApp: () -> Unit
+    onEmailOwner: () -> Unit
 ) {
     Surface(
         color = EmeraldDeep,
@@ -373,31 +362,17 @@ private fun LinkedOwnerIdentityCard(
                 }
             }
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Button(
+                onClick = onEmailOwner,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = GoldBright,
+                    contentColor = InkDark
+                ),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Button(
-                    onClick = onEmailOwner,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = GoldBright,
-                        contentColor = InkDark
-                    ),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Filled.Email, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Email Admin")
-                }
-                OutlinedButton(
-                    onClick = onShareApp,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Share App")
-                }
+                Icon(Icons.Filled.Email, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Email Admin")
             }
         }
     }
