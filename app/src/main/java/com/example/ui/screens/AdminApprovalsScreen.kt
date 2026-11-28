@@ -153,7 +153,7 @@ fun AdminApprovalsScreen(
                         color = Color.White.copy(alpha = 0.9f)
                     )
                     Text(
-                        text = "Inspect seller MTN MoMo / Orange Money payment proof and tap Approve or Reject for immediate status updates.",
+                        text = "Inspect the seller's MTN MoMo payment reference and tap Approve or Reject for immediate status updates.",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.8f)
                     )
