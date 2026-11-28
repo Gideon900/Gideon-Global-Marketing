@@ -15,6 +15,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: gideon-global-marketing-android-apk
+  cancel-in-progress: true
+
 jobs:
   build-and-publish:
     name: Build, verify and publish the native marketplace APK
