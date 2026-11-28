@@ -45,7 +45,7 @@ jobs:
           key: gideon-global-marketing-debug-keystore-v1
 
       - name: Build the existing native Android app
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        run: gradle assembleDebug
 
       - name: Verify app package, version and signing certificate
         run: |
