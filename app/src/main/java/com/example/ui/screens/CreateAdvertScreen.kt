@@ -320,7 +320,7 @@ fun CreateAdvertScreen(
                             color = GoldBright
                         )
                         Text(
-                            text = "Send listing fee to Gideon Global Marketing:\n• MTN MoMo: ${MarketplaceRepository.OWNER_PHONE_PRIMARY}\n• Orange Money: ${MarketplaceRepository.OWNER_PHONE_SECONDARY}\n• CEO Approval Desk: ${MarketplaceRepository.OWNER_EMAIL}",
+                            text = "Send listing fee to Gideon Global Marketing:\n• MTN MoMo: ${MarketplaceRepository.OWNER_MOMO_NUMBER}\n• CEO Approval Desk: ${MarketplaceRepository.OWNER_EMAIL}",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.9f)
                         )
