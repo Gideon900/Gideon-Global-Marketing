@@ -103,18 +103,26 @@ class FirestoreMarketplaceRepository(
                     DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
                 )
                 if (existing != null) {
-                    if (isCeo && existing.role != AccountRole.OWNER_ADMIN.name) {
+                    val ceoPhone = "${MarketplaceRepository.OWNER_PHONE_PRIMARY} / ${MarketplaceRepository.OWNER_PHONE_SECONDARY}"
+                    if (isCeo && (
+                            existing.role != AccountRole.OWNER_ADMIN.name ||
+                            existing.fullName != MarketplaceRepository.CEO_NAME ||
+                            existing.phone != ceoPhone
+                        )
+                    ) {
                         docRef.update(
                             mapOf(
                                 "role" to AccountRole.OWNER_ADMIN.name,
                                 "fullName" to MarketplaceRepository.CEO_NAME,
+                                "phone" to ceoPhone,
                                 "updatedAt" to FieldValue.serverTimestamp()
                             )
                         ).await()
                         return Result.success(
                             existing.copy(
                                 role = AccountRole.OWNER_ADMIN.name,
-                                fullName = MarketplaceRepository.CEO_NAME
+                                fullName = MarketplaceRepository.CEO_NAME,
+                                phone = ceoPhone
                             )
                         )
                     }
