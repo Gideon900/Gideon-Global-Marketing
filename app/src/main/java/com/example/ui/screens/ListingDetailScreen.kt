@@ -480,7 +480,7 @@ fun ListingDetailScreen(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "MTN Mobile Money: ${MarketplaceRepository.OWNER_PHONE_PRIMARY}\nOrange Money: ${MarketplaceRepository.OWNER_PHONE_SECONDARY}\nCEO Approval Desk: ${MarketplaceRepository.OWNER_EMAIL}",
+                            text = "MTN MoMo: ${MarketplaceRepository.OWNER_MOMO_NUMBER}\nCEO Approval Desk: ${MarketplaceRepository.OWNER_EMAIL}",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White
                         )
@@ -488,8 +488,7 @@ fun ListingDetailScreen(
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val mtn = "MTN Mobile Money (+237 676 831 188)"
-                    val orange = "Orange Money (+237 683 480 584)"
+                    val mtn = "MTN MoMo (+237 674 813 259)"
                     listOf("MTN MoMo" to mtn).forEach { (shortLabel, full) ->
                         val selected = selectedChannel == full
                         Surface(
