@@ -155,7 +155,7 @@ async function loadActivity(){
   }
   rows.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
   $('myActivity').innerHTML=rows.length?rows.map(t=>`<div class="adrow"><b>${esc(t.listingTitle)}</b><p>Reference: ${esc(t.referenceCode)} · ${money(t.amountXaf)}<br>Status: ${esc(t.escrowStatus)}<br>Payment: ${esc(t.paymentChannel)} · ${esc(t.buyerPaymentRef)}</p></div>`).join(''):'<p class="muted">No purchase or escrow activity yet.</p>';
-  const partnerTxs=rows.filter(t=>Number(t.commissionRatePercent)>0);
+  const partnerTxs=rows.filter(t=>Number(t.commissionRatePercent)>0&&t.escrowStatus==='COMPLETED_RELEASED');
   const gross=partnerTxs.reduce((sum,t)=>sum+Number(t.amountXaf||0),0);
   const commission=partnerTxs.reduce((sum,t)=>sum+Number(t.commissionXaf||0),0);
   const net=partnerTxs.reduce((sum,t)=>sum+Number(t.netSellerPayoutXaf||0),0);
