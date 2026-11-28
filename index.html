@@ -166,13 +166,25 @@ async function loadActivity(){
 }
 async function refreshAccount(){await Promise.all([loadMyListings(),loadActivity(),loadApproved()]);if(isCeo())await loadPending();}
 $('googleLoginBtn').addEventListener('click',async()=>{
- showMessage('loginMsg','Opening secure Google sign-in…');
- try{await signInWithPopup(auth,googleProvider);showMessage('loginMsg','Google sign-in successful.');}
- catch(error){
-  if(['auth/popup-blocked','auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(error.code)){
+ showMessage('loginMsg','Connecting to Google securely…');
+ try{
+  // GitHub Pages on mobile browsers is more reliable with a full-page redirect
+  // than a popup, which may be blocked or prevent the Google account field opening.
+  if(location.hostname==='gideon900.github.io'){
+   await signInWithRedirect(auth,googleProvider);
+   return;
+  }
+  await signInWithPopup(auth,googleProvider);
+  showMessage('loginMsg','Google sign-in successful.');
+ }catch(error){
+  if(['auth/popup-blocked','auth/popup-closed-by-user','auth/cancelled-popup-request','auth/operation-not-supported-in-this-environment'].includes(error.code)){
    try{await signInWithRedirect(auth,googleProvider);return;}catch(redirectError){error=redirectError;}
   }
-  showMessage('loginMsg','Sign-in failed: '+error.message);
+  if(error.code==='auth/unauthorized-domain'){
+   showMessage('loginMsg','Website sign-in is not enabled yet. The website owner must add gideon900.github.io in Firebase Console → Authentication → Settings → Authorized domains.');
+  }else{
+   showMessage('loginMsg','Google sign-in failed ('+(error.code||'unknown')+'): '+error.message);
+  }
  }
 });
 $('signOutBtn').addEventListener('click',()=>signOut(auth));
@@ -238,6 +250,14 @@ onAuthStateChanged(auth,async user=>{
   $('cards').innerHTML='<p class="muted">Database connection failed: '+esc(error.message)+'</p>';
  }
 });
-getRedirectResult(auth).catch(error=>showMessage('loginMsg','Google sign-in: '+error.message));
+getRedirectResult(auth).then(result=>{
+ if(result?.user)showMessage('loginMsg','Google sign-in successful. Welcome '+(result.user.displayName||result.user.email||'back')+'.');
+}).catch(error=>{
+ if(error.code==='auth/unauthorized-domain'){
+  showMessage('loginMsg','Website sign-in is not enabled. Add gideon900.github.io to Firebase Authentication → Settings → Authorized domains.');
+ }else{
+  showMessage('loginMsg','Google sign-in failed ('+(error.code||'unknown')+'): '+error.message);
+ }
+});
 
 </script></body></html>
