@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.webkit.*;
 import android.content.Intent;
 import android.net.Uri;
+import android.webkit.JavascriptInterface;
 
 public class MainActivity extends Activity {
   private WebView web;
@@ -17,6 +18,17 @@ public class MainActivity extends Activity {
     s.setDomStorageEnabled(true);
     s.setLoadsImagesAutomatically(true);
     s.setAllowFileAccess(false);
+    web.addJavascriptInterface(new Object() {
+      @JavascriptInterface public void share(String title, String text, String url) {
+        runOnUiThread(() -> {
+          Intent send = new Intent(Intent.ACTION_SEND);
+          send.setType("text/plain");
+          send.putExtra(Intent.EXTRA_SUBJECT, title);
+          send.putExtra(Intent.EXTRA_TEXT, text + "\\n" + url);
+          startActivity(Intent.createChooser(send, "Share Gideon Global Marketing"));
+        });
+      }
+    }, "AndroidShare");
     web.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
         Uri uri = request.getUrl();
