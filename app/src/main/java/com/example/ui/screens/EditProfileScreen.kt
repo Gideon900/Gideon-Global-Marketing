@@ -205,7 +205,7 @@ fun EditProfileScreen(
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(
-                                text = "Your shop name and Mobile Money number appear on advert submissions and buyer escrow payouts.",
+                                text = "Your shop name and WhatsApp contact number appear on adverts so buyers can reach you.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -623,7 +623,7 @@ private fun ProfileAdvertStatusCard(
                     text = if (listing.isOwnerListing) {
                         "CEO Direct Listing • 0% partner commission"
                     } else {
-                        "Payment: ${listing.paymentMethod.ifBlank { "MTN / Orange Money" }} • " +
+                        "Payment: ${listing.paymentMethod.ifBlank { "MTN MoMo" }} • " +
                             "Ref: ${listing.paymentReference.ifBlank { "Pending" }} • " +
                             "Fee: ${Formatters.formatPrice(listing.listingFeeXaf, currencyCode)} • " +
                             "${listing.commissionRatePercent}% partner commission"
