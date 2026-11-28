@@ -84,9 +84,9 @@ async function ensureProfile(user){
   return profile;
  }
  const existing=snap.data();
- if(ceo && (existing.role!=='OWNER_ADMIN'||existing.fullName!==CEO_NAME)){
-  await updateDoc(ref,{role:'OWNER_ADMIN',fullName:CEO_NAME,updatedAt:serverTimestamp()});
-  return {...existing,role:'OWNER_ADMIN',fullName:CEO_NAME};
+  if(ceo && (existing.role!=='OWNER_ADMIN'||existing.fullName!==CEO_NAME||existing.phone!==OWNER_PHONE+' / '+WHATSAPP_PHONE_2)){
+   const phone=OWNER_PHONE+' / '+WHATSAPP_PHONE_2; await updateDoc(ref,{role:'OWNER_ADMIN',fullName:CEO_NAME,phone,updatedAt:serverTimestamp()});
+   return {...existing,role:'OWNER_ADMIN',fullName:CEO_NAME,phone:OWNER_PHONE+' / '+WHATSAPP_PHONE_2};
  }
  return existing;
 }
