@@ -140,7 +140,7 @@ fun AccountAdminScreen(
                         context,
                         "Gideon Global Marketing",
                         "Shop verified land & products or advertise under approval on Gideon Global Marketing!\n" +
-                            "MTN MoMo: ${MarketplaceRepository.OWNER_PHONE_PRIMARY} / Orange: ${MarketplaceRepository.OWNER_PHONE_SECONDARY}\n" +
+                            "MTN MoMo payments: ${MarketplaceRepository.OWNER_MOMO_NUMBER}\\nWhatsApp support: ${MarketplaceRepository.OWNER_PHONE_PRIMARY} / ${MarketplaceRepository.OWNER_PHONE_SECONDARY}\n" +
                             "Email: ${MarketplaceRepository.OWNER_EMAIL}"
                     )
                 }
@@ -191,7 +191,7 @@ fun AccountAdminScreen(
                     EmptyStateCard(
                         icon = Icons.Filled.CheckCircle,
                         title = "All Seller Adverts Reviewed",
-                        subtitle = "New partner shop adverts with MTN MoMo or Orange Money payment references will appear here for your approval."
+                        subtitle = "New partner shop adverts with MTN MoMo payment references will appear here for your approval."
                     )
                 }
             } else {
@@ -342,7 +342,7 @@ private fun LinkedOwnerIdentityCard(
                         color = Color.White.copy(alpha = 0.9f)
                     )
                     Text(
-                        text = "MTN MoMo: ${MarketplaceRepository.OWNER_PHONE_PRIMARY} • Orange: 683 480 584",
+                        text = "MTN MoMo payment: ${MarketplaceRepository.OWNER_MOMO_NUMBER}",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.88f)
                     )
@@ -360,7 +360,7 @@ private fun LinkedOwnerIdentityCard(
                 ) {
                     Icon(Icons.Filled.Call, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("MTN 676 831 188", maxLines = 1)
+                    Text("WhatsApp 676 831 188", maxLines = 1)
                 }
                 OutlinedButton(
                     onClick = onCallSecondary,
@@ -369,7 +369,7 @@ private fun LinkedOwnerIdentityCard(
                 ) {
                     Icon(Icons.Filled.Call, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Orange 683 480 584", maxLines = 1)
+                    Text("WhatsApp 683 480 584", maxLines = 1)
                 }
             }
 
@@ -557,7 +557,7 @@ private fun MobileMoneyPaymentDeskCard() {
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Verified MTN Mobile Money & Orange Desk",
+                    text = "Verified MTN MoMo Payment Desk",
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
