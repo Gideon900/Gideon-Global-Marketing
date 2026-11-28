@@ -131,7 +131,7 @@ class FirestoreMarketplaceRepository(
             val resolvedEmail = email.trim().ifBlank { "member@gideonglobal.cm" }.take(120)
             val resolvedRole = if (isCeo) AccountRole.OWNER_ADMIN.name else AccountRole.USER.name
             val resolvedPhone = if (isCeo) {
-                "${MarketplaceRepository.OWNER_PHONE_PRIMARY} / ${MarketplaceRepository.OWNER_PHONE_ORANGE_LOCAL}"
+                "${MarketplaceRepository.OWNER_PHONE_PRIMARY} / ${MarketplaceRepository.OWNER_PHONE_SECONDARY}"
             } else {
                 phone.trim().take(40)
             }
@@ -225,7 +225,7 @@ class FirestoreMarketplaceRepository(
                     "paymentStatus" to PaymentStatus.NOT_REQUIRED.name,
                     "paymentMethod" to "Owner Direct",
                     "paymentReference" to "OWNER-OFFICIAL",
-                    "payerPhone" to MarketplaceRepository.OWNER_PHONE_PRIMARY,
+                    "payerPhone" to MarketplaceRepository.OWNER_MOMO_NUMBER,
                     "listingFeeXaf" to 0L,
                     "commissionRatePercent" to 0L,
                     "adminNotes" to "Published & approved by CEO ${MarketplaceRepository.CEO_NAME}",
@@ -249,7 +249,7 @@ class FirestoreMarketplaceRepository(
                     "paymentStatus" to PaymentStatus.NOT_REQUIRED.name,
                     "paymentMethod" to "Owner Direct",
                     "paymentReference" to "OWNER-OFFICIAL",
-                    "payerPhone" to MarketplaceRepository.OWNER_PHONE_SECONDARY,
+                    "payerPhone" to MarketplaceRepository.OWNER_MOMO_NUMBER,
                     "listingFeeXaf" to 0L,
                     "commissionRatePercent" to 0L,
                     "adminNotes" to "Published & approved by CEO ${MarketplaceRepository.CEO_NAME}",
@@ -451,7 +451,7 @@ class FirestoreMarketplaceRepository(
         }
         if (!isOwner && trimmedPayRef.length < 4) {
             return Result.failure(
-                IllegalArgumentException("Enter your MTN MoMo / Orange Money payment transaction reference so CEO ${MarketplaceRepository.CEO_NAME} can approve your advert.")
+                IllegalArgumentException("Enter your MTN MoMo payment transaction reference so CEO ${MarketplaceRepository.CEO_NAME} can approve your advert.")
             )
         }
 
@@ -483,7 +483,7 @@ class FirestoreMarketplaceRepository(
             "paymentStatus" to if (isOwner) PaymentStatus.NOT_REQUIRED.name else PaymentStatus.PAYMENT_SUBMITTED.name,
             "paymentMethod" to (if (isOwner) "Owner Direct" else paymentMethod).take(80),
             "paymentReference" to (if (isOwner) "OWNER-OFFICIAL" else trimmedPayRef).take(80),
-            "payerPhone" to (if (isOwner) MarketplaceRepository.OWNER_PHONE_PRIMARY else payerPhone.trim()).take(40),
+            "payerPhone" to (if (isOwner) MarketplaceRepository.OWNER_MOMO_NUMBER else payerPhone.trim()).take(40),
             "listingFeeXaf" to if (isOwner) 0L else category.feeXaf,
             "commissionRatePercent" to commissionRate,
             "adminNotes" to if (isOwner) "Published & approved by CEO ${MarketplaceRepository.CEO_NAME}" else "",
@@ -600,7 +600,7 @@ class FirestoreMarketplaceRepository(
             return Result.failure(IllegalArgumentException("Enter a valid phone number"))
         }
         if (buyerPaymentRef.trim().length < 4) {
-            return Result.failure(IllegalArgumentException("Enter your MoMo / Orange payment transaction reference"))
+            return Result.failure(IllegalArgumentException("Enter your MTN MoMo payment transaction reference"))
         }
 
         val breakdown = calculateCommission(
@@ -630,7 +630,7 @@ class FirestoreMarketplaceRepository(
             "paymentChannel" to paymentChannel.take(80),
             "buyerPaymentRef" to buyerPaymentRef.trim().take(80),
             "escrowStatus" to EscrowStatus.ESCROW_PENDING_VERIFY.name,
-            "deliveryNote" to "Awaiting Gideon Global escrow verification (${MarketplaceRepository.OWNER_PHONE_PRIMARY}).",
+            "deliveryNote" to "Awaiting Gideon Global escrow verification via MTN MoMo ${MarketplaceRepository.OWNER_MOMO_NUMBER}.",
             "createdAt" to FieldValue.serverTimestamp(),
             "updatedAt" to FieldValue.serverTimestamp()
         )
