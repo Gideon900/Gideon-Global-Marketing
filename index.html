@@ -54,7 +54,7 @@ function showMessage(id,message){const el=$(id);if(el)el.textContent=message;}
 function money(value){return Number(value||0).toLocaleString('en-US')+' FCFA';}
 function dateText(value){try{return value?.toDate?value.toDate().toLocaleString():'';}catch{return '';}}
 const DRAWABLE_IMAGES={'drawable://img_land_estate':'https://raw.githubusercontent.com/Gideon900/Gideon-Global-Marketing/main/app/src/main/res/drawable-nodpi/img_land_estate.jpg','drawable://img_products_showcase':'https://raw.githubusercontent.com/Gideon900/Gideon-Global-Marketing/main/app/src/main/res/drawable-nodpi/img_products_showcase.jpg','drawable://img_hero_gideon':'https://raw.githubusercontent.com/Gideon900/Gideon-Global-Marketing/main/app/src/main/res/drawable-nodpi/img_hero_gideon.jpg','drawable://img_verified_seal':'https://raw.githubusercontent.com/Gideon900/Gideon-Global-Marketing/main/app/src/main/res/drawable-nodpi/img_verified_seal.jpg'};
-function safeImage(uri){if(typeof uri!=='string')return '';return /^https?:\\/\\//i.test(uri)?uri:(DRAWABLE_IMAGES[uri]||'');}
+function safeImage(uri){if(typeof uri!=='string')return '';if(uri.startsWith('https://')||uri.startsWith('http://'))return uri;return DRAWABLE_IMAGES[uri]||'';}
 function updateAuthUI(){
  const signed=!!currentUser;
  $('adminLogin').classList.toggle('hidden',signed);
