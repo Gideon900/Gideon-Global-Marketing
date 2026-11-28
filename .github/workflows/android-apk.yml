@@ -33,12 +33,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android 36 SDK and build tools
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
-
       - name: Set up Gradle 9.9.2
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -57,8 +51,8 @@ jobs:
         run: |
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
-          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
           "$AAPT" dump badging "$APK" | grep -F "package: name='com.gideonglobal.marketing' versionCode='2' versionName='1.1'"
           CERT="$("$APKSIGNER" verify --print-certs "$APK")"
           echo "$CERT"
