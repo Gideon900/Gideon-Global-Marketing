@@ -95,7 +95,7 @@ fun CreateAdvertScreen(
     var contactPhone by remember(userProfile?.phone) { mutableStateOf(userProfile?.phone ?: "") }
     var pickedImageUri by remember { mutableStateOf("") }
 
-    var paymentMethod by remember { mutableStateOf("MTN Mobile Money (+237 676 831 188)") }
+    var paymentMethod by remember { mutableStateOf("MTN MoMo (+237 674 813 259)") }
     var paymentRef by remember { mutableStateOf("") }
     var payerPhone by remember(userProfile?.phone) { mutableStateOf(userProfile?.phone ?: "") }
     var formError by remember { mutableStateOf<String?>(null) }
@@ -124,7 +124,7 @@ fun CreateAdvertScreen(
                 text = if (isCeoAdmin) {
                     "Signed in as CEO ${MarketplaceRepository.CEO_NAME} (${MarketplaceRepository.OWNER_EMAIL}). Your land & product listings go live immediately with 0% commission."
                 } else {
-                    "Pay the advert fee via MTN MoMo or Orange Money, then submit your payment reference for CEO ${MarketplaceRepository.CEO_NAME} approval."
+                    "Pay the advert fee via MTN MoMo only, then submit your transaction reference for CEO ${MarketplaceRepository.CEO_NAME} approval."
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -326,16 +326,10 @@ fun CreateAdvertScreen(
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(
-                                onClick = { Formatters.dialPhone(context, MarketplaceRepository.OWNER_PHONE_PRIMARY) },
+                                onClick = { Formatters.dialPhone(context, MarketplaceRepository.OWNER_MOMO_NUMBER) },
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = GoldBright)
                             ) {
                                 Text("Call MTN")
-                            }
-                            OutlinedButton(
-                                onClick = { Formatters.dialPhone(context, MarketplaceRepository.OWNER_PHONE_SECONDARY) },
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = GoldBright)
-                            ) {
-                                Text("Call Orange")
                             }
                         }
                     }
@@ -349,7 +343,7 @@ fun CreateAdvertScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    listOf("MTN MoMo" to mtn, "Orange Money" to orange).forEach { (shortLabel, full) ->
+                    listOf("MTN MoMo" to mtn).forEach { (shortLabel, full) ->
                         val selected = paymentMethod == full
                         Surface(
                             color = if (selected) GoldBright else MaterialTheme.colorScheme.surfaceVariant,
@@ -438,7 +432,7 @@ fun CreateAdvertScreen(
                         location.trim().length < 2 -> formError = "Please enter the city or location"
                         description.trim().length < 10 -> formError = "Please add a helpful description"
                         !isCeoAdmin && paymentRef.trim().length < 4 -> {
-                            formError = "Enter your MTN MoMo / Orange Money transaction reference ID so CEO ${MarketplaceRepository.CEO_NAME} can approve your advert"
+                            formError = "Enter your MTN MoMo transaction reference ID so CEO ${MarketplaceRepository.CEO_NAME} can approve your advert"
                         }
                         else -> {
                             formError = null
