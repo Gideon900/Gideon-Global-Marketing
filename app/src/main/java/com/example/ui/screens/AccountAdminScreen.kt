@@ -538,8 +538,8 @@ private fun MobileMoneyPaymentDeskCard() {
                 )
             }
             Text(
-                text = "• MTN Mobile Money: ${MarketplaceRepository.OWNER_PHONE_PRIMARY}\n" +
-                    "• Orange Money: ${MarketplaceRepository.OWNER_PHONE_SECONDARY} (683480584)\n" +
+                text = "• MTN MoMo: ${MarketplaceRepository.OWNER_MOMO_NUMBER}\n" +
+                    "• WhatsApp support: ${MarketplaceRepository.OWNER_PHONE_PRIMARY} / ${MarketplaceRepository.OWNER_PHONE_SECONDARY}\n" +
                     "• Approval Email: ${MarketplaceRepository.OWNER_EMAIL}\n" +
                     "All partner seller listing fees and escrow deposits are verified by CEO ${MarketplaceRepository.CEO_NAME} before advert publication or payout release.",
                 style = MaterialTheme.typography.bodySmall,
