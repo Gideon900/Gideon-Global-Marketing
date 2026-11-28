@@ -78,3 +78,5 @@ jobs:
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+# Re-run the final Android build after the installation compatibility review.
