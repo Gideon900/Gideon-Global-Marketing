@@ -168,12 +168,8 @@ async function refreshAccount(){await Promise.all([loadMyListings(),loadActivity
 $('googleLoginBtn').addEventListener('click',async()=>{
  showMessage('loginMsg','Connecting to Google securely…');
  try{
-  // GitHub Pages on mobile browsers is more reliable with a full-page redirect
-  // than a popup, which may be blocked or prevent the Google account field opening.
-  if(location.hostname==='gideon900.github.io'){
-   await signInWithRedirect(auth,googleProvider);
-   return;
-  }
+  // Prefer popup on GitHub Pages: redirect sign-in can loop on mobile browsers
+  // when the Firebase auth helper is treated as third-party storage.
   await signInWithPopup(auth,googleProvider);
   showMessage('loginMsg','Google sign-in successful.');
  }catch(error){
