@@ -18,7 +18,7 @@
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(registrations=>registrations.forEach(registration=>registration.unregister())).catch(console.warn);}</script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, browserLocalPersistence, setPersistence, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -94,7 +94,7 @@ async function ensureProfile(user){
 }
 function renderApproved(){
  const q=$('search').value.trim().toLowerCase(),cat=$('filter').value;
- const rows=approvedListings.filter(a=>(cat==='all'||a.category===cat)&&[a.title,a.description,a.location,CATEGORY[a.category]?.label||a.category].join(' ').toLowerCase().includes(q));
+ const rows=approvedListings.filter(a=>!(/nissan\\s+leaf|redesigned\\s+2026/i.test(String(a.description||'')))&&(cat==='all'||a.category===cat)&&[a.title,a.description,a.location,CATEGORY[a.category]?.label||a.category].join(' ').toLowerCase().includes(q));
  $('cards').innerHTML=rows.length?rows.map(a=>{
   const image=safeImage(a.imageUri), phone=(a.sellerPhone||OWNER_PHONE).replace(/\D/g,'');
   return `<article class="card listing">${image?`<img src="${esc(image)}" alt="${esc(a.title)}" loading="lazy">`:'<div class="icon" style="padding:24px">📦</div>'}<div class="body"><span class="tag">${esc(CATEGORY[a.category]?.label||a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.description)}<br>📍 ${esc(a.location)}</p><div class="price">${money(a.priceXaf)}</div><p class="help">Seller: ${esc(a.sellerName)}</p><a class="btn" href="https://wa.me/${phone}?text=${encodeURIComponent('Hello, I am interested in '+a.title+'. Please share details.')}" target="_blank" rel="noopener">WhatsApp enquiry</a></div></article>`;
@@ -166,21 +166,29 @@ async function loadActivity(){
 }
 async function refreshAccount(){await Promise.all([loadMyListings(),loadActivity(),loadApproved()]);if(isCeo())await loadPending();}
 $('googleLoginBtn').addEventListener('click',async()=>{
- showMessage('loginMsg','Connecting to Google securely…');
+ const button=$('googleLoginBtn');
+ button.disabled=true;
+ showMessage('loginMsg','Opening Google sign-in…');
  try{
-  // Prefer popup on GitHub Pages: redirect sign-in can loop on mobile browsers
-  // when the Firebase auth helper is treated as third-party storage.
+  // Keep the user in this page: popup sign-in avoids the redirect loop seen
+  // on some Android browsers when third-party redirect storage is blocked.
+  await setPersistence(auth,browserLocalPersistence);
   await signInWithPopup(auth,googleProvider);
-  showMessage('loginMsg','Google sign-in successful.');
+  showMessage('loginMsg','Google sign-in complete. Loading your marketplace account…');
  }catch(error){
-  if(['auth/popup-blocked','auth/popup-closed-by-user','auth/cancelled-popup-request','auth/operation-not-supported-in-this-environment'].includes(error.code)){
-   try{await signInWithRedirect(auth,googleProvider);return;}catch(redirectError){error=redirectError;}
-  }
-  if(error.code==='auth/unauthorized-domain'){
-   showMessage('loginMsg','Website sign-in is not enabled yet. The website owner must add gideon900.github.io in Firebase Console → Authentication → Settings → Authorized domains.');
+  console.error('Google sign-in error:',error);
+  const code=error.code||'unknown';
+  if(code==='auth/unauthorized-domain'){
+   showMessage('loginMsg','This website domain is not authorized. In Firebase Console → Authentication → Settings → Authorized domains, add gideon900.github.io, then reload this page.');
+  }else if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment'){
+   showMessage('loginMsg','Your browser blocked the Google sign-in window. Open this website directly in Chrome (not inside WhatsApp or Facebook), allow pop-ups, then try again.');
+  }else if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request'){
+   showMessage('loginMsg','The Google sign-in window was closed before completion. Tap Continue with Google and finish the sign-in once.');
   }else{
-   showMessage('loginMsg','Google sign-in failed ('+(error.code||'unknown')+'): '+error.message);
+   showMessage('loginMsg','Google sign-in failed ('+code+'): '+(error.message||'Please try again in Chrome.'));
   }
+ }finally{
+  button.disabled=false;
  }
 });
 $('signOutBtn').addEventListener('click',()=>signOut(auth));
@@ -246,14 +254,7 @@ onAuthStateChanged(auth,async user=>{
   $('cards').innerHTML='<p class="muted">Database connection failed: '+esc(error.message)+'</p>';
  }
 });
-getRedirectResult(auth).then(result=>{
- if(result?.user)showMessage('loginMsg','Google sign-in successful. Welcome '+(result.user.displayName||result.user.email||'back')+'.');
-}).catch(error=>{
- if(error.code==='auth/unauthorized-domain'){
-  showMessage('loginMsg','Website sign-in is not enabled. Add gideon900.github.io to Firebase Authentication → Settings → Authorized domains.');
- }else{
-  showMessage('loginMsg','Google sign-in failed ('+(error.code||'unknown')+'): '+error.message);
- }
-});
+// Redirect-based sign-in is intentionally disabled to prevent repeat sign-in loops on mobile browsers.
+
 
 </script></body></html>
