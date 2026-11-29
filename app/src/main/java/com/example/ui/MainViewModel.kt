@@ -145,9 +145,8 @@ class MainViewModel(
             ).onFailure { err ->
                 _events.emit(err.localizedMessage ?: "Failed to load account profile")
             }
-            if (isCeoAdmin) {
-                repository.seedOfficialCatalogIfEmpty()
-            }
+            // Do not publish sample/demo inventory automatically in the live marketplace.
+            // Only adverts intentionally submitted by the CEO or sellers should appear.
         }
     }
 
