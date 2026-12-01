@@ -268,4 +268,13 @@ onAuthStateChanged(auth,async user=>{
 // Redirect-based sign-in is intentionally disabled to prevent repeat sign-in loops on mobile browsers.
 
 
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .then(function (registration) { console.log('Monetag service worker active:', registration.scope); })
+      .catch(function (error) { console.error('Monetag service worker registration failed:', error); });
+  });
+}
 </script></body></html>
