@@ -16,6 +16,18 @@
 .travel-ad span{position:relative;z-index:1;padding:16px;font-weight:bold;font-size:18px}
 @media(prefers-reduced-motion:reduce){.fly-plane{animation:none;right:8%;opacity:1}.travel-ad img{transition:none}}
 .logoimg{width:100%;height:180px;object-fit:contain;background:#f1f5f2}@media(max-width:700px){header{position:static}nav{gap:10px}.adgrid,.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.tools{flex-direction:column}.tools select{max-width:none}.hero{padding:55px 6%}}
+
+/* Homepage transport motion strip */
+.transport-strip{background:#062d24;color:#fff;padding:13px 0 17px;overflow:hidden;border-top:3px solid var(--gold);border-bottom:3px solid var(--gold)}
+.transport-title{text-align:center;color:#f4d58b;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.road-window{height:64px;position:relative;overflow:hidden;background:linear-gradient(to bottom,transparent 0 68%,#26352e 68% 100%)}
+.road-window:after{content:"";position:absolute;left:0;right:0;bottom:8px;border-bottom:2px dashed #f8e6ae;opacity:.85}
+.road-vehicle{position:absolute;bottom:9px;left:-130px;font-size:43px;line-height:1;filter:drop-shadow(0 3px 2px #0006);animation:driveAcross 16s linear infinite}
+.road-vehicle.v2{animation-delay:4s;font-size:38px;bottom:10px}
+.road-vehicle.v3{animation-delay:8s;font-size:42px}
+.road-vehicle.v4{animation-delay:12s;font-size:35px}
+@keyframes driveAcross{from{transform:translateX(-140px)}to{transform:translateX(calc(100vw + 160px))}}
+@media(prefers-reduced-motion:reduce){.road-vehicle{animation:none;left:12%;}.road-vehicle.v2,.road-vehicle.v3,.road-vehicle.v4{display:none}}
 </style><script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
   (function () {
       var script = document.createElement("script");
@@ -30,6 +42,12 @@
 <header><div class="brand">GIDEON <b>GLOBAL</b> MARKETING</div><nav><a href="#services">Services</a><a href="#marketplace">Marketplace</a><a href="#advertise">Advertise</a><a href="#admin">Sign in / CEO</a><a href="#account">Account</a><a href="#travel">Travel & bookings</a><a href="#affiliates">Affiliate partners</a><a href="#android">Android app</a><a href="#contact">Contact</a></nav></header>
 <main>
 <section class="hero"><div><div class="eyebrow">Cameroon • Online marketplace</div><h1>Find opportunities.<br>Promote your business.</h1><p>Discover land and property, products and services. Browse approved adverts or submit your own business advert for review.</p><a class="btn" href="#marketplace">Explore marketplace</a><a class="btn outline" href="#advertise">Submit an advert</a></div></section>
+<section class="transport-strip" aria-label="Moving transport showcase">
+ <div class="transport-title">Move with opportunity · Travel · Transport · Business</div>
+ <div class="road-window" aria-hidden="true">
+  <span class="road-vehicle">🚗</span><span class="road-vehicle v2">🚕</span><span class="road-vehicle v3">🚌</span><span class="road-vehicle v4">🏍️</span>
+ </div>
+</section>
 <section id="services"><div class="wrap"><div class="heading"><h2>What you can find here</h2><p>One place to discover opportunities and promote approved adverts.</p></div><div class="grid"><article class="card"><div class="icon">🏡</div><h3>Land & property</h3><p>Explore property opportunities in Buea, Tiko, Limbe and beyond. Verify documents independently.</p></article><article class="card"><div class="icon">🛍️</div><h3>Products</h3><p>Discover footwear, fashion and useful products offered by sellers.</p></article><article class="card"><div class="icon">🧰</div><h3>Services</h3><p>Find services and business offers in one place.</p></article><article class="card"><div class="icon">📣</div><h3>Advertise</h3><p>Submit an advert for review. Publication requires administrator approval.</p></article></div></div></section>
 <section class="soft"><div class="wrap"><div class="heading"><h2>How it works</h2><p>Browse opportunities, contact the seller, or submit your own advert.</p></div><div class="grid"><article class="card"><h3>1. Explore</h3><p>Search approved products, property and services.</p></article><article class="card"><h3>2. Make contact</h3><p>Speak directly with the advertiser to confirm details before payment.</p></article><article class="card"><h3>3. Advertise</h3><p>Send your advert and wait for approval before it appears publicly.</p></article></div></div></section>
 <section class="market" id="marketplace"><div class="wrap"><div class="heading"><div class="eyebrow">LIVE MARKETPLACE</div><h2>Approved listings</h2><p>Sign in with Google to browse the same approved listings used by the Android app.</p></div><div class="tools"><input id="search" placeholder="Search listings…"><select id="filter"><option value="all">All categories</option><option value="LAND">Land & Property</option><option value="ELECTRONICS">Electronics</option><option value="VEHICLES">Vehicles</option><option value="HOME">Home & Living</option><option value="FASHION">Fashion & Luxury</option><option value="AGRICULTURE">Agriculture & Goods</option><option value="SERVICES">Business Services</option></select></div><div class="grid" id="cards"><p class="muted">Loading approved adverts…</p></div><div class="notice">Always verify land ownership, seller identity, product details and payment instructions independently before transacting.</div></div></section>
