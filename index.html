@@ -286,32 +286,41 @@ async function refreshAccount(){await Promise.all([loadMyListings(),loadActivity
 $('googleLoginBtn').addEventListener('click',async()=>{
  const button=$('googleLoginBtn');
  button.disabled=true;
- showMessage('loginMsg','Opening Google sign-in…');
+ button.textContent='Connecting to Google…';
+ showMessage('loginMsg','Connecting to Google. Please wait; this page will return here after sign-in.');
  try{
-  // Keep the user in this page: popup sign-in avoids the redirect loop seen
-  // on some Android browsers when third-party redirect storage is blocked.
   await setPersistence(auth,browserLocalPersistence);
+  // Mobile browsers often block Google pop-up windows. Use a full-page
+  // redirect on phones, and a popup on desktop.
+  const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if(isMobile){
+   await signInWithRedirect(auth,googleProvider);
+   return;
+  }
   await signInWithPopup(auth,googleProvider);
   showMessage('loginMsg','Google sign-in complete. Loading your marketplace account…');
  }catch(error){
   console.error('Google sign-in error:',error);
   const code=error.code||'unknown';
+  let message='Google sign-in failed ('+code+'): '+(error.message||'Please try again.');
   if(code==='auth/unauthorized-domain'){
-   showMessage('loginMsg','This website domain is not authorized. In Firebase Console → Authentication → Settings → Authorized domains, add gideon900.github.io, then reload this page.');
-  }else if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment'){
-   showMessage('loginMsg','Popup blocked. Switching to secure Google sign-in…');
-   try{await signInWithRedirect(auth,googleProvider);}catch(redirectError){
-    console.error('Google redirect sign-in error:',redirectError);
-    showMessage('loginMsg','Google sign-in could not open ('+(redirectError.code||'unknown')+'). Open this site in Chrome and check Firebase Authorized domains includes gideon900.github.io.');
-   }
+   message='Website domain not authorized. Add gideon900.github.io in Firebase Console → Authentication → Settings → Authorized domains.';
   }else if(code==='auth/invalid-api-key'||code==='auth/api-key-not-valid'){
-   showMessage('loginMsg','Firebase rejected the website API key. The Firebase project owner must check Project settings → General → Web app configuration and API key restrictions. This cannot be repaired by changing the sign-in button.');
+   message='Firebase rejected the website API key. Check the Web app API key in Firebase Project settings and its API restrictions.';
+  }else if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment'){
+   try{
+    showMessage('loginMsg','Opening secure Google sign-in…');
+    await signInWithRedirect(auth,googleProvider);
+    return;
+   }catch(redirectError){
+    console.error('Google redirect sign-in error:',redirectError);
+    message='Google sign-in could not open ('+(redirectError.code||'unknown')+'): '+(redirectError.message||'Check Firebase authorized domains and try Chrome.');
+   }
   }else if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request'){
-   showMessage('loginMsg','The Google sign-in window was closed before completion. Tap Continue with Google and finish the sign-in once.');
-  }else{
-   showMessage('loginMsg','Google sign-in failed ('+code+'): '+(error.message||'Please try again in Chrome.'));
+   message='Google sign-in was closed before completion. Tap Continue with Google and finish signing in.';
   }
- }finally{
+  showMessage('loginMsg',message);
+  button.textContent='Continue with Google';
   button.disabled=false;
  }
 });
