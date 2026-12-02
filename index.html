@@ -291,20 +291,16 @@ $('googleLoginBtn').addEventListener('click',async()=>{
  showMessage('loginMsg','Connecting to Google. Please wait; this page will return here after sign-in.');
  try{
   await setPersistence(auth,browserLocalPersistence);
-  // Start the Google flow directly from the user's tap. A popup is tried
-  // first on mobile Chrome; if the browser blocks it, fall back to redirect.
-  try {
-   await signInWithPopup(auth,googleProvider);
-   showMessage('loginMsg','Google sign-in complete. Loading your marketplace account…');
-  } catch (popupError) {
-   if (popupError.code==='auth/popup-blocked' ||
-       popupError.code==='auth/operation-not-supported-in-this-environment') {
-    showMessage('loginMsg','Opening secure Google sign-in…');
-    await signInWithRedirect(auth,googleProvider);
-    return;
-   }
-   throw popupError;
+  // Mobile browsers handle Firebase Google sign-in more reliably with a
+  // full-page redirect. Keep popup sign-in for desktop browsers.
+  const isMobileBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (isMobileBrowser) {
+   showMessage('loginMsg','Opening secure Google sign-in. Complete the Google step, then you will return here automatically…');
+   await signInWithRedirect(auth,googleProvider);
+   return;
   }
+  await signInWithPopup(auth,googleProvider);
+  showMessage('loginMsg','Google sign-in complete. Loading your marketplace account…');
  }catch(error){
   console.error('Google sign-in error:',error);
   const code=error.code||'unknown';
