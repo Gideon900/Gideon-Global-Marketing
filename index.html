@@ -196,14 +196,11 @@ $('googleLoginBtn').addEventListener('click',async()=>{
  showMessage('loginMsg','Connecting to Google. Please wait; this page will return here after sign-in.');
  try{
   await setPersistence(auth,browserLocalPersistence);
-  // Android Chrome and installed webviews are more reliable with a full-page
-  // redirect than a popup. Desktop browsers continue to use the popup flow.
-  const isMobileBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  if(isMobileBrowser){
-   showMessage('loginMsg','Opening secure Google sign-in…');
-   await signInWithRedirect(auth,googleProvider);
-   return;
-  }
+  // Use a user-initiated popup on mobile and desktop. This avoids losing
+  // the Firebase redirect result when the browser returns from Google on
+  // cross-origin GitHub Pages hosting. If the popup is blocked, the catch
+  // handler below still falls back to the redirect flow.
+  showMessage('loginMsg','Opening Google sign-in…');
   await signInWithPopup(auth,googleProvider);
   showMessage('loginMsg','Google sign-in complete. Loading your marketplace account…');
  }catch(error){
@@ -483,12 +480,13 @@ onAuthStateChanged(auth, user=>{
    showMessage('loginMsg','You are signed in. Some marketplace data could not load: '+(error.message||error));
  });
 });
-// Complete a redirect sign-in only when the popup was blocked and redirect fallback was used.
+// Complete redirect sign-in only when the popup fallback was required.
 getRedirectResult(auth).then(result=>{
  if(result&&result.user)showMessage('loginMsg','Google sign-in complete. Loading your marketplace account…');
 }).catch(error=>{
  console.error('Google redirect result error:',error);
- showMessage('loginMsg','Google sign-in could not finish ('+(error.code||'unknown')+'): '+(error.message||'Please retry in Chrome.'));
+ const code=error.code||'unknown';
+ showMessage('loginMsg','Google return error ('+code+'): '+(error.message||'Please retry in Chrome.'));
 });
 
 
