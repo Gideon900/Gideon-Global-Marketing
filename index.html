@@ -28,6 +28,30 @@
   <h2>✈️ Travel & Online Bookings</h2>
   <p>Plan your journey and stay connected wherever you travel. Choose a trusted travel partner below.</p>
  </div>
+ <div class="panel" style="margin-bottom:20px">
+  <h3>Search flights</h3>
+  <p class="help">Enter your trip details here, then continue to Kiwi.com to check live fares and complete your booking.</p>
+  <form id="flightSearch" class="formgrid">
+   <div class="field"><label>From (city or airport)</label><input id="flightFrom" required placeholder="e.g. Douala (DLA)"></div>
+   <div class="field"><label>To (city or airport)</label><input id="flightTo" required placeholder="e.g. Amsterdam (AMS)"></div>
+   <div class="field"><label>Departure date</label><input id="flightDate" type="date" required></div>
+   <div class="field"><label>Return date (optional)</label><input id="returnDate" type="date"></div>
+   <div class="field"><label>Passengers</label><select id="flightPassengers"><option>1 adult</option><option>2 adults</option><option>3 adults</option><option>4 adults</option><option>5 adults</option><option>2 adults, 1 child</option><option>2 adults, 2 children</option><option>2 adults, 3 children</option></select></div>
+   <div class="field"><label>Trip type</label><select id="flightTrip"><option value="round">Return</option><option value="oneway">One way</option></select></div>
+   <div class="field full"><button class="btn" type="submit">Continue to flight search</button><p id="flightSearchNote" class="help" role="status">Your search details will be shown so you can enter them on Kiwi.com. Live fares and booking are provided by Kiwi.com.</p></div>
+  </form>
+ </div>
+ <div class="panel" style="margin-bottom:20px">
+  <h3>Search hotels & stays</h3>
+  <p class="help">Choose your destination and dates, then continue to Klook to explore available travel stays and experiences.</p>
+  <form id="hotelSearch" class="formgrid">
+   <div class="field"><label>Destination</label><input id="hotelDestination" required placeholder="e.g. Douala, Paris, Dubai"></div>
+   <div class="field"><label>Check-in</label><input id="hotelCheckin" type="date" required></div>
+   <div class="field"><label>Check-out</label><input id="hotelCheckout" type="date" required></div>
+   <div class="field"><label>Guests</label><select id="hotelGuests"><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5 guests</option><option>2 adults, 1 child</option><option>2 adults, 2 children</option></select></div>
+   <div class="field full"><button class="btn" type="submit">Continue to hotel & travel search</button><p id="hotelSearchNote" class="help" role="status">Klook opens in a new tab. Confirm accommodation availability and final prices with the partner before booking.</p></div>
+  </form>
+ </div>
  <div class="grid">
   <article class="card listing">
    <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=85" alt="Passenger airplane flying above the clouds" loading="lazy">
@@ -275,6 +299,25 @@ $('adForm').addEventListener('submit',async event=>{
   await Promise.all([loadApproved(),loadMyListings()]);if(isCeo())await loadPending();
  }catch(error){console.error(error);showMessage('submitMsg','Submission failed: '+error.message);}
  finally{button.disabled=false;}
+});
+// Travel search forms collect trip details on this site, then open the tracked partner destinations.
+$('flightSearch').addEventListener('submit',event=>{
+ event.preventDefault();
+ const from=$('flightFrom').value.trim(),to=$('flightTo').value.trim(),date=$('flightDate').value,ret=$('returnDate').value;
+ if(ret && ret<date){showMessage('flightSearchNote','Return date must be on or after the departure date.');return;}
+ const details='Flight search: '+from+' to '+to+'; departure '+date+(ret?'; return '+ret:'; one way')+'; passengers '+$('flightPassengers').value+'.';
+ showMessage('flightSearchNote',details+' Kiwi.com will open in a new tab. Enter these details there to see live fares and finish your booking.');
+ try{navigator.clipboard?.writeText(details).catch(()=>{});}catch(e){}
+ window.open('https://kiwi.tpk.lu/OsyqiFsk','_blank','noopener');
+});
+$('hotelSearch').addEventListener('submit',event=>{
+ event.preventDefault();
+ const destination=$('hotelDestination').value.trim(),checkin=$('hotelCheckin').value,checkout=$('hotelCheckout').value;
+ if(checkout<=checkin){showMessage('hotelSearchNote','Check-out date must be after check-in date.');return;}
+ const details='Hotel search: '+destination+'; check-in '+checkin+'; check-out '+checkout+'; guests '+$('hotelGuests').value+'.';
+ showMessage('hotelSearchNote',details+' Klook will open in a new tab. Check its current accommodation offers and enter these details there.');
+ try{navigator.clipboard?.writeText(details).catch(()=>{});}catch(e){}
+ window.open('https://tp.media/r?campaign_id=137&marker=815142&p=4110&trs=609847&u=https%3A%2F%2Fklook.com','_blank','noopener');
 });
 $('shareBtn').addEventListener('click',shareApp);
 async function shareApp(){
