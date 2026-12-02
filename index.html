@@ -202,7 +202,8 @@ $('googleLoginBtn').addEventListener('click',async()=>{
   // handler below still falls back to the redirect flow.
   showMessage('loginMsg','Opening Google sign-in…');
   await signInWithPopup(auth,googleProvider);
-  showMessage('loginMsg','Google sign-in complete. Loading your marketplace account…');
+  // Do not overwrite the onAuthStateChanged account status here. Firebase may have
+  // already opened the account while the popup promise was resolving.
  }catch(error){
   console.error('Google sign-in error:',error);
   const code=error.code||'unknown';
