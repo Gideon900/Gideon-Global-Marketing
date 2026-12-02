@@ -136,7 +136,7 @@
 <!-- Monetag service worker is served from /sw.js. Do not unregister it here. -->
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, browserLocalPersistence, setPersistence, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, browserLocalPersistence, setPersistence, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -299,7 +299,13 @@ $('googleLoginBtn').addEventListener('click',async()=>{
   if(code==='auth/unauthorized-domain'){
    showMessage('loginMsg','This website domain is not authorized. In Firebase Console → Authentication → Settings → Authorized domains, add gideon900.github.io, then reload this page.');
   }else if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment'){
-   showMessage('loginMsg','Your browser blocked the Google sign-in window. Open this website directly in Chrome (not inside WhatsApp or Facebook), allow pop-ups, then try again.');
+   showMessage('loginMsg','Popup blocked. Switching to secure Google sign-in…');
+   try{await signInWithRedirect(auth,googleProvider);}catch(redirectError){
+    console.error('Google redirect sign-in error:',redirectError);
+    showMessage('loginMsg','Google sign-in could not open ('+(redirectError.code||'unknown')+'). Open this site in Chrome and check Firebase Authorized domains includes gideon900.github.io.');
+   }
+  }else if(code==='auth/invalid-api-key'||code==='auth/api-key-not-valid'){
+   showMessage('loginMsg','Firebase rejected the website API key. The Firebase project owner must check Project settings → General → Web app configuration and API key restrictions. This cannot be repaired by changing the sign-in button.');
   }else if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request'){
    showMessage('loginMsg','The Google sign-in window was closed before completion. Tap Continue with Google and finish the sign-in once.');
   }else{
@@ -391,7 +397,13 @@ onAuthStateChanged(auth,async user=>{
   $('cards').innerHTML='<p class="muted">Database connection failed: '+esc(error.message)+'</p>';
  }
 });
-// Redirect-based sign-in is intentionally disabled to prevent repeat sign-in loops on mobile browsers.
+// Complete a redirect sign-in only when the popup was blocked and redirect fallback was used.
+getRedirectResult(auth).then(result=>{
+ if(result&&result.user)showMessage('loginMsg','Google sign-in complete. Loading your marketplace account…');
+}).catch(error=>{
+ console.error('Google redirect result error:',error);
+ showMessage('loginMsg','Google sign-in could not finish ('+(error.code||'unknown')+'): '+(error.message||'Please retry in Chrome.'));
+});
 
 
 </script>
