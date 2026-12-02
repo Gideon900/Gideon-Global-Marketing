@@ -160,6 +160,9 @@ googleProvider.setCustomParameters({prompt:'select_account'});
 
 // Attach Google sign-in immediately after Firebase Auth initializes. This keeps
 // unrelated page setup (Firestore widgets/forms) from preventing the login button.
+const $ = id => document.getElementById(id);
+
+// Register sign-in as soon as Firebase Auth and the DOM helper are ready.
 $('googleLoginBtn').dataset.authHandlerReady='true';
 $('googleLoginBtn').addEventListener('click',async()=>{
  const button=$('googleLoginBtn');
@@ -198,7 +201,7 @@ $('googleLoginBtn').addEventListener('click',async()=>{
  }
 });
 
-const $ = id => document.getElementById(id);
+
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATEGORY = {
  LAND:{label:'Land & Property',fee:15000}, ELECTRONICS:{label:'Electronics',fee:5000},
