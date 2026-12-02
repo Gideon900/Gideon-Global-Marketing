@@ -428,40 +428,54 @@ function withDatabaseTimeout(promise, label, milliseconds=15000){
   new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timed out after '+Math.round(milliseconds/1000)+' seconds. Check the Firestore database ID, network access and Firestore rules.')),milliseconds))
  ]);
 }
-onAuthStateChanged(auth, async user=>{
+onAuthStateChanged(auth, user=>{
  const run = ++authHydrationRun;
- currentUser=user;currentProfile=null;updateAuthUI();
+ currentUser=user;
+ currentProfile=null;
+ updateAuthUI();
+
  if(!user){
   approvedListings=[];
   $('cards').innerHTML='<p class="muted">Sign in with Google to securely browse approved listings.</p>';
   showMessage('loginMsg','You are signed out. Sign in with Google to continue.');
+  $('googleLoginBtn').disabled=false;
   return;
  }
- showMessage('loginMsg','Google sign-in successful. Connecting to your marketplace account…');
- $('googleLoginBtn').textContent='Google connected';
+
+ // Match the Android app: Firebase Authentication opens the account immediately.
+ // Firestore profile creation and marketplace streams run afterwards in the background.
+ $('googleLoginBtn').textContent='Signed in with Google';
  $('googleLoginBtn').disabled=false;
- try{
-  currentProfile=await withDatabaseTimeout(ensureProfile(user),'Marketplace profile lookup');
+ $('profileName').textContent=user.displayName || user.email?.split('@')[0] || 'Marketplace member';
+ $('profileEmail').textContent=user.email || '';
+ $('profileRole').textContent=isCeo(user)?'CEO OWNER ADMIN':'REGISTERED MEMBER';
+ $('adminStatus').textContent='Signed in as '+(user.email||'Google user')+(isCeo(user)?' · CEO Approval Studio':' · Customer / Seller account');
+ $('adminLogin').classList.add('hidden');
+ $('adminPanel').classList.toggle('hidden',!isCeo(user));
+ $('accountGuest').classList.add('hidden');
+ $('accountPanel').classList.remove('hidden');
+ showMessage('loginMsg','Google sign-in successful as '+(user.email||'Google user')+'. Your account is open; syncing your marketplace profile…');
+
+ // This is the same users/{uid} profile path and field structure used by
+ // FirestoreMarketplaceRepository.ensureUserProfile() in the Android app.
+ withDatabaseTimeout(ensureProfile(user),'Marketplace profile sync',12000).then(profile=>{
   if(run!==authHydrationRun || auth.currentUser?.uid!==user.uid)return;
+  currentProfile=profile;
   updateAuthUI();
-  showMessage('loginMsg','Signed in successfully as '+(user.email||'Google user')+'. Loading marketplace activity…');
-  // Do not hold the sign-in screen open while listings and activity load.
-  refreshAccount().then(()=>{
-   if(run===authHydrationRun && auth.currentUser?.uid===user.uid)
-    showMessage('loginMsg','Your marketplace account is ready.');
-  }).catch(error=>{
-   console.error('Marketplace data loading error:',error);
-   if(run===authHydrationRun)
-    showMessage('loginMsg','Signed in, but some marketplace data could not load: '+(error.message||error));
-  });
-  if(!isCeo()){$('adminLogin').classList.add('hidden');$('adminPanel').classList.add('hidden');}
- }catch(error){
-  console.error('Marketplace account loading error:',error);
-  if(run!==authHydrationRun)return;
-  updateAuthUI();
-  showMessage('loginMsg','Google sign-in succeeded, but the marketplace profile could not load: '+(error.message||error));
-  $('cards').innerHTML='<p class="muted">Your Google account is signed in. Marketplace profile error: '+esc(error.message||error)+'</p>';
- }
+  showMessage('loginMsg','Your Google account and marketplace profile are connected.');
+ }).catch(error=>{
+  console.error('Marketplace profile sync error:',error);
+  if(run!==authHydrationRun || auth.currentUser?.uid!==user.uid)return;
+  // Do not sign the user out or block the account screen when Firestore rules,
+  // connectivity, or the named database prevent profile sync.
+  showMessage('loginMsg','Google sign-in is successful. Profile sync needs attention: '+(error.message||error));
+ });
+
+ refreshAccount().catch(error=>{
+  console.error('Marketplace data loading error:',error);
+  if(run===authHydrationRun && auth.currentUser?.uid===user.uid)
+   showMessage('loginMsg','You are signed in. Some marketplace data could not load: '+(error.message||error));
+ });
 });
 // Complete a redirect sign-in only when the popup was blocked and redirect fallback was used.
 getRedirectResult(auth).then(result=>{
