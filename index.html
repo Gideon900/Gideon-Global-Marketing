@@ -420,18 +420,47 @@ async function shareApp(){
  try{await navigator.clipboard.writeText(location.href);alert('Website link copied.');}
  catch(e){prompt('Copy the website link',location.href);}
 }
-onAuthStateChanged(auth,async user=>{
+// Keep authentication responsive even if a Firestore request is slow or blocked.
+let authHydrationRun = 0;
+function withDatabaseTimeout(promise, label, milliseconds=15000){
+ return Promise.race([
+  promise,
+  new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timed out after '+Math.round(milliseconds/1000)+' seconds. Check the Firestore database ID, network access and Firestore rules.')),milliseconds))
+ ]);
+}
+onAuthStateChanged(auth, async user=>{
+ const run = ++authHydrationRun;
  currentUser=user;currentProfile=null;updateAuthUI();
- if(!user){approvedListings=[];$('cards').innerHTML='<p class="muted">Sign in with Google to securely browse approved listings.</p>';return;}
+ if(!user){
+  approvedListings=[];
+  $('cards').innerHTML='<p class="muted">Sign in with Google to securely browse approved listings.</p>';
+  showMessage('loginMsg','You are signed out. Sign in with Google to continue.');
+  return;
+ }
+ showMessage('loginMsg','Google sign-in successful. Connecting to your marketplace account…');
+ $('googleLoginBtn').textContent='Google connected';
+ $('googleLoginBtn').disabled=false;
  try{
-  currentProfile=await ensureProfile(user);
+  currentProfile=await withDatabaseTimeout(ensureProfile(user),'Marketplace profile lookup');
+  if(run!==authHydrationRun || auth.currentUser?.uid!==user.uid)return;
   updateAuthUI();
-  await refreshAccount();
+  showMessage('loginMsg','Signed in successfully as '+(user.email||'Google user')+'. Loading marketplace activity…');
+  // Do not hold the sign-in screen open while listings and activity load.
+  refreshAccount().then(()=>{
+   if(run===authHydrationRun && auth.currentUser?.uid===user.uid)
+    showMessage('loginMsg','Your marketplace account is ready.');
+  }).catch(error=>{
+   console.error('Marketplace data loading error:',error);
+   if(run===authHydrationRun)
+    showMessage('loginMsg','Signed in, but some marketplace data could not load: '+(error.message||error));
+  });
   if(!isCeo()){$('adminLogin').classList.add('hidden');$('adminPanel').classList.add('hidden');}
  }catch(error){
-  console.error(error);
-  showMessage('loginMsg','Your Google account is signed in, but the marketplace database could not be reached: '+error.message);
-  $('cards').innerHTML='<p class="muted">Database connection failed: '+esc(error.message)+'</p>';
+  console.error('Marketplace account loading error:',error);
+  if(run!==authHydrationRun)return;
+  updateAuthUI();
+  showMessage('loginMsg','Google sign-in succeeded, but the marketplace profile could not load: '+(error.message||error));
+  $('cards').innerHTML='<p class="muted">Your Google account is signed in. Marketplace profile error: '+esc(error.message||error)+'</p>';
  }
 });
 // Complete a redirect sign-in only when the popup was blocked and redirect fallback was used.
