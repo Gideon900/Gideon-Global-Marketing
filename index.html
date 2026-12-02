@@ -482,7 +482,10 @@ onAuthStateChanged(auth, user=>{
 });
 // Complete redirect sign-in only when the popup fallback was required.
 getRedirectResult(auth).then(result=>{
- if(result&&result.user)showMessage('loginMsg','Google sign-in complete. Loading your marketplace account…');
+ // Auth state is handled by onAuthStateChanged above. Do not overwrite its
+ // account/profile status with an older redirect-loading message: this promise
+ // can resolve after the account screen has already opened.
+ if(result&&result.user)console.info('Google redirect sign-in completed for',result.user.email||result.user.uid);
 }).catch(error=>{
  console.error('Google redirect result error:',error);
  const code=error.code||'unknown';
