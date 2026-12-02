@@ -291,14 +291,8 @@ $('googleLoginBtn').addEventListener('click',async()=>{
  showMessage('loginMsg','Connecting to Google. Please wait; this page will return here after sign-in.');
  try{
   await setPersistence(auth,browserLocalPersistence);
-  // Mobile browsers handle Firebase Google sign-in more reliably with a
-  // full-page redirect. Keep popup sign-in for desktop browsers.
-  const isMobileBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  if (isMobileBrowser) {
-   showMessage('loginMsg','Opening secure Google sign-in. Complete the Google step, then you will return here automatically…');
-   await signInWithRedirect(auth,googleProvider);
-   return;
-  }
+  // Use the Google popup consistently on desktop and mobile.
+  // Only fall back to redirect if the browser explicitly blocks the popup.
   await signInWithPopup(auth,googleProvider);
   showMessage('loginMsg','Google sign-in complete. Loading your marketplace account…');
  }catch(error){
