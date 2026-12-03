@@ -228,8 +228,9 @@ $('googleLoginBtn').addEventListener('click',async()=>{
  button.textContent='Connecting to Google…';
  showMessage('loginMsg','Connecting to Google. Please wait; this page will return here after sign-in.');
  try{
-  // Persistence is prepared before the click, so this await should already be resolved.
-  const persistenceMode = await authPersistenceReady;
+  // The button is enabled only after persistence is ready. Do not await anything
+  // before opening the popup: Android browsers require the popup to be opened
+  // directly inside the user's tap gesture.
   showMessage('loginMsg','Opening Google sign-in securely…');
   const credential = await signInWithPopup(auth,googleProvider);
   if (credential?.user) {
