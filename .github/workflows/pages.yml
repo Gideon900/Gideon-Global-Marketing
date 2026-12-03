@@ -30,6 +30,9 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+          name: website-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: website-${{ github.run_id }}-${{ github.run_attempt }}
