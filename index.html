@@ -158,44 +158,7 @@ setTimeout(function () {
   }
 }, 10000);
 </script>
-<script>
-/* Web-only emergency sign-in fallback: catches taps if the main Firebase module
-   failed to load, without changing or touching the Android app. */
-(function(){
-  document.addEventListener('click', async function(event){
-    var button=event.target && event.target.closest ? event.target.closest('#googleLoginBtn') : null;
-    if(!button || button.dataset.authHandlerReady==='true') return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    var status=document.getElementById('loginMsg');
-    function say(t){ if(status) status.textContent=t; }
-    button.disabled=true; button.textContent='Connecting to Google…';
-    say('Loading secure Google sign-in…');
-    try{
-      var appMod=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');
-      var authMod=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
-      var config={
-        apiKey:'AIzaSyB0a7H56jjzJIjXzk1NB0crM9TFbPHQPWA',
-        authDomain:'gen-lang-client-0229422047.firebaseapp.com',
-        projectId:'gen-lang-client-0229422047',
-        storageBucket:'gen-lang-client-0229422047.firebasestorage.app',
-        messagingSenderId:'969614876632'
-      };
-      var app=appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(config);
-      var auth=authMod.getAuth(app);
-      var provider=new authMod.GoogleAuthProvider();
-      provider.setCustomParameters({prompt:'select_account'});
-      try{ await authMod.setPersistence(auth,authMod.browserLocalPersistence); }catch(e){}
-      say('Opening Google sign-in securely…');
-      await authMod.signInWithRedirect(auth,provider);
-    }catch(error){
-      console.error('Emergency website Google sign-in failed:',error);
-      say('Google sign-in could not start ('+(error.code||'module-load')+'): '+(error.message||'Please open this page in Chrome and try again.'));
-      button.disabled=false; button.textContent='Continue with Google';
-    }
-  }, true);
-})();
-</script>
+
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence, browserNonePersistence } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -281,11 +244,8 @@ $('googleLoginBtn').addEventListener('click',async()=>{
   // before opening the popup: Android browsers require the popup to be opened
   // directly inside the user's tap gesture.
   showMessage('loginMsg','Opening Google sign-in securely…');
-  // Full-page redirect is more reliable than pop-ups on Android browsers.
-  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-    await signInWithRedirect(auth,googleProvider);
-    return;
-  }
+  // Use popup sign-in on all devices. Redirect sign-in can lose OAuth
+  // state in storage-partitioned Android in-app browsers.
   const credential = await signInWithPopup(auth,googleProvider);
   if (credential?.user) {
     showMessage('loginMsg','Google sign-in successful as '+(credential.user.email||'Google user')+'. Opening your marketplace account…');
@@ -300,13 +260,7 @@ $('googleLoginBtn').addEventListener('click',async()=>{
   }else if(code==='auth/invalid-api-key'||code==='auth/api-key-not-valid'){
    message='Firebase rejected the website API key. Check the Web app API key in Firebase Project settings and its API restrictions.';
   }else if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment'){
-   message='The Google sign-in pop-up was blocked. Switching to secure redirect sign-in…';
-   showMessage('loginMsg',message);
-   try { await signInWithRedirect(auth,googleProvider); return; }
-   catch(redirectError) {
-    console.error('Google redirect fallback failed:',redirectError);
-    message='Google sign-in could not open ('+(redirectError.code||'unknown')+'): '+(redirectError.message||'Please try again in Chrome.');
-   }
+   message='The Google sign-in pop-up was blocked. Open this website directly in Chrome, allow pop-ups, and try again.';
   }else if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request'){
    message='Google sign-in was closed before completion. Tap Continue with Google and finish signing in.';
   }
