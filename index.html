@@ -160,7 +160,7 @@ setTimeout(function () {
 </script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence, browserNonePersistence } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence, browserNonePersistence } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -208,10 +208,17 @@ $('googleLoginBtn').dataset.authHandlerReady='true';
 $('googleLoginBtn').disabled=true;
 $('googleLoginBtn').textContent='Preparing secure sign-in…';
 window.__gideonFirebaseReady = true;
-authPersistenceReady.then(mode => {
+authPersistenceReady.then(async mode => {
+  try {
+    const result = await getRedirectResult(auth);
+    if (result?.user) showMessage('loginMsg','Google sign-in successful as '+(result.user.email||'Google user')+'. Opening your marketplace account…');
+  } catch (error) {
+    console.error('Google redirect sign-in result error:',error);
+    showMessage('loginMsg','Google sign-in could not finish ('+(error.code||'unknown')+'): '+(error.message||'Please try again.'));
+  }
   $('googleLoginBtn').disabled=false;
   $('googleLoginBtn').textContent='Continue with Google';
-  showMessage('loginMsg', mode==='local'
+  if (!auth.currentUser) showMessage('loginMsg', mode==='local'
     ? 'Secure sign-in is ready. Continue with Google.'
     : mode==='session'
       ? 'Secure sign-in is ready for this browser session. Continue with Google.'
@@ -232,6 +239,11 @@ $('googleLoginBtn').addEventListener('click',async()=>{
   // before opening the popup: Android browsers require the popup to be opened
   // directly inside the user's tap gesture.
   showMessage('loginMsg','Opening Google sign-in securely…');
+  // Full-page redirect is more reliable than pop-ups on Android browsers.
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    await signInWithRedirect(auth,googleProvider);
+    return;
+  }
   const credential = await signInWithPopup(auth,googleProvider);
   if (credential?.user) {
     showMessage('loginMsg','Google sign-in successful as '+(credential.user.email||'Google user')+'. Opening your marketplace account…');
@@ -246,7 +258,13 @@ $('googleLoginBtn').addEventListener('click',async()=>{
   }else if(code==='auth/invalid-api-key'||code==='auth/api-key-not-valid'){
    message='Firebase rejected the website API key. Check the Web app API key in Firebase Project settings and its API restrictions.';
   }else if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment'){
-   message='Chrome blocked the Google sign-in window. Open this website directly in Chrome, allow pop-ups for this site, and tap Continue with Google again.';
+   message='The Google sign-in pop-up was blocked. Switching to secure redirect sign-in…';
+   showMessage('loginMsg',message);
+   try { await signInWithRedirect(auth,googleProvider); return; }
+   catch(redirectError) {
+    console.error('Google redirect fallback failed:',redirectError);
+    message='Google sign-in could not open ('+(redirectError.code||'unknown')+'): '+(redirectError.message||'Please try again in Chrome.');
+   }
   }else if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request'){
    message='Google sign-in was closed before completion. Tap Continue with Google and finish signing in.';
   }
