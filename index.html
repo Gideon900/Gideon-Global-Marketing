@@ -498,7 +498,7 @@ $('flightSearch').addEventListener('submit',event=>{
  const date=$('flightDate').value,ret=$('returnDate').value;
  const trip=$('flightTrip').value,passengerText=$('flightPassengers').value;
  if(ret && ret<date){showMessage('flightSearchNote','Return date must be on or after the departure date.');return;}
- if(trip==='round' && !ret){showMessage('flightSearchNote','Please choose a return date, or select One way.');return;}
+ const isRound=trip==='round' && !!ret;
  const iata=value=>{
   const match=value.match(/\\(([A-Za-z]{3})\\)\\s*$/)||value.match(/^([A-Za-z]{3})$/);
   return match?match[1].toUpperCase():'';
@@ -514,7 +514,7 @@ $('flightSearch').addEventListener('submit',event=>{
  kiwi.searchParams.set('from',from);
  kiwi.searchParams.set('to',to);
  kiwi.searchParams.set('departure',date);
- if(trip==='round' && ret) kiwi.searchParams.set('return',ret);
+ if(isRound) kiwi.searchParams.set('return',ret);
  kiwi.searchParams.set('passengers',String(passengers));
  const tracked=new URL('https://c111.travelpayouts.com/click');
  tracked.searchParams.set('shmarker','815142.gideon_flights');
@@ -522,7 +522,7 @@ $('flightSearch').addEventListener('submit',event=>{
  tracked.searchParams.set('source_type','customlink');
  tracked.searchParams.set('type','click');
  tracked.searchParams.set('custom_url',kiwi.toString());
- const details='Flight search: '+fromText+' to '+toText+'; departure '+date+(trip==='round'&&ret?'; return '+ret:'; one way')+'; passengers '+passengerText+'.';
+ const details='Flight search: '+fromText+' to '+toText+'; departure '+date+(isRound?'; return '+ret:'; one way')+'; passengers '+passengerText+'.';
  showMessage('flightSearchNote','Opening Kiwi.com with your flight search details. You can compare live fares and complete your booking there.');
  try{navigator.clipboard?.writeText(details).catch(()=>{});}catch(e){}
  window.open(tracked.toString(),'_blank','noopener');
