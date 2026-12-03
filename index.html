@@ -217,14 +217,7 @@ $('googleLoginBtn').addEventListener('click',async()=>{
   }else if(code==='auth/invalid-api-key'||code==='auth/api-key-not-valid'){
    message='Firebase rejected the website API key. Check the Web app API key in Firebase Project settings and its API restrictions.';
   }else if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment'){
-   try{
-    showMessage('loginMsg','Opening secure Google sign-in…');
-    await signInWithRedirect(auth,googleProvider);
-    return;
-   }catch(redirectError){
-    console.error('Google redirect sign-in error:',redirectError);
-    message='Google sign-in could not open ('+(redirectError.code||'unknown')+'): '+(redirectError.message||'Check Firebase authorized domains and try Chrome.');
-   }
+   message='This browser blocked the Google sign-in popup. Open this website directly in Chrome (not inside another app), then tap Continue with Google again. Redirect sign-in is disabled here because GitHub Pages and Firebase use different domains and Chrome may return without completing the login.';
   }else if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request'){
    message='Google sign-in was closed before completion. Tap Continue with Google and finish signing in.';
   }
