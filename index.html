@@ -160,7 +160,7 @@ setTimeout(function () {
 </script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, browserLocalPersistence, setPersistence, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -195,7 +195,7 @@ $('googleLoginBtn').addEventListener('click',async()=>{
  button.textContent='Connecting to Google…';
  showMessage('loginMsg','Connecting to Google. Please wait; this page will return here after sign-in.');
  try{
-  await setPersistence(auth,browserLocalPersistence);
+  // Do not await persistence here: Android Chrome can lose the click gesture and block the popup.
   // Popup OAuth avoids redirect sessionStorage state loss in Android Chrome.
    showMessage('loginMsg','Opening Google sign-in securely…');
    await signInWithPopup(auth,googleProvider);
