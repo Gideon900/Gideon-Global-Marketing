@@ -14,11 +14,35 @@
       },
       "oauth_client": [
         {
+          "client_id": "969614876632-1i0t148pnrsmfi058rr93fgluq7r3si2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.gideonglobal.mkrtxv",
+            "certificate_hash": "5b3dea15866930bec907865961a83b425d7ef6b8"
+          }
+        },
+        {
           "client_id": "969614876632-80gc7ltud93l1pu936jucmm6qeflp0an.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.aistudio.gideonglobal.mkrtxv",
             "certificate_hash": "7fc8590143a0d91e1cd2fac611f6556483e13b65"
+          }
+        },
+        {
+          "client_id": "969614876632-fb6tmdte6k6jiqc7panq7igsvpg186c3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.gideonglobal.mkrtxv",
+            "certificate_hash": "b0924011c6636b4acd00440a0855c2c87a76523a"
+          }
+        },
+        {
+          "client_id": "969614876632-orejdof2uq4m7dvhuch2gs61al3bnre5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.gideonglobal.mkrtxv",
+            "certificate_hash": "8e90bd92e51f5133c70a285c82c68078295bf152"
           }
         },
         {
@@ -59,11 +83,35 @@
           }
         },
         {
+          "client_id": "969614876632-jj5ekld2ogucombtvuhmlm6ada1p7uiu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gideonglobal.marketing",
+            "certificate_hash": "8e90bd92e51f5133c70a285c82c68078295bf152"
+          }
+        },
+        {
           "client_id": "969614876632-juub1tk5dn5kmo1umgmo3nubv0hej575.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.gideonglobal.marketing",
             "certificate_hash": "044a35cd5aa22a850dd98097a0d252d150007565"
+          }
+        },
+        {
+          "client_id": "969614876632-ntpus91r74c2r1rgrg11seeop5vk80lg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gideonglobal.marketing",
+            "certificate_hash": "b0924011c6636b4acd00440a0855c2c87a76523a"
+          }
+        },
+        {
+          "client_id": "969614876632-r3s5lqlf98669lq548q66265tcj45325.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gideonglobal.marketing",
+            "certificate_hash": "bf2e40d88fadf3f9f4bc25688fea43683f3de6d3"
           }
         },
         {
