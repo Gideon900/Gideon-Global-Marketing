@@ -494,12 +494,38 @@ $('adForm').addEventListener('submit',async event=>{
 // Travel search forms collect trip details on this site, then open the tracked partner destinations.
 $('flightSearch').addEventListener('submit',event=>{
  event.preventDefault();
- const from=$('flightFrom').value.trim(),to=$('flightTo').value.trim(),date=$('flightDate').value,ret=$('returnDate').value;
+ const fromText=$('flightFrom').value.trim(),toText=$('flightTo').value.trim();
+ const date=$('flightDate').value,ret=$('returnDate').value;
+ const trip=$('flightTrip').value,passengerText=$('flightPassengers').value;
  if(ret && ret<date){showMessage('flightSearchNote','Return date must be on or after the departure date.');return;}
- const details='Flight search: '+from+' to '+to+'; departure '+date+(ret?'; return '+ret:'; one way')+'; passengers '+$('flightPassengers').value+'.';
- showMessage('flightSearchNote',details+' Kiwi.com will open in a new tab. Enter these details there to see live fares and finish your booking.');
+ if(trip==='round' && !ret){showMessage('flightSearchNote','Please choose a return date, or select One way.');return;}
+ const iata=value=>{
+  const match=value.match(/\\(([A-Za-z]{3})\\)\\s*$/)||value.match(/^([A-Za-z]{3})$/);
+  return match?match[1].toUpperCase():'';
+ };
+ const from=iata(fromText),to=iata(toText);
+ if(!from||!to){
+  showMessage('flightSearchNote','Please enter the 3-letter airport code for both places, for example Douala (DLA) and Amsterdam (AMS).');
+  return;
+ }
+ const countMatch=passengerText.match(/\\d+/g)||['1'];
+ const passengers=countMatch.reduce((sum,n)=>sum+Number(n),0);
+ const kiwi=new URL('https://www.kiwi.com/deep');
+ kiwi.searchParams.set('from',from);
+ kiwi.searchParams.set('to',to);
+ kiwi.searchParams.set('departure',date);
+ if(trip==='round' && ret) kiwi.searchParams.set('return',ret);
+ kiwi.searchParams.set('passengers',String(passengers));
+ const tracked=new URL('https://c111.travelpayouts.com/click');
+ tracked.searchParams.set('shmarker','815142.gideon_flights');
+ tracked.searchParams.set('promo_id','3791');
+ tracked.searchParams.set('source_type','customlink');
+ tracked.searchParams.set('type','click');
+ tracked.searchParams.set('custom_url',kiwi.toString());
+ const details='Flight search: '+fromText+' to '+toText+'; departure '+date+(trip==='round'&&ret?'; return '+ret:'; one way')+'; passengers '+passengerText+'.';
+ showMessage('flightSearchNote','Opening Kiwi.com with your flight search details. You can compare live fares and complete your booking there.');
  try{navigator.clipboard?.writeText(details).catch(()=>{});}catch(e){}
- window.open('https://kiwi.tpk.lu/OsyqiFsk','_blank','noopener');
+ window.open(tracked.toString(),'_blank','noopener');
 });
 $('hotelSearch').addEventListener('submit',event=>{
  event.preventDefault();
