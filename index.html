@@ -231,7 +231,21 @@ authPersistenceReady.then(async mode => {
   $('googleLoginBtn').textContent='Continue with Google';
   try {
     const result = await getRedirectResult(auth);
-    if (result?.user) showMessage('loginMsg','Google sign-in successful as '+(result.user.email||'Google user')+'. Opening your marketplace account…');
+    if (result?.user) {
+      // A redirect result is already an authenticated Firebase user. Open the
+      // account panel directly here as well, rather than only changing the status text.
+      currentUser = result.user;
+      currentProfile = null;
+      $('accountGuest').classList.add('hidden');
+      $('accountPanel').classList.remove('hidden');
+      $('profileName').textContent = result.user.displayName || result.user.email?.split('@')[0] || 'Marketplace member';
+      $('profileEmail').textContent = result.user.email || '';
+      $('profileRole').textContent = isCeo(result.user) ? 'CEO OWNER ADMIN' : 'REGISTERED MEMBER';
+      $('googleLoginBtn').textContent = 'Signed in with Google';
+      $('googleLoginBtn').disabled = false;
+      showMessage('loginMsg','Your Google account is open. Loading your marketplace account…');
+      $('account').scrollIntoView({behavior:'smooth', block:'start'});
+    }
   } catch (error) {
     console.error('Google redirect sign-in result error:',error);
     showMessage('loginMsg','Google sign-in could not finish ('+(error.code||'unknown')+'): '+(error.message||'Please try again.'));
