@@ -159,6 +159,21 @@ setTimeout(function () {
 }, 10000);
 </script>
 
+<script>
+/* Immediate tap feedback; the Firebase module remains responsible for authentication. */
+document.addEventListener('click', function (event) {
+  var button = event.target && event.target.closest ? event.target.closest('#googleLoginBtn') : null;
+  if (!button) return;
+  var status = document.getElementById('loginMsg');
+  if (status) status.textContent = 'Button tap received. Starting secure Google sign-in…';
+  window.setTimeout(function () {
+    if (!window.__gideonGoogleHandlerReady && status) {
+      status.textContent = 'The sign-in button received your tap, but the Firebase authentication module did not attach. Open this page in Chrome and refresh; if it continues, send Gideon this message.';
+    }
+  }, 1200);
+}, true);
+</script>
+
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence, browserNonePersistence } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -234,6 +249,7 @@ authPersistenceReady.then(async mode => {
   $('googleLoginBtn').textContent='Continue with Google';
   showMessage('loginMsg','Sign-in storage could not be prepared: '+(error.message||error));
 });
+window.__gideonGoogleHandlerReady = true;
 $('googleLoginBtn').addEventListener('click',async()=>{
  const button=$('googleLoginBtn');
  button.disabled=true;
