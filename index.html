@@ -160,7 +160,7 @@ setTimeout(function () {
 </script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence, browserNonePersistence } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -178,32 +178,64 @@ const WHATSAPP_PHONE_2 = '+237683480584';
 const MOMO_PAYMENT_NUMBER = '+237674813259';
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-// Firebase Auth uses its browser-default persistence. Do not block module startup
-// on an unnecessary persistence write: the sign-in button must be registered even
-// when Android Chrome restricts storage. This website uses popup OAuth, not redirect OAuth.
+// Establish a durable browser session before the user taps Google sign-in.
+// This avoids relying on implicit browser defaults that can differ in Android
+// in-app browsers. If local storage is unavailable, fall back to session storage,
+// then in-memory auth so the current sign-in can still complete.
+const authPersistenceReady = (async () => {
+  try {
+    await setPersistence(auth, browserLocalPersistence);
+    return 'local';
+  } catch (localError) {
+    console.warn('Local Firebase Auth persistence unavailable:', localError);
+    try {
+      await setPersistence(auth, browserSessionPersistence);
+      return 'session';
+    } catch (sessionError) {
+      console.warn('Session Firebase Auth persistence unavailable:', sessionError);
+      await setPersistence(auth, browserNonePersistence);
+      return 'memory';
+    }
+  }
+})();
 const db = getFirestore(app, DATABASE_ID);
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({prompt:'select_account'});
 
-// Attach Google sign-in immediately after Firebase Auth initializes. This keeps
-// unrelated page setup (Firestore widgets/forms) from preventing the login button.
+// Attach Google sign-in immediately after Firebase Auth initializes.
 const $ = id => document.getElementById(id);
-
-// Register sign-in as soon as Firebase Auth and the DOM helper are ready.
 $('googleLoginBtn').dataset.authHandlerReady='true';
+$('googleLoginBtn').disabled=true;
+$('googleLoginBtn').textContent='Preparing secure sign-in…';
 window.__gideonFirebaseReady = true;
+authPersistenceReady.then(mode => {
+  $('googleLoginBtn').disabled=false;
+  $('googleLoginBtn').textContent='Continue with Google';
+  showMessage('loginMsg', mode==='local'
+    ? 'Secure sign-in is ready. Continue with Google.'
+    : mode==='session'
+      ? 'Secure sign-in is ready for this browser session. Continue with Google.'
+      : 'Sign-in is ready for this page only. Keep this tab open while using your account.');
+}).catch(error => {
+  console.error('Firebase Auth persistence setup failed:', error);
+  $('googleLoginBtn').disabled=false;
+  $('googleLoginBtn').textContent='Continue with Google';
+  showMessage('loginMsg','Sign-in storage could not be prepared: '+(error.message||error));
+});
 $('googleLoginBtn').addEventListener('click',async()=>{
  const button=$('googleLoginBtn');
  button.disabled=true;
  button.textContent='Connecting to Google…';
  showMessage('loginMsg','Connecting to Google. Please wait; this page will return here after sign-in.');
  try{
-  // Do not await persistence here: Android Chrome can lose the click gesture and block the popup.
-  // Popup OAuth avoids redirect sessionStorage state loss in Android Chrome.
-   showMessage('loginMsg','Opening Google sign-in securely…');
-   await signInWithPopup(auth,googleProvider);
-  // Do not overwrite the onAuthStateChanged account status here. Firebase may have
-  // already opened the account while the popup promise was resolving.
+  // Persistence is prepared before the click, so this await should already be resolved.
+  const persistenceMode = await authPersistenceReady;
+  showMessage('loginMsg','Opening Google sign-in securely…');
+  const credential = await signInWithPopup(auth,googleProvider);
+  if (credential?.user) {
+    showMessage('loginMsg','Google sign-in successful as '+(credential.user.email||'Google user')+'. Opening your marketplace account…');
+  }
+  // onAuthStateChanged owns the final signed-in UI state.
  }catch(error){
   console.error('Google sign-in error:',error);
   const code=error.code||'unknown';
