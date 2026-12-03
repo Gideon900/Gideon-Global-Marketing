@@ -160,7 +160,7 @@ setTimeout(function () {
 </script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, browserLocalPersistence, setPersistence, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, browserLocalPersistence, setPersistence, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -196,16 +196,9 @@ $('googleLoginBtn').addEventListener('click',async()=>{
  showMessage('loginMsg','Connecting to Google. Please wait; this page will return here after sign-in.');
  try{
   await setPersistence(auth,browserLocalPersistence);
-  // Android browsers and embedded mobile webviews often leave Firebase
-  // popups waiting indefinitely. Use the full-page OAuth redirect on mobile;
-  // keep the popup flow for desktop browsers.
-  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-   showMessage('loginMsg','Redirecting to Google securely…');
-   await signInWithRedirect(auth,googleProvider);
-   return;
-  }
-  showMessage('loginMsg','Opening Google sign-in…');
-  await signInWithPopup(auth,googleProvider);
+  // Popup OAuth avoids redirect sessionStorage state loss in Android Chrome.
+   showMessage('loginMsg','Opening Google sign-in securely…');
+   await signInWithPopup(auth,googleProvider);
   // Do not overwrite the onAuthStateChanged account status here. Firebase may have
   // already opened the account while the popup promise was resolving.
  }catch(error){
@@ -217,7 +210,7 @@ $('googleLoginBtn').addEventListener('click',async()=>{
   }else if(code==='auth/invalid-api-key'||code==='auth/api-key-not-valid'){
    message='Firebase rejected the website API key. Check the Web app API key in Firebase Project settings and its API restrictions.';
   }else if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment'){
-   message='This browser blocked the Google sign-in popup. Open this website directly in Chrome (not inside another app), then tap Continue with Google again. Redirect sign-in is disabled here because GitHub Pages and Firebase use different domains and Chrome may return without completing the login.';
+   message='Chrome blocked the Google sign-in window. Open this website directly in Chrome, allow pop-ups for this site, and tap Continue with Google again.';
   }else if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request'){
    message='Google sign-in was closed before completion. Tap Continue with Google and finish signing in.';
   }
@@ -478,19 +471,7 @@ onAuthStateChanged(auth, user=>{
    showMessage('loginMsg','You are signed in. Some marketplace data could not load: '+(error.message||error));
  });
 });
-// Complete redirect sign-in only when the popup fallback was required.
-getRedirectResult(auth).then(result=>{
- // Auth state is handled by onAuthStateChanged above. Do not overwrite its
- // account/profile status with an older redirect-loading message: this promise
- // can resolve after the account screen has already opened.
- if(result&&result.user)console.info('Google redirect sign-in completed for',result.user.email||result.user.uid);
-}).catch(error=>{
- console.error('Google redirect result error:',error);
- const code=error.code||'unknown';
- showMessage('loginMsg','Google return error ('+code+'): '+(error.message||'Please retry in Chrome.'));
-});
-
-
+// Popup sign-in completes in the click handler; no redirect state is used.
 </script>
 <script async src="https://tpwgt.com/content?trs=609847&shmarker=815142&locale=en&city=68511&show_header=true&powered_by=true&campaign_id=627&promo_id=8951" charset="utf-8"></script>
 <script>
