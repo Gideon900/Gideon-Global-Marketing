@@ -264,9 +264,32 @@ $('googleLoginBtn').addEventListener('click',async()=>{
   // state in storage-partitioned Android in-app browsers.
   const credential = await signInWithPopup(auth,googleProvider);
   if (credential?.user) {
-    showMessage('loginMsg','Google sign-in successful as '+(credential.user.email||'Google user')+'. Opening your marketplace account…');
+    // Render the authenticated account directly from the popup credential.
+    // Do not wait for onAuthStateChanged to fire before opening the account UI.
+    currentUser = credential.user;
+    currentProfile = null;
+    updateAuthUI();
+    $('profileName').textContent = credential.user.displayName || credential.user.email?.split('@')[0] || 'Marketplace member';
+    $('profileEmail').textContent = credential.user.email || '';
+    $('profileRole').textContent = isCeo(credential.user) ? 'CEO OWNER ADMIN' : 'REGISTERED MEMBER';
+    showMessage('loginMsg','Google sign-in successful as '+(credential.user.email||'Google user')+'. Your account is open; syncing marketplace data…');
+    $('account').scrollIntoView({behavior:'smooth', block:'start'});
+    const signedInUser = credential.user;
+    withDatabaseTimeout(ensureProfile(signedInUser),'Marketplace profile sync',12000).then(profile => {
+      if (auth.currentUser?.uid !== signedInUser.uid) return;
+      currentProfile = profile;
+      updateAuthUI();
+      showMessage('loginMsg','Your Google account and marketplace profile are connected.');
+    }).catch(error => {
+      console.error('Marketplace profile sync error:', error);
+      showMessage('loginMsg','Google sign-in is successful and your account is open. Profile sync needs attention: '+(error.message||error));
+    });
+    refreshAccount().catch(error => {
+      console.error('Marketplace data loading error:', error);
+      showMessage('loginMsg','You are signed in. Some marketplace data could not load: '+(error.message||error));
+    });
   }
-  // onAuthStateChanged owns the final signed-in UI state.
+  // onAuthStateChanged continues to monitor future sign-in and sign-out changes.
  }catch(error){
   console.error('Google sign-in error:',error);
   const code=error.code||'unknown';
