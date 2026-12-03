@@ -158,6 +158,44 @@ setTimeout(function () {
   }
 }, 10000);
 </script>
+<script>
+/* Web-only emergency sign-in fallback: catches taps if the main Firebase module
+   failed to load, without changing or touching the Android app. */
+(function(){
+  document.addEventListener('click', async function(event){
+    var button=event.target && event.target.closest ? event.target.closest('#googleLoginBtn') : null;
+    if(!button || button.dataset.authHandlerReady==='true') return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    var status=document.getElementById('loginMsg');
+    function say(t){ if(status) status.textContent=t; }
+    button.disabled=true; button.textContent='Connecting to Google…';
+    say('Loading secure Google sign-in…');
+    try{
+      var appMod=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');
+      var authMod=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
+      var config={
+        apiKey:'AIzaSyB0a7H56jjzJIjXzk1NB0crM9TFbPHQPWA',
+        authDomain:'gen-lang-client-0229422047.firebaseapp.com',
+        projectId:'gen-lang-client-0229422047',
+        storageBucket:'gen-lang-client-0229422047.firebasestorage.app',
+        messagingSenderId:'969614876632'
+      };
+      var app=appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(config);
+      var auth=authMod.getAuth(app);
+      var provider=new authMod.GoogleAuthProvider();
+      provider.setCustomParameters({prompt:'select_account'});
+      try{ await authMod.setPersistence(auth,authMod.browserLocalPersistence); }catch(e){}
+      say('Opening Google sign-in securely…');
+      await authMod.signInWithRedirect(auth,provider);
+    }catch(error){
+      console.error('Emergency website Google sign-in failed:',error);
+      say('Google sign-in could not start ('+(error.code||'module-load')+'): '+(error.message||'Please open this page in Chrome and try again.'));
+      button.disabled=false; button.textContent='Continue with Google';
+    }
+  }, true);
+})();
+</script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence, browserNonePersistence } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
