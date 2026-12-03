@@ -205,10 +205,14 @@ googleProvider.setCustomParameters({prompt:'select_account'});
 // Attach Google sign-in immediately after Firebase Auth initializes.
 const $ = id => document.getElementById(id);
 $('googleLoginBtn').dataset.authHandlerReady='true';
-$('googleLoginBtn').disabled=true;
-$('googleLoginBtn').textContent='Preparing secure sign-in…';
+// Keep the sign-in button tappable while browser storage/redirect recovery runs.
+// A slow or blocked storage API must never leave the user-facing button disabled.
+$('googleLoginBtn').disabled=false;
+$('googleLoginBtn').textContent='Continue with Google';
 window.__gideonFirebaseReady = true;
 authPersistenceReady.then(async mode => {
+  $('googleLoginBtn').disabled=false;
+  $('googleLoginBtn').textContent='Continue with Google';
   try {
     const result = await getRedirectResult(auth);
     if (result?.user) showMessage('loginMsg','Google sign-in successful as '+(result.user.email||'Google user')+'. Opening your marketplace account…');
