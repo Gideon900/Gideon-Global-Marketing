@@ -160,7 +160,7 @@ setTimeout(function () {
 </script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, browserLocalPersistence, setPersistence, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -178,6 +178,9 @@ const WHATSAPP_PHONE_2 = '+237683480584';
 const MOMO_PAYMENT_NUMBER = '+237674813259';
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+// Establish durable auth persistence during page startup, before the user clicks.
+// This avoids both redirect/sessionStorage state loss and losing popup user activation.
+await setPersistence(auth,browserLocalPersistence);
 const db = getFirestore(app, DATABASE_ID);
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({prompt:'select_account'});
