@@ -623,16 +623,29 @@ if ('serviceWorker' in navigator) {
   if (year) year.textContent = String(new Date().getFullYear());
 })();
 
-/* Make the two requested destinations easy to open on mobile browsers and webviews. */
-document.addEventListener('click', function (event) {
-  var link = event.target.closest('a[href="#android"], a[href="#affiliates"]');
-  if (!link) return;
-  var target = document.getElementById(link.getAttribute('href').slice(1));
-  if (!target) return;
-  event.preventDefault();
-  history.replaceState(null, '', link.getAttribute('href'));
-  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
-
-/* Keep section navigation native so it works in mobile browsers and embedded webviews. */
+/* Reliable Android and affiliate navigation on mobile browsers and embedded webviews.
+   Keep the real anchor href as a fallback, and explicitly move the page to the section. */
+(function () {
+  function openSection(link) {
+    var hash = link.getAttribute('href');
+    var target = hash && document.getElementById(hash.substring(1));
+    if (!target) return;
+    if (location.hash !== hash) location.hash = hash;
+    target.scrollIntoView({ behavior: 'auto', block: 'start' });
+    setTimeout(function () { target.scrollIntoView({ behavior: 'auto', block: 'start' }); }, 120);
+  }
+  document.addEventListener('click', function (event) {
+    var node = event.target;
+    if (node && node.nodeType === 3) node = node.parentElement;
+    var link = node && node.closest ? node.closest('a[href="#android"], a[href="#affiliates"]') : null;
+    if (!link) return;
+    openSection(link);
+  }, true);
+  window.addEventListener('hashchange', function () {
+    if (location.hash === '#android' || location.hash === '#affiliates') {
+      var target = document.getElementById(location.hash.substring(1));
+      if (target) target.scrollIntoView({ behavior: 'auto', block: 'start' });
+    }
+  });
+})();
 </script></body></html>
