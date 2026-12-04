@@ -616,4 +616,23 @@ if ('serviceWorker' in navigator) {
     }).catch(function (error) { console.warn('Could not clear old service worker:', error); });
   });
 }
+
+<script>
+/* Always show the current year in the website footer. */
+(function () {
+  var year = document.getElementById('year');
+  if (year) year.textContent = String(new Date().getFullYear());
+})();
+
+/* Make every in-page menu link work reliably on mobile and desktop. */
+document.addEventListener('click', function (event) {
+  var link = event.target.closest('header nav a[href^="#"]');
+  if (!link) return;
+  var target = document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
+  if (!target) return;
+  event.preventDefault();
+  history.replaceState(null, '', '#' + target.id);
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+</script>
 </script></body></html>
