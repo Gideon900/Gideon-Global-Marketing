@@ -606,6 +606,18 @@ onAuthStateChanged(auth, user=>{
 </script>
 <script async src="https://tpwgt.com/content?trs=609847&shmarker=815142&locale=en&city=68511&show_header=true&powered_by=true&campaign_id=627&promo_id=8951" charset="utf-8"></script>
 <script>
+/* Make the two long-page navigation links reliable on mobile as well as desktop.
+   This only handles section navigation; Google sign-in and Firebase code are untouched. */
+document.addEventListener('click', function (event) {
+  const link = event.target.closest('header nav a[href^="#"]');
+  if (!link) return;
+  const id = decodeURIComponent(link.getAttribute('href').slice(1));
+  const target = document.getElementById(id);
+  if (!target) return;
+  event.preventDefault();
+  history.replaceState(null, '', '#' + id);
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 /* Remove the old third-party service worker that could serve stale pages or scripts. */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
