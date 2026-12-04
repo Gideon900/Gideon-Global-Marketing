@@ -41,7 +41,7 @@
 </head><body>
 <header><div class="brand">GIDEON <b>GLOBAL</b> MARKETING</div><nav><a href="#services">Services</a><a href="#marketplace">Marketplace</a><a href="#advertise">Advertise</a><a href="#admin">Sign in / CEO</a><a href="#account">Account</a><a href="#travel">Travel & bookings</a><a href="#affiliates">Affiliate partners</a><a href="#android">Android app</a><a href="#contact">Contact</a></nav></header>
 <main>
-<section class="hero"><div><div class="eyebrow">Cameroon • Online marketplace</div><h1>Find opportunities.<br>Promote your business.</h1><p>Discover land and property, products and services. Browse approved adverts or submit your own business advert for review.</p><a class="btn" href="#marketplace">Explore marketplace</a><a class="btn outline" href="#advertise">Submit an advert</a></div></section>
+<section class="hero"><div><div class="eyebrow">Cameroon • Online marketplace</div><h1>Find opportunities.<br>Promote your business.</h1><p>Discover land and property, products and services. Browse approved adverts or submit your own business advert for review.</p><a class="btn" href="#marketplace">Explore marketplace</a><a class="btn outline" href="#advertise">Submit an advert</a><a class="btn" href="#android">Open Android app</a><a class="btn outline" href="#affiliates">Open affiliate partners</a></div></section>
 <section class="transport-strip" aria-label="Moving transport showcase">
  <div class="transport-title">Move with opportunity · Travel · Transport · Business</div>
  <div class="road-window" aria-hidden="true">
@@ -622,6 +622,17 @@ if ('serviceWorker' in navigator) {
   var year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
 })();
+
+/* Make the two requested destinations easy to open on mobile browsers and webviews. */
+document.addEventListener('click', function (event) {
+  var link = event.target.closest('a[href="#android"], a[href="#affiliates"]');
+  if (!link) return;
+  var target = document.getElementById(link.getAttribute('href').slice(1));
+  if (!target) return;
+  event.preventDefault();
+  history.replaceState(null, '', link.getAttribute('href'));
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
 /* Keep section navigation native so it works in mobile browsers and embedded webviews. */
 </script></body></html>
