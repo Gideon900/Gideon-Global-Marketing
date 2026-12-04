@@ -32,6 +32,32 @@
 /* Keep the website's own navigation and content above any legacy injected layers. */
 header, main, footer { position: relative; }
 header { z-index: 20; }
+
+/* Colourful premium refresh: warm ivory, emerald, teal and gold instead of a plain white page */
+:root{--g:#073b2b;--g2:#087a58;--gold:#f2bd45;--ink:#172b25;--muted:#52665e;--bg:#edf5ef;--line:#d6e5da}
+body{background:#edf3ee;color:var(--ink)}
+header{background:linear-gradient(100deg,#052b22,#087451 68%,#0b5b79);box-shadow:0 4px 18px #062d2440}
+.brand b{color:#ffd36b}
+.hero{background:linear-gradient(115deg,rgba(3,35,27,.94),rgba(4,111,78,.78),rgba(7,74,112,.58)),url('https://images.unsplash.com/flagged/photo-1564822110733-14cee2926c52?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=85&w=2200') center/cover}
+section:nth-of-type(even){background:linear-gradient(135deg,#f7f0df,#e8f4ec 55%,#e8f0fa)}
+.soft{background:linear-gradient(125deg,#e9f4ed,#eaf1fa 55%,#fff3dc)}
+.market{background:linear-gradient(135deg,#e3f2eb,#e8effb)}
+.admin{background:linear-gradient(135deg,#e9f0ff,#e6f5ee)}
+.card,.panel{background:linear-gradient(145deg,#fff,#f5fbf7);border:1px solid #d5e6db;box-shadow:0 9px 26px #0b493015;transition:transform .2s ease,box-shadow .2s ease}
+.card:hover,.panel:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0b493025}
+.card h3,.panel h3,.heading h2{color:#075b42}
+.tag{background:#dff3e8;color:#075b42}
+.btn{background:linear-gradient(115deg,#ffd36b,#f0ad32);box-shadow:0 3px 10px #9a681b25}
+.btn.dark{background:linear-gradient(115deg,#07543c,#087b59);color:#fff}
+.btn.outline{border-color:#fff}
+input:focus,select:focus,textarea:focus{outline:3px solid #0a9b7040;border-color:#087a58}
+.contact{background:linear-gradient(110deg,#052b22,#087451,#075b79)}
+footer{background:linear-gradient(100deg,#041f19,#07523b,#073d5d)}
+.transport-strip{background:linear-gradient(90deg,#062d24,#075a47,#073d5d)}
+.travel-showcase{background:#063c32;box-shadow:0 12px 30px #082c2230}
+.notice{background:linear-gradient(100deg,#fff4d8,#fffaf0);border-left-color:#e5a92f}
+@media(prefers-reduced-motion:reduce){.card,.panel{transition:none}.card:hover,.panel:hover{transform:none}}
+
 </style></head><body>
 <header><div class="brand">GIDEON <b>GLOBAL</b> MARKETING</div><nav><a href="#services">Services</a><a href="#marketplace">Marketplace</a><a href="#advertise">Advertise</a><a href="#admin">Sign in / CEO</a><a href="#account">Account</a><a href="#travel">Travel & bookings</a><a href="#affiliates">Affiliate partners</a><a href="#android">Android app</a><a href="#contact">Contact</a></nav></header>
 <main>
