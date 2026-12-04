@@ -623,14 +623,5 @@ if ('serviceWorker' in navigator) {
   if (year) year.textContent = String(new Date().getFullYear());
 })();
 
-/* Make every in-page menu link work reliably on mobile and desktop. */
-document.addEventListener('click', function (event) {
-  var link = event.target.closest('header nav a[href^="#"]');
-  if (!link) return;
-  var target = document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
-  if (!target) return;
-  event.preventDefault();
-  history.replaceState(null, '', '#' + target.id);
-  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
+/* Keep section navigation native so it works in mobile browsers and embedded webviews. */
 </script></body></html>
