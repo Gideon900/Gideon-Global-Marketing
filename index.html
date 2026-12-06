@@ -103,8 +103,22 @@ a{transition:color .18s ease}
 nav a:hover{color:#ffd36b}
 @media(max-width:700px){section{padding-left:5%;padding-right:5%}}
 
+
+/* Premium car-rental showcase */
+.rental-intro{position:relative;overflow:hidden;border-radius:22px;padding:34px;background:linear-gradient(110deg,rgba(3,26,31,.94),rgba(5,91,68,.86)),url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=85') center/cover;margin-bottom:24px;border:1px solid #4b806e;box-shadow:0 16px 34px #0004}
+.rental-intro h2{color:#ffe09a;font-size:clamp(30px,5vw,46px);line-height:1.1;margin:8px 0}
+.rental-intro p{color:#edf7f1;max-width:650px}
+.rental-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.rental-car{padding:0;overflow:hidden}
+.rental-car img{width:100%;height:190px;object-fit:cover;display:block}
+.rental-car .body{padding:18px}
+.rental-car h3{color:#ffe09a}
+.rental-car .car-type{color:#9fe0c4;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.rental-cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.rental-note{color:#d4e6de;background:#123a39;border:1px solid #397567;padding:15px 18px;border-radius:12px;margin-top:18px}
+
 </style></head><body>
-<header><div class="brand">GIDEON <b>GLOBAL</b> MARKETING</div><nav><a href="#services">Services</a><a href="#marketplace">Marketplace</a><a href="#advertise">Advertise</a><a href="#admin">Sign in / CEO</a><a href="#account">Account</a><a href="#travel">Travel & bookings</a><a href="#affiliates">Affiliate partners</a><a href="#android">Android app</a><a href="#contact">Contact</a></nav></header>
+<header><div class="brand">GIDEON <b>GLOBAL</b> MARKETING</div><nav><a href="#services">Services</a><a href="#marketplace">Marketplace</a><a href="#advertise">Advertise</a><a href="#admin">Sign in / CEO</a><a href="#account">Account</a><a href="#travel">Travel & bookings</a><a href="#car-rental">Car rental</a><a href="#affiliates">Affiliate partners</a><a href="#android">Android app</a><a href="#contact">Contact</a></nav></header>
 <main>
 <section class="hero"><div><div class="eyebrow">Cameroon • Online marketplace</div><h1>Find opportunities.<br>Promote your business.</h1><p>Discover land and property, products and services. Browse approved adverts or submit your own business advert for review.</p><a class="btn" href="#marketplace">Explore marketplace</a><a class="btn outline" href="#advertise">Submit an advert</a><a class="btn" href="#android">Open Android app</a><a class="btn outline" href="#affiliates">Open affiliate partners</a></div></section>
 <section class="transport-strip" aria-label="Moving transport showcase">
@@ -194,6 +208,40 @@ nav a:hover{color:#ffd36b}
  </div>
  <div class="notice"><b>Affiliate disclosure:</b> These are external partner services, not an on-site booking checkout. When you select a button, you continue to Kiwi.com or Airalo to view live offers and complete your purchase. Gideon Global Marketing may earn a commission on qualifying transactions at no extra cost to you.</div>
 </div>
+</section>
+
+<section id="car-rental" class="soft">
+ <div class="wrap">
+  <div class="rental-intro">
+   <div class="eyebrow">GIDEON MOBILITY · CAMEROON</div>
+   <h2>Ride in comfort.<br>Arrive in style.</h2>
+   <p>Looking for a car for business, airport pickup, family travel or a special occasion? Send us your trip details and ask about available rental and chauffeur options.</p>
+   <div class="rental-cta">
+    <a class="btn" href="https://wa.me/237676831188?text=Hello%20Gideon%20Global%20Marketing%2C%20I%20am%20interested%20in%20car%20rental.%20Please%20share%20available%20cars%2C%20rates%20and%20conditions.">🚘 Request a rental quote</a>
+    <a class="btn outline" href="#contact">Contact our team</a>
+   </div>
+  </div>
+  <div class="heading">
+   <div class="eyebrow">CHOOSE YOUR RIDE</div>
+   <h2>Cars for every journey</h2>
+   <p>Explore vehicle styles and contact us to check local availability, rental rates and conditions.</p>
+  </div>
+  <div class="rental-grid">
+   <article class="card rental-car">
+    <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=85" alt="Luxury sports coupe parked on a road" loading="lazy">
+    <div class="body"><div class="car-type">Executive · Premium</div><h3>Luxury & Executive Cars</h3><p>For business meetings, special occasions and comfortable city journeys.</p><a class="btn" href="https://wa.me/237676831188?text=Hello%2C%20please%20send%20me%20availability%20and%20rates%20for%20an%20executive%20car%20rental.">Check availability</a></div>
+   </article>
+   <article class="card rental-car">
+    <img src="https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1000&q=85" alt="Modern sport utility vehicle" loading="lazy">
+    <div class="body"><div class="car-type">SUV · Family travel</div><h3>Family SUVs</h3><p>Extra room for family outings, luggage and longer road trips.</p><a class="btn" href="https://wa.me/237676831188?text=Hello%2C%20please%20send%20me%20availability%20and%20rates%20for%20an%20SUV%20rental.">Check availability</a></div>
+   </article>
+   <article class="card rental-car">
+    <img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1000&q=85" alt="Modern passenger car ready for a journey" loading="lazy">
+    <div class="body"><div class="car-type">City · Daily use</div><h3>Comfortable City Cars</h3><p>Practical options for errands, city visits and everyday transport.</p><a class="btn" href="https://wa.me/237676831188?text=Hello%2C%20please%20send%20me%20availability%20and%20rates%20for%20a%20city%20car%20rental.">Check availability</a></div>
+   </article>
+  </div>
+  <div class="rental-note"><b>Booking information:</b> Vehicle photos are illustrative. Cars, rental prices, driver options, deposits, insurance, mileage limits and availability must be confirmed directly before booking or payment. Gideon Global Marketing will confirm the current rental partner and terms for your request.</div>
+ </div>
 </section>
 <section id="affiliates" class="soft"><div class="wrap"><div class="heading"><div class="eyebrow">PARTNER EARNING CENTRE</div><h2>Shop partner offers & earn commissions</h2><p>Discover external affiliate programmes and apply to become a publisher. After a programme approves you, use its own tracking links here to earn commissions on qualifying purchases.</p></div><div class="grid"><article class="card"><div class="icon">🌍</div><h3>Admitad — affiliate network</h3><p>Apply as a publisher, add Gideon Global Marketing as your advertising space, then apply to individual shop campaigns that accept your account and audience.</p><a class="btn" href="https://store.admitad.com/en/webmaster/registration/" target="_blank" rel="noopener sponsored">Join Admitad</a> <a href="https://www.admitad.com/store/cameroon/" target="_blank" rel="noopener">Explore programmes for Cameroon</a></article><article class="card"><div class="icon">💻</div><h3>VEMISAO — Cameroon shop</h3><p>Cameroon-based computer, smartphone and accessories retailer. Review its affiliate terms and contact the shop to confirm current enrolment and commission conditions.</p><a class="btn" href="https://vemisao.com/terms-and-conditions-2/" target="_blank" rel="noopener">View affiliate terms</a> <a href="https://vemisao.com/" target="_blank" rel="noopener">Visit VEMISAO shop</a></article><article class="card"><div class="icon">🛒</div><h3>AliExpress offers via affiliate networks</h3><p>AliExpress campaigns are listed through affiliate networks such as Admitad. Join the specific campaign first and publish only the tracking link generated in your approved account.</p><a class="btn" href="https://www.admitad.com/store/cameroon/" target="_blank" rel="noopener">Find AliExpress campaign</a></article>
 <article class="card"><div class="icon">🌐</div><h3>AliExpress Affiliate Program — direct application</h3><p>Apply directly to the official AliExpress Affiliate Program. Its published programme information advertises basic commission rates of up to 9%, with rates of up to 90% on selected Hot Products, plus up to 4% extra for eligible publishers who meet incentive targets. Actual rates depend on the product, campaign, country, eligibility and current programme terms; these maximum rates are not guaranteed.</p><p>Approved publishers can generate product tracking links, access promotional banners and product recommendations, and review order reports. The programme supports websites, blogs, social channels, chat groups, deal and coupon sites.</p><a class="btn" href="https://portals.aliexpress.com/affiportals/web/portals.htm" target="_blank" rel="noopener sponsored">Apply / sign in to AliExpress Affiliates</a><p class="help">Your application and advertising space must be approved before you can use eligible campaigns. Once you receive your personal tracking links, send them to us so we can add them to the relevant product offers. No commission is earned from ordinary non-tracking links.</p></article><article class="card"><div class="icon">🌍</div><h3>Gideon Travel & Holidays — Kiwi.com</h3><p>Search flight options and plan your next journey with Kiwi.com. Bookings are completed on Kiwi.com through Gideon900’s affiliate tracking link.</p><a class="btn" href="https://kiwi.tpk.lu/OsyqiFsk" target="_blank" rel="noopener sponsored">Find flights with Kiwi.com</a><p class="help">Gideon Global Marketing may earn a commission on qualifying bookings. Flight prices, availability and booking conditions are set by Kiwi.com.</p></article><article class="card"><div class="icon">✈️</div><h3>Gideon Travel & Holidays — Klook</h3><p>Discover and book tours, attraction tickets, airport transfers and travel experiences around the world. Bookings are completed securely on Klook through Gideon’s tracked Travelpayouts partner link.</p><a class="btn" href="https://tp.media/r?campaign_id=137&marker=815142&p=4110&trs=609847&u=https%3A%2F%2Fklook.com" target="_blank" rel="noopener sponsored">Explore Klook travel deals</a><p class="help">Gideon Global Marketing may earn a commission on qualifying completed bookings. Prices, availability and booking conditions are set by Klook.</p></article>
