@@ -117,6 +117,17 @@ nav a:hover{color:#ffd36b}
 .rental-cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .rental-note{color:#d4e6de;background:#123a39;border:1px solid #397567;padding:15px 18px;border-radius:12px;margin-top:18px}
 
+
+/* International travel cinema feature */
+.flight-film{background:radial-gradient(circle at 85% 15%,#1d6b69 0,transparent 34%),linear-gradient(130deg,#061b27,#0b4039 58%,#102e4c)!important}
+.flight-film .film-shell{display:grid;grid-template-columns:1fr 1.05fr;gap:26px;align-items:center;background:linear-gradient(140deg,rgba(19,72,65,.92),rgba(12,39,58,.94));border:1px solid #477d70;border-radius:22px;padding:24px;box-shadow:0 18px 42px #0005}
+.flight-film .film-copy h2{color:#ffe09a;font-size:clamp(28px,4vw,42px);line-height:1.12;margin:8px 0}
+.flight-film .film-copy p{color:#d9ebe4}
+.flight-film .film-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#06131b;box-shadow:0 12px 30px #0006}
+.flight-film iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.flight-film .film-kicker{color:#ffd36b;font-size:12px;letter-spacing:2px;font-weight:800;text-transform:uppercase}
+@media(max-width:760px){.flight-film .film-shell{grid-template-columns:1fr;padding:17px}.flight-film .film-copy{text-align:center}}
+
 </style></head><body>
 <header><div class="brand">GIDEON <b>GLOBAL</b> MARKETING</div><nav><a href="#services">Services</a><a href="#marketplace">Marketplace</a><a href="#advertise">Advertise</a><a href="#admin">Sign in / CEO</a><a href="#account">Account</a><a href="#travel">Travel & bookings</a><a href="#car-rental">Car rental</a><a href="#affiliates">Affiliate partners</a><a href="#android">Android app</a><a href="#contact">Contact</a><a href="https://www.facebook.com/share/1LJnmChx9K/" target="_blank" rel="noopener noreferrer" style="background:#1877f2;color:#fff;padding:5px 10px;border-radius:18px;font-weight:bold">Facebook</a></nav></header>
 <main>
@@ -127,6 +138,16 @@ nav a:hover{color:#ffd36b}
   <span class="road-vehicle">🚗</span><span class="road-vehicle v2">🚕</span><span class="road-vehicle v3">🚌</span><span class="road-vehicle v4">🏍️</span>
  </div>
 </section>
+
+<section class="flight-film" id="flight-film"><div class="wrap"><div class="film-shell">
+ <div class="film-copy"><div class="film-kicker">Gideon Global Marketing · Travel inspiration</div><h2>Take a moment. Enjoy the journey. ✈️</h2>
+ <p>Discover the beauty of air travel with this flight-deck view from Qatar Airways. Then explore flight options and plan your next journey with our travel partners.</p>
+ <a class="btn" href="#travel">✈️ Search flights & plan a trip</a>
+ <a class="btn outline" href="https://www.youtube.com/watch?v=AEbi7_hqGM4" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+ </div>
+ <div class="film-frame"><iframe src="https://www.youtube-nocookie.com/embed/AEbi7_hqGM4?rel=0" title="Beautiful Landing in Venice, Italy — Qatar Airways" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+ </div></div></section>
+
 <section id="services"><div class="wrap"><div class="heading"><h2>What you can find here</h2><p>One place to discover opportunities and promote approved adverts.</p></div><div class="grid"><article class="card"><div class="icon">🏡</div><h3>Land & property</h3><p>Explore property opportunities in Buea, Tiko, Limbe and beyond. Verify documents independently.</p></article><article class="card"><div class="icon">🛍️</div><h3>Products</h3><p>Discover footwear, fashion and useful products offered by sellers.</p></article><article class="card"><div class="icon">🧰</div><h3>Services</h3><p>Find services and business offers in one place.</p></article><article class="card"><div class="icon">📣</div><h3>Advertise</h3><p>Submit an advert for review. Publication requires administrator approval.</p></article></div></div></section>
 <section class="soft"><div class="wrap"><div class="heading"><h2>How it works</h2><p>Browse opportunities, contact the seller, or submit your own advert.</p></div><div class="grid"><article class="card"><h3>1. Explore</h3><p>Search approved products, property and services.</p></article><article class="card"><h3>2. Make contact</h3><p>Speak directly with the advertiser to confirm details before payment.</p></article><article class="card"><h3>3. Advertise</h3><p>Send your advert and wait for approval before it appears publicly.</p></article></div></div></section>
 <section class="market" id="marketplace"><div class="wrap"><div class="heading"><div class="eyebrow">LIVE MARKETPLACE</div><h2>Approved listings</h2><p>Sign in with Google to browse the same approved listings used by the Android app.</p></div><div class="tools"><input id="search" placeholder="Search listings…"><select id="filter"><option value="all">All categories</option><option value="LAND">Land & Property</option><option value="ELECTRONICS">Electronics</option><option value="VEHICLES">Vehicles</option><option value="HOME">Home & Living</option><option value="FASHION">Fashion & Luxury</option><option value="AGRICULTURE">Agriculture & Goods</option><option value="SERVICES">Business Services</option></select></div><div class="grid" id="cards"><p class="muted">Loading approved adverts…</p></div><div class="notice">Always verify land ownership, seller identity, product details and payment instructions independently before transacting.</div></div></section>
