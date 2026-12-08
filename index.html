@@ -151,6 +151,10 @@ nav{align-items:center;flex:1;justify-content:center}.nav-programs{position:rela
    <p>Explore travel opportunities, stay connected abroad with eSIM offers, and discover business opportunities with Gideon Global Marketing.</p>
    <a class="btn" href="#flight-film">Explore travel</a>
    <a class="btn outline" href="#affiliates">eSIM & affiliate offers</a>
+   <div class="rabbit-audio-controls" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px">
+    <button class="btn" id="rabbitMusicToggle" type="button" aria-pressed="false">▶ Play welcome music</button>
+    <label style="color:#d9ebe4;font-size:14px">Volume <input id="rabbitMusicVolume" type="range" min="0" max="100" value="35" aria-label="Welcome music volume"></label>
+   </div>
   </div>
   <img src="./Gideon_Global_Marketing_Rabbit_Animation.gif" alt="Animated rabbit welcoming visitors to Gideon Global Marketing, with an airplane in the background" loading="lazy">
  </div>
@@ -831,5 +835,50 @@ document.querySelectorAll('.nav-programs .program-menu a').forEach(function(link
   window.addEventListener('load', function () {
     if (location.hash) setTimeout(function () { goToSection(location.hash); }, 100);
   });
+})();
+
+/* Original gentle welcome music for the rabbit section. Starts only after visitor taps Play. */
+(function(){
+ var toggle=document.getElementById('rabbitMusicToggle');
+ var volume=document.getElementById('rabbitMusicVolume');
+ if(!toggle||!volume)return;
+ var ctx=null, master=null, timer=null, active=false, step=0, voices=[];
+ var chords=[[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]];
+ function playChord(){
+  if(!ctx||!master)return;
+  voices.forEach(function(v){try{v.stop()}catch(e){}});
+  voices=[];
+  var chord=chords[step%chords.length];
+  chord.forEach(function(freq){
+   var osc=ctx.createOscillator(), gain=ctx.createGain();
+   osc.type='sine'; osc.frequency.value=freq;
+   gain.gain.setValueAtTime(0.0001,ctx.currentTime);
+   gain.gain.exponentialRampToValueAtTime(0.11,ctx.currentTime+0.8);
+   gain.gain.setTargetAtTime(0.0001,ctx.currentTime+2.0,0.5);
+   osc.connect(gain);gain.connect(master);osc.start();osc.stop(ctx.currentTime+3.8);
+   voices.push(osc);
+  });
+  step++;
+ }
+ function stopMusic(){
+  active=false;clearInterval(timer);timer=null;
+  if(master){master.gain.setTargetAtTime(0.0001,ctx.currentTime,0.12);}
+  toggle.textContent='▶ Play welcome music';toggle.setAttribute('aria-pressed','false');
+ }
+ toggle.addEventListener('click',async function(){
+  if(active){stopMusic();return;}
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){toggle.textContent='Audio is not supported in this browser';return;}
+  if(!ctx){ctx=new AC();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);}
+  await ctx.resume();
+  master.gain.cancelScheduledValues(ctx.currentTime);
+  master.gain.setTargetAtTime((Number(volume.value)/100)*0.45,ctx.currentTime,0.15);
+  active=true;step=0;playChord();timer=setInterval(playChord,3200);
+  toggle.textContent='■ Stop welcome music';toggle.setAttribute('aria-pressed','true');
+ });
+ volume.addEventListener('input',function(){
+  if(master&&ctx&&active)master.gain.setTargetAtTime((Number(volume.value)/100)*0.45,ctx.currentTime,0.08);
+ });
+ document.addEventListener('visibilitychange',function(){if(document.hidden&&active)stopMusic();});
 })();
 </script></body></html>
