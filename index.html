@@ -131,10 +131,30 @@ nav a:hover{color:#ffd36b}
 
 /* Center and highlight Programs so visitors notice the full programme menu */
 nav{align-items:center;flex:1;justify-content:center}.nav-programs{position:relative;font-size:14px;order:0}.nav-programs summary{list-style:none;cursor:pointer;font-size:15px;font-weight:900;padding:9px 18px;color:#173327;background:linear-gradient(135deg,#ffd36b,#f2bd45);border:2px solid #fff0bd;border-radius:24px;box-shadow:0 4px 14px #0003;white-space:nowrap}.nav-programs summary::-webkit-details-marker{display:none}.nav-programs summary:hover,.nav-programs[open] summary{background:#fff;color:#07543b;transform:translateY(-1px)}.program-menu{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);min-width:220px;padding:8px;background:linear-gradient(145deg,#0b5944,#103c50);border:1px solid #5b8b77;border-radius:12px;box-shadow:0 12px 28px #0006;display:grid;gap:2px;z-index:50}.program-menu a{display:block;padding:10px 12px;border-radius:7px;white-space:nowrap;color:#fff}.program-menu a:hover{background:#ffffff20;color:#ffd36b}.facebook-nav{background:#1877f2;color:#fff;padding:5px 10px;border-radius:18px;font-weight:bold}@media(max-width:700px){header{gap:10px;justify-content:center}nav{gap:10px 12px;justify-content:center;width:100%}.nav-programs{order:-1}.program-menu{left:50%;right:auto;transform:translateX(-50%)}}
+
+/* Gideon rabbit welcome animation */
+.rabbit-welcome{background:linear-gradient(130deg,#102d38,#123e39 55%,#173653)!important;padding-top:34px;padding-bottom:34px}
+.rabbit-welcome-inner{display:grid;grid-template-columns:1fr 1.05fr;gap:24px;align-items:center;max-width:1050px}
+.rabbit-welcome-copy h2{color:#ffe09a;font-size:clamp(27px,4vw,40px);line-height:1.12;margin:8px 0}
+.rabbit-welcome-copy p{color:#d9ebe4;max-width:520px}
+.rabbit-welcome-inner img{display:block;width:100%;height:auto;max-height:390px;object-fit:contain;border-radius:16px;border:2px solid #d5a943;box-shadow:0 14px 34px #0005}
+@media(max-width:760px){.rabbit-welcome-inner{grid-template-columns:1fr}.rabbit-welcome-copy{text-align:center}.rabbit-welcome-inner img{max-height:320px}}
 </style></head><body>
 <header><div class="brand">GIDEON <b>GLOBAL</b> MARKETING</div><nav aria-label="Main navigation"><a href="#services">Services</a><a href="#marketplace">Marketplace</a><a href="#advertise">Advertise</a><a href="#admin">Sign in / CEO</a><a href="#account">Account</a><details class="nav-programs"><summary>Programs ▾</summary><div class="program-menu"><a href="#travel">Travel & bookings</a><a href="#flight-film">Flight video</a><a href="#car-rental">Car rental</a><a href="#affiliates">Affiliate partners</a><a href="#android">Android app</a></div></details><a href="#contact">Contact</a><a href="https://www.facebook.com/share/1LJnmChx9K/" target="_blank" rel="noopener noreferrer" class="facebook-nav">Facebook</a></nav></header>
 <main>
 <section class="hero"><div><div class="eyebrow">Cameroon • Online marketplace</div><h1>Find opportunities.<br>Promote your business.</h1><p>Discover land and property, products and services. Browse approved adverts or submit your own business advert for review.</p><a class="btn" href="#marketplace">Explore marketplace</a><a class="btn outline" href="#advertise">Submit an advert</a><a class="btn" href="#android">Open Android app</a><a class="btn outline" href="#affiliates">Open affiliate partners</a><a class="btn outline" href="#flight-film">✈️ Watch flight video</a></div></section>
+<section class="rabbit-welcome" aria-label="Gideon Global Marketing animated welcome">
+ <div class="wrap rabbit-welcome-inner">
+  <div class="rabbit-welcome-copy">
+   <div class="eyebrow">Welcome to Gideon Global Marketing</div>
+   <h2>Your journey starts here. ✈️</h2>
+   <p>Explore travel opportunities, stay connected abroad with eSIM offers, and discover business opportunities with Gideon Global Marketing.</p>
+   <a class="btn" href="#flight-film">Explore travel</a>
+   <a class="btn outline" href="#affiliates">eSIM & affiliate offers</a>
+  </div>
+  <img src="./Gideon_Global_Marketing_Rabbit_Animation.gif" alt="Animated rabbit welcoming visitors to Gideon Global Marketing, with an airplane in the background" loading="lazy">
+ </div>
+</section>
 <section class="transport-strip" aria-label="Moving transport showcase">
  <div class="transport-title">Move with opportunity · Travel · Transport · Business</div>
  <div class="road-window" aria-hidden="true">
