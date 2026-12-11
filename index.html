@@ -210,7 +210,16 @@ nav{align-items:center;flex:1;justify-content:center}.nav-programs{position:rela
  </div>
 </section>
 <section id="advertise"><div class="wrap"><div class="heading"><h2>Submit your advert</h2><p>Complete the form. Your advert remains private until the administrator approves it.</p></div><div class="adgrid"><div class="panel"><h3>Advert submission form</h3><form id="adForm"><div class="formgrid"><div class="field"><label>Your name / business *</label><input id="seller" required maxlength="120"></div><div class="field"><label>Phone / WhatsApp *</label><input id="phone" required maxlength="40" placeholder="+237…"></div><div class="field"><label>Category *</label><select id="category" required><option value="">Choose category</option><option value="LAND">Land & Property — 15,000 FCFA</option><option value="ELECTRONICS">Electronics — 5,000 FCFA</option><option value="VEHICLES">Vehicles — 10,000 FCFA</option><option value="HOME">Home & Living — 5,000 FCFA</option><option value="FASHION">Fashion & Luxury — 3,500 FCFA</option><option value="AGRICULTURE">Agriculture & Goods — 3,500 FCFA</option><option value="SERVICES">Business Services — 5,000 FCFA</option></select></div><div class="field"><label>Advert title *</label><input id="title" required minlength="3" maxlength="140"></div><div class="field"><label>Location *</label><input id="location" required minlength="2" maxlength="100"></div><div class="field"><label>Price (FCFA)</label><input id="price" type="number" min="1" step="1" required placeholder="Enter price in FCFA"></div><div class="field full"><label>Description *</label><textarea id="description" required minlength="5" maxlength="2000"></textarea></div><div class="field full"><label>📷 Add advert photo</label><div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0"><button class="btn" type="button" id="takePhotoBtn">Take photo with camera</button><button class="btn dark" type="button" id="choosePhotoBtn">Choose from gallery</button></div><input id="cameraPhoto" type="file" accept="image/*" capture="environment" hidden><input id="landPhoto" type="file" accept="image/*" hidden><img id="landPhotoPreview" alt="Selected advert preview" class="hidden" style="display:block;max-width:100%;max-height:240px;object-fit:contain;margin:12px 0;border-radius:12px;border:1px solid #52766d"><p class="help">Use the camera button to take a new picture, or choose an existing photo from your gallery. You can also paste a public image URL below.</p><label for="imageUrl">Or photo URL (optional)</label><input id="imageUrl" type="url" maxlength="500" placeholder="Paste a public image link beginning with https://"></div><div class="field"><label>Payment method</label><select id="paymentMethod"><option>MTN MoMo</option></select></div><div class="field"><label>Payment transaction reference *</label><input id="paymentRef" required minlength="4" maxlength="80" placeholder="Enter your payment reference"></div><div class="field full"><label><input id="agree" type="checkbox" required style="width:auto"> I confirm the information is accurate.</label></div><div class="field full"><button class="btn" type="submit">Submit advert for approval</button><p id="submitMsg" class="help">Your advert will remain pending until approved.</p></div></div></form></div><aside class="panel"><h3>Advertising & payment</h3><ol><li>Sign in with Google and submit your advert.</li><li>Confirm any advertising fee with Gideon first.</li><li>If applicable, pay only after fee confirmation.</li><li>Provide the transaction reference.</li><li>Payment is manually verified before approval.</li></ol><p><b>MTN MoMo payment number:</b><br><strong>+237 674 813 259</strong></p><p><b>WhatsApp support:</b><br><a href="https://wa.me/237676831188">+237 676 831 188</a><br><a href="https://wa.me/237683480584">+237 683 480 584</a></p><p class="help">Pay MTN MoMo only to +237 674 813 259 after Gideon confirms the fee. Your two WhatsApp contact numbers are not payment numbers.</p></aside></div></div></section>
-<section class="admin" id="admin"><div class="wrap"><div class="heading"><h2>Administrator dashboard</h2><p>Sign in with your verified Google account. The CEO email unlocks approval controls.</p></div><div class="panel"><div id="adminLogin"><h3>Google sign in</h3><p>Use the same Google account as the Android app. For CEO controls, sign in with the verified email agchu30@gmail.com.</p><button type="button" class="btn dark" id="googleLoginBtn">Continue with Google</button><p id="loginMsg" class="help" role="status" aria-live="polite">Tap the button to connect securely with Google.</p></div><div id="adminPanel" class="hidden"><p id="adminStatus"></p><button class="btn" id="refreshBtn">Refresh dashboard</button><h3>Pending adverts</h3><div id="pendingList"></div><h3>Registered members & membership payments (CEO only)</h3><div id="memberAdminList"></div></div></div></div></section>
+<section class="admin" id="admin"><div class="wrap"><div class="heading"><h2>Administrator dashboard</h2><p>Sign in with your verified Google account. The CEO email unlocks approval controls.</p></div><div class="panel"><div id="adminLogin"><h3>Google sign in</h3><p>Use the same Google account as the Android app. For CEO controls, sign in with the verified email agchu30@gmail.com.</p><button type="button" class="btn dark" id="googleLoginBtn">Continue with Google</button><p id="loginMsg" class="help" role="status" aria-live="polite">Tap the button to connect securely with Google.</p></div><div id="adminPanel" class="hidden"><p id="adminStatus"></p><button class="btn" id="refreshBtn">Refresh dashboard</button>
+<div class="panel" id="revenueDashboard" style="margin:22px 0;background:linear-gradient(135deg,#073b32,#105b49);color:#fff;border:1px solid #d5b45b">
+ <div class="eyebrow" style="color:#f4d47c">CEO ONLY · FINANCIAL OVERVIEW</div><h2 style="color:#fff;margin:6px 0">💰 Revenue Dashboard</h2>
+ <p style="color:#e5f2eb">Only payments you have personally verified are counted as received revenue.</p>
+ <button class="btn" type="button" id="refreshRevenueBtn">Refresh revenue figures</button>
+ <div class="grid" id="revenueMetrics" style="margin-top:16px"><div class="card"><b>Loading revenue…</b></div></div>
+ <h3 style="color:#fff;margin-top:22px">Recently verified payments</h3><div id="revenueRecent"><p>Loading payment records…</p></div>
+ <p class="help" style="color:#e5f2eb;margin-top:16px">Scope: approved listing fees and activated memberships marked PAYMENT_VERIFIED. Affiliate-network commissions (Awin/Travelpayouts) are not imported here; check those partner dashboards separately. Boost/banner requests made through WhatsApp are not counted because they do not yet create payment records.</p>
+</div>
+<h3>Pending adverts</h3><div id="pendingList"></div><h3>Registered members & membership payments (CEO only)</h3><div id="memberAdminList"></div></div></div></div></section>
 <section class="soft" id="account"><div class="wrap"><div class="heading"><h2>Account & activity</h2><p>Your seller listings and activity from the same Firebase marketplace as the Android app.</p></div><div class="panel"><div id="accountGuest"><h3>Sign in to access your account</h3><p>Use Google sign-in above to manage adverts and view activity.</p></div><div id="accountPanel" class="hidden"><h3 id="profileName">Gideon Global Marketing member</h3><p id="profileEmail" class="muted"></p><p id="profileRole" class="tag"></p><button class="btn" id="refreshAccountBtn">Refresh my activity</button><button class="btn dark" id="signOutBtn">Sign out</button><h3>My adverts</h3><div id="myListings"></div><div id="membershipAccount" class="adrow hidden"><h3>Membership registration & payment</h3><p id="membershipStatusText">No membership application yet.</p><form id="membershipPaymentForm" class="hidden"><div class="field"><label for="membershipPhone">MTN MoMo phone used</label><input id="membershipPhone" type="tel" placeholder="+237..." maxlength="40"></div><div class="field"><label for="membershipReference">MTN MoMo transaction reference</label><input id="membershipReference" required minlength="4" maxlength="80" placeholder="Enter transaction reference"></div><button class="btn" type="submit">Submit payment reference</button></form></div><h3>My activity</h3><div id="myActivity"></div><h3>Partner shop commission summary</h3><div id="commissionSummary"></div></div></div><div class="panel" style="margin-top:18px"><h3>CEO Official Contact Profile</h3><p><b>LAGCHU LAGCHU GIDEON</b><br>agchu30@gmail.com · CEO OWNER ADMIN</p><p>WhatsApp: +237 676 831 188 / +237 683 480 584<br>MTN MoMo payments: +237 674 813 259</p><a class="btn" href="mailto:agchu30@gmail.com">Email Admin</a></div></div></section><section id="travel" class="soft">
 <div class="wrap">
  <div class="travel-showcase" aria-label="Gideon travel and holidays promotion">
@@ -649,6 +658,40 @@ async function reviewListing(id,approve){
   await Promise.all([loadPending(),loadApproved(),loadMyListings()]);
  }catch(error){alert('Could not update advert: '+error.message);}
 }
+async function loadRevenueDashboard(){
+ if(!isCeo())return;
+ const metrics=$('revenueMetrics'),recent=$('revenueRecent');
+ if(!metrics||!recent)return;
+ metrics.innerHTML='<div class="card"><b>Loading…</b></div>';recent.innerHTML='<p>Loading payment records…</p>';
+ try{
+  const [ls,ms]=await Promise.all([getDocs(collection(db,'listings')),getDocs(collection(db,'membershipApplications'))]);
+  const listings=ls.docs.map(d=>({id:d.id,...d.data()}));
+  const memberships=ms.docs.map(d=>({id:d.id,...d.data()}));
+  const paidListings=listings.filter(x=>x.approvalStatus==='APPROVED'&&x.paymentStatus==='PAYMENT_VERIFIED'&&Number(x.listingFeeXaf)>0);
+  const paidMemberships=memberships.filter(x=>x.membershipStatus==='ACTIVE'&&x.paymentStatus==='PAYMENT_VERIFIED'&&Number(x.amountXaf)>0);
+  const listingTotal=paidListings.reduce((n,x)=>n+Number(x.listingFeeXaf||0),0);
+  const membershipTotal=paidMemberships.reduce((n,x)=>n+Number(x.amountXaf||0),0);
+  const awaitingListings=listings.filter(x=>x.approvalStatus==='PENDING_APPROVAL'||x.paymentStatus==='PAYMENT_SUBMITTED').length;
+  const awaitingMemberships=memberships.filter(x=>x.membershipStatus==='PENDING_PAYMENT'||x.paymentStatus==='PAYMENT_SUBMITTED').length;
+  const verifiedCount=paidListings.length+paidMemberships.length;
+  const total=listingTotal+membershipTotal;
+  const tiles=[
+   ['Verified revenue',money(total),'All tracked sources'],
+   ['Listing fees',money(listingTotal),paidListings.length+' verified adverts'],
+   ['Memberships',money(membershipTotal),paidMemberships.length+' active paid memberships'],
+   ['Awaiting review',String(awaitingListings+awaitingMemberships),awaitingListings+' adverts · '+awaitingMemberships+' memberships']
+  ];
+  metrics.innerHTML=tiles.map(t=>'<div class="card"><div class="muted">'+esc(t[0])+'</div><div style="font-size:clamp(21px,3vw,30px);font-weight:800;margin:8px 0">'+esc(t[1])+'</div><small>'+esc(t[2])+'</small></div>').join('');
+  const rows=[
+   ...paidListings.map(x=>({kind:'Advert fee',name:x.title||'Marketplace advert',amount:Number(x.listingFeeXaf||0),ref:x.paymentReference||'—',when:x.updatedAt||x.createdAt})),
+   ...paidMemberships.map(x=>({kind:'Membership · '+(x.plan||'Plan'),name:x.fullName||x.email||'Member',amount:Number(x.amountXaf||0),ref:x.paymentReference||'—',when:x.updatedAt||x.createdAt}))
+  ].sort((a,b)=>(b.when?.toMillis?.()||0)-(a.when?.toMillis?.()||0)).slice(0,12);
+  recent.innerHTML=rows.length?rows.map(x=>'<div class="adrow" style="color:#17352d;background:#fff"><b>'+esc(x.kind)+' — '+esc(x.name)+'</b><p>'+money(x.amount)+' · Reference: '+esc(x.ref)+'<br>Verified record: '+esc(dateText(x.when)||'Date unavailable')+'</p></div>').join(''):'<p>No verified payments recorded yet. Payments will appear here after you confirm them in the CEO approval tools.</p>';
+ }catch(e){
+  metrics.innerHTML='<div class="card"><b>Could not load revenue figures</b><p>'+esc(e.message)+'</p></div>';
+  recent.innerHTML='<p>Check your Firestore rules and try again.</p>';
+ }
+}
 async function loadMembersAndMemberships(){
  if(!isCeo())return;const host=$('memberAdminList');if(!host)return;host.innerHTML='<p>Loading members…</p>';
  try{
@@ -726,9 +769,10 @@ async function loadActivity(){
   $('commissionSummary').innerHTML='<div class="adrow"><b>Partner orders:</b> '+partnerTxs.length+'<br><b>Gross partner sales:</b> '+money(gross)+'<br><b>Commission recorded:</b> '+money(commission)+'<br><b>Seller net payouts:</b> '+money(net)+'<p class="help">The platform records the standard 5% partner commission on completed marketplace escrow sales. External shop commissions require approved affiliate tracking links.</p></div>';
  }catch(error){$('myActivity').textContent='Could not load activity: '+error.message;$('commissionSummary').textContent='Could not load commission summary: '+error.message;}
 }
-async function refreshAccount(){await Promise.all([loadMyListings(),loadActivity(),loadApproved(),loadMyMembership()]);if(isCeo())await Promise.all([loadPending(),loadMembersAndMemberships()]);}
+async function refreshAccount(){await Promise.all([loadMyListings(),loadActivity(),loadApproved(),loadMyMembership()]);if(isCeo())await Promise.all([loadPending(),loadMembersAndMemberships(),loadRevenueDashboard()]);}
 $('signOutBtn').addEventListener('click',()=>signOut(auth));
 $('refreshBtn').addEventListener('click',refreshAccount);
+$('refreshRevenueBtn')?.addEventListener('click',loadRevenueDashboard);
 $('refreshAccountBtn').addEventListener('click',refreshAccount);
 $('search').addEventListener('input',renderApproved);
 $('filter').addEventListener('change',renderApproved);
