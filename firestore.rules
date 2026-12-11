@@ -188,6 +188,37 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(listingId);
     }
 
+    match /membershipApplications/{applicationId} {
+      allow get, list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() &&
+        incoming().keys().hasAll(['userId','fullName','email','phone','plan','amountXaf','paymentStatus','membershipStatus','paymentReference','createdAt','updatedAt']) &&
+        incoming().keys().hasOnly(['userId','fullName','email','phone','plan','amountXaf','paymentStatus','membershipStatus','paymentReference','createdAt','updatedAt']) &&
+        incoming().userId == request.auth.uid &&
+        incoming().fullName is string && incoming().fullName.size() >= 2 && incoming().fullName.size() <= 80 &&
+        incoming().email is string && incoming().email.size() <= 120 &&
+        incoming().phone == '' &&
+        incoming().plan in ['Bronze','Silver','Gold'] &&
+        incoming().amountXaf == (incoming().plan == 'Bronze' ? 3000 : incoming().plan == 'Silver' ? 5000 : 10000) &&
+        incoming().paymentStatus == 'AWAITING_PAYMENT' &&
+        incoming().membershipStatus == 'PENDING_PAYMENT' &&
+        incoming().paymentReference == '' &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isSignedIn() && (isAdmin() ||
+        (existing().userId == request.auth.uid &&
+         existing().membershipStatus == 'PENDING_PAYMENT' &&
+         existing().paymentStatus == 'AWAITING_PAYMENT' &&
+         incoming().userId == existing().userId && incoming().plan == existing().plan &&
+         incoming().amountXaf == existing().amountXaf &&
+         incoming().membershipStatus == 'PENDING_PAYMENT' &&
+         incoming().paymentStatus == 'PAYMENT_SUBMITTED' &&
+         incoming().paymentReference is string && incoming().paymentReference.size() >= 4 && incoming().paymentReference.size() <= 80 &&
+         incoming().phone is string && incoming().phone.size() <= 40 &&
+         incoming().createdAt == existing().createdAt &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus','paymentReference','phone','updatedAt'])));
+      allow delete: if isAdmin();
+    }
+
     match /escrow_transactions/{txId} {
       allow get: if isSignedIn() && isValidId(txId) && (
         existing().buyerUid == request.auth.uid ||
