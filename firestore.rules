@@ -219,6 +219,37 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Customer advertising package orders: customers can submit only pending payment records.
+    match /advertisingOrders/{orderId} {
+      allow get, list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() &&
+        isValidId(orderId) &&
+        incoming().keys().hasAll(['userId','email','packageName','amountXaf','durationDays','businessName','phone','details','paymentMethod','paymentReference','status','createdAt','updatedAt']) &&
+        incoming().keys().hasOnly(['userId','email','packageName','amountXaf','durationDays','businessName','phone','details','paymentMethod','paymentReference','status','createdAt','updatedAt']) &&
+        incoming().userId == request.auth.uid &&
+        incoming().email is string && incoming().email.size() <= 120 &&
+        incoming().packageName in ['Basic Boost','Featured Boost','Homepage Premium'] &&
+        incoming().amountXaf == (incoming().packageName == 'Basic Boost' ? 2000 : incoming().packageName == 'Featured Boost' ? 5000 : 10000) &&
+        incoming().durationDays == (incoming().packageName == 'Basic Boost' ? 7 : 30) &&
+        incoming().businessName is string && incoming().businessName.size() >= 2 && incoming().businessName.size() <= 100 &&
+        incoming().phone is string && incoming().phone.size() >= 6 && incoming().phone.size() <= 40 &&
+        incoming().details is string && incoming().details.size() >= 3 && incoming().details.size() <= 300 &&
+        incoming().paymentMethod == 'MTN MoMo' &&
+        incoming().paymentReference is string && incoming().paymentReference.size() >= 4 && incoming().paymentReference.size() <= 80 &&
+        incoming().status == 'PAYMENT_SUBMITTED' &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isAdmin() &&
+        incoming().userId == existing().userId &&
+        incoming().packageName == existing().packageName &&
+        incoming().amountXaf == existing().amountXaf &&
+        incoming().paymentReference == existing().paymentReference &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status','verifiedBy','updatedAt']) &&
+        incoming().status in ['APPROVED','REJECTED'];
+      allow delete: if isAdmin();
+    }
+
     match /escrow_transactions/{txId} {
       allow get: if isSignedIn() && isValidId(txId) && (
         existing().buyerUid == request.auth.uid ||
