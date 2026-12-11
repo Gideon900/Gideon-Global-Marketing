@@ -673,7 +673,8 @@ async function loadRevenueDashboard(){
   const paidListings=listings.filter(x=>x.approvalStatus==='APPROVED'&&x.paymentStatus==='PAYMENT_VERIFIED'&&Number(x.listingFeeXaf)>0);
   const paidMemberships=memberships.filter(x=>x.membershipStatus==='ACTIVE'&&x.paymentStatus==='PAYMENT_VERIFIED'&&Number(x.amountXaf)>0);
   const listingTotal=paidListings.reduce((n,x)=>n+Number(x.listingFeeXaf||0),0);
-  const membershipTotal=paidMemberships.reduce((n,x)=>n+Number(x.amountXaf||0),0);\n  const paidOrders=os.docs.map(d=>d.data()).filter(x=>x.status==='APPROVED');const orderTotal=paidOrders.reduce((n,x)=>n+Number(x.amountXaf||0),0);
+  const membershipTotal=paidMemberships.reduce((n,x)=>n+Number(x.amountXaf||0),0);
+  const paidOrders=os.docs.map(d=>d.data()).filter(x=>x.status==='APPROVED');const orderTotal=paidOrders.reduce((n,x)=>n+Number(x.amountXaf||0),0);
   const awaitingListings=listings.filter(x=>x.approvalStatus==='PENDING_APPROVAL'||x.paymentStatus==='PAYMENT_SUBMITTED').length;
   const awaitingMemberships=memberships.filter(x=>x.membershipStatus==='PENDING_PAYMENT'||x.paymentStatus==='PAYMENT_SUBMITTED').length;
   const verifiedCount=paidListings.length+paidMemberships.length;
@@ -687,7 +688,8 @@ async function loadRevenueDashboard(){
   metrics.innerHTML=tiles.map(t=>'<div class="card"><div class="muted">'+esc(t[0])+'</div><div style="font-size:clamp(21px,3vw,30px);font-weight:800;margin:8px 0">'+esc(t[1])+'</div><small>'+esc(t[2])+'</small></div>').join('');
   const rows=[
    ...paidListings.map(x=>({kind:'Advert fee',name:x.title||'Marketplace advert',amount:Number(x.listingFeeXaf||0),ref:x.paymentReference||'—',when:x.updatedAt||x.createdAt})),
-   ...paidMemberships.map(x=>({kind:'Membership · '+(x.plan||'Plan'),name:x.fullName||x.email||'Member',amount:Number(x.amountXaf||0),ref:x.paymentReference||'—',when:x.updatedAt||x.createdAt})),\n   ...paidOrders.map(x=>({kind:'Advertising · '+x.packageName,name:x.businessName,amount:Number(x.amountXaf||0),ref:x.paymentReference||'—',when:x.updatedAt||x.createdAt}))
+   ...paidMemberships.map(x=>({kind:'Membership · '+(x.plan||'Plan'),name:x.fullName||x.email||'Member',amount:Number(x.amountXaf||0),ref:x.paymentReference||'—',when:x.updatedAt||x.createdAt})),
+   ...paidOrders.map(x=>({kind:'Advertising · '+x.packageName,name:x.businessName,amount:Number(x.amountXaf||0),ref:x.paymentReference||'—',when:x.updatedAt||x.createdAt}))
   ].sort((a,b)=>(b.when?.toMillis?.()||0)-(a.when?.toMillis?.()||0)).slice(0,12);
   recent.innerHTML=rows.length?rows.map(x=>'<div class="adrow" style="color:#17352d;background:#fff"><b>'+esc(x.kind)+' — '+esc(x.name)+'</b><p>'+money(x.amount)+' · Reference: '+esc(x.ref)+'<br>Verified record: '+esc(dateText(x.when)||'Date unavailable')+'</p></div>').join(''):'<p>No verified payments recorded yet. Payments will appear here after you confirm them in the CEO approval tools.</p>';
  }catch(e){
