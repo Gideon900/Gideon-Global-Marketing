@@ -31,6 +31,16 @@ service cloud.firestore {
         request.auth.token.email_verified == true;
     }
 
+    // Escrow may only be opened against an approved listing, by a buyer
+    // other than the seller, for the listing's current advertised price.
+    function escrowMatchesApprovedListing(data) {
+      return exists(/databases/$(database)/documents/listings/$(data.listingId)) &&
+        get(/databases/$(database)/documents/listings/$(data.listingId)).data.approvalStatus == 'APPROVED' &&
+        get(/databases/$(database)/documents/listings/$(data.listingId)).data.sellerUid == data.sellerUid &&
+        get(/databases/$(database)/documents/listings/$(data.listingId)).data.priceXaf == data.amountXaf &&
+        data.buyerUid != data.sellerUid;
+    }
+
     function isValidUserProfile(data) {
       return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
         data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 80 &&
@@ -122,16 +132,16 @@ service cloud.firestore {
     }
 
     match /listings/{listingId} {
-      allow get: if isSignedIn() && isValidId(listingId) && (
+      // Approved listings are publicly readable; private/pending listings
+      // remain visible only to their owner and the verified CEO.
+      allow get: if isValidId(listingId) && (
         existing().approvalStatus == 'APPROVED' ||
-        existing().sellerUid == request.auth.uid ||
-        isAdmin()
+        (isSignedIn() && (existing().sellerUid == request.auth.uid || isAdmin()))
       );
 
-      allow list: if isSignedIn() && (
+      allow list: if (
         resource.data.approvalStatus == 'APPROVED' ||
-        resource.data.sellerUid == request.auth.uid ||
-        isAdmin()
+        (isSignedIn() && (resource.data.sellerUid == request.auth.uid || isAdmin()))
       );
 
       allow create: if isSignedIn() &&
@@ -196,7 +206,7 @@ service cloud.firestore {
         incoming().userId == request.auth.uid &&
         incoming().fullName is string && incoming().fullName.size() >= 2 && incoming().fullName.size() <= 80 &&
         incoming().email is string && incoming().email.size() <= 120 &&
-        incoming().phone == '' &&
+        incoming().phone is string && incoming().phone.size() <= 40 &&
         incoming().plan in ['Bronze','Silver','Gold'] &&
         incoming().amountXaf == (incoming().plan == 'Bronze' ? 3000 : incoming().plan == 'Silver' ? 5000 : 10000) &&
         incoming().paymentStatus == 'AWAITING_PAYMENT' &&
@@ -284,15 +294,18 @@ service cloud.firestore {
         incoming().buyerUid == request.auth.uid &&
         incoming().escrowStatus == 'ESCROW_PENDING_VERIFY' &&
         isValidEscrowTransaction(incoming()) &&
-        exists(/databases/$(database)/documents/listings/$(incoming().listingId));
+        escrowMatchesApprovedListing(incoming());
 
       allow update: if isSignedIn() &&
         isValidId(txId) &&
         isValidEscrowTransaction(incoming()) &&
         incoming().buyerUid == existing().buyerUid &&
         incoming().sellerUid == existing().sellerUid &&
+        incoming().listingId == existing().listingId &&
+        incoming().referenceCode == existing().referenceCode &&
         incoming().createdAt == existing().createdAt &&
         incoming().amountXaf == existing().amountXaf &&
+        incoming().commissionRatePercent == existing().commissionRatePercent &&
         incoming().commissionXaf == existing().commissionXaf &&
         incoming().netSellerPayoutXaf == existing().netSellerPayoutXaf &&
         (
