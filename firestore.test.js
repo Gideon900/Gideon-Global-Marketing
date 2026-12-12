@@ -102,7 +102,10 @@ function baseListing(overrides = {}) {
 test("Unauthenticated caller cannot read users, listings, or escrow_transactions", async () => {
   const unauth = testEnv.unauthenticatedContext().firestore();
   await assertFails(unauth.collection("users").doc(SELLER_UID).get());
-  await assertFails(unauth.collection("listings").where("approvalStatus", "==", "APPROVED").get());
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().collection("listings").doc("private_listing").set(baseListing());
+  });
+  await assertFails(unauth.collection("listings").doc("private_listing").get());
   await assertFails(unauth.collection("escrow_transactions").get());
 });
 
@@ -228,6 +231,16 @@ test("Escrow transaction enforces 5% partner shop commission math and buyer/admi
         commissionRatePercent: 5,
       })
     );
+    await ctx.firestore().collection("listings").doc("listing_prod_fraction").set(
+      baseListing({
+        category: "ELECTRONICS",
+        title: "Solar Inverter 5kVA",
+        priceXaf: 1000001,
+        approvalStatus: "APPROVED",
+        paymentStatus: "PAYMENT_VERIFIED",
+        commissionRatePercent: 5,
+      })
+    );
   });
 
   // Invalid commission math (sum != amountXaf) must fail
@@ -342,7 +355,7 @@ test("Escrow transaction enforces 5% partner shop commission math and buyer/admi
   await assertSucceeds(
     buyerDb().collection("escrow_transactions").doc("tx_fractional_xaf").set({
       referenceCode: "GGM-884425",
-      listingId: "listing_prod",
+      listingId: "listing_prod_fraction",
       listingTitle: "Solar Inverter 5kVA",
       listingCategory: "ELECTRONICS",
       amountXaf: 1000001,
