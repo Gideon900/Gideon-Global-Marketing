@@ -183,6 +183,22 @@ service cloud.firestore {
 
       allow update: if isSignedIn() &&
         isValidId(listingId) &&
+        incoming().keys().hasAll([
+          'sellerUid', 'sellerName', 'sellerEmail', 'sellerPhone',
+          'title', 'description', 'category', 'priceXaf', 'location',
+          'specs', 'imageUri', 'isOwnerListing', 'approvalStatus',
+          'paymentStatus', 'paymentMethod', 'paymentReference', 'payerPhone',
+          'listingFeeXaf', 'commissionRatePercent', 'adminNotes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'sellerUid', 'sellerName', 'sellerEmail', 'sellerPhone',
+          'title', 'description', 'category', 'priceXaf', 'location',
+          'specs', 'imageUri', 'isOwnerListing', 'approvalStatus',
+          'paymentStatus', 'paymentMethod', 'paymentReference', 'payerPhone',
+          'listingFeeXaf', 'commissionRatePercent', 'adminNotes',
+          'createdAt', 'updatedAt'
+        ]) &&
         isValidListing(incoming()) &&
         incoming().sellerUid == existing().sellerUid &&
         incoming().createdAt == existing().createdAt &&
