@@ -102,7 +102,10 @@ function baseListing(overrides = {}) {
 test("Unauthenticated caller cannot read users, listings, or escrow_transactions", async () => {
   const unauth = testEnv.unauthenticatedContext().firestore();
   await assertFails(unauth.collection("users").doc(SELLER_UID).get());
-  await assertFails(unauth.collection("listings").where("approvalStatus", "==", "APPROVED").get());
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().collection("listings").doc("private_listing").set(baseListing());
+  });
+  await assertFails(unauth.collection("listings").doc("private_listing").get());
   await assertFails(unauth.collection("escrow_transactions").get());
 });
 
@@ -228,6 +231,16 @@ test("Escrow transaction enforces 5% partner shop commission math and buyer/admi
         commissionRatePercent: 5,
       })
     );
+    await ctx.firestore().collection("listings").doc("listing_prod_fraction").set(
+      baseListing({
+        category: "ELECTRONICS",
+        title: "Solar Inverter 5kVA",
+        priceXaf: 1000001,
+        approvalStatus: "APPROVED",
+        paymentStatus: "PAYMENT_VERIFIED",
+        commissionRatePercent: 5,
+      })
+    );
   });
 
   // Invalid commission math (sum != amountXaf) must fail
@@ -257,6 +270,60 @@ test("Escrow transaction enforces 5% partner shop commission math and buyer/admi
     })
   );
 
+  // A balanced split with the correct declared rate but wrong fee amount must fail.
+  await assertFails(
+    buyerDb().collection("escrow_transactions").doc("tx_wrong_fee").set({
+      referenceCode: "GGM-884424",
+      listingId: "listing_prod",
+      listingTitle: "Solar Inverter 5kVA",
+      listingCategory: "ELECTRONICS",
+      amountXaf: 1000000,
+      commissionRatePercent: 5,
+      commissionXaf: 40000,
+      netSellerPayoutXaf: 960000,
+      buyerUid: BUYER_UID,
+      buyerName: "Marc Talla",
+      buyerEmail: "marc@buyer.cm",
+      buyerPhone: "+237690112233",
+      sellerUid: SELLER_UID,
+      sellerName: "Pauline Etoga",
+      sellerPhone: "+237677112233",
+      paymentChannel: "MTN Mobile Money (+237 676 831 188)",
+      buyerPaymentRef: "MP261119.1200.B99112",
+      escrowStatus: "ESCROW_PENDING_VERIFY",
+      deliveryNote: "Awaiting confirmation",
+      createdAt: SERVER_TS,
+      updatedAt: SERVER_TS,
+    })
+  );
+
+  // A mathematically balanced split with the wrong commission percentage must fail.
+  await assertFails(
+    buyerDb().collection("escrow_transactions").doc("tx_wrong_rate").set({
+      referenceCode: "GGM-884423",
+      listingId: "listing_prod",
+      listingTitle: "Solar Inverter 5kVA",
+      listingCategory: "ELECTRONICS",
+      amountXaf: 1000000,
+      commissionRatePercent: 4,
+      commissionXaf: 50000,
+      netSellerPayoutXaf: 950000,
+      buyerUid: BUYER_UID,
+      buyerName: "Marc Talla",
+      buyerEmail: "marc@buyer.cm",
+      buyerPhone: "+237690112233",
+      sellerUid: SELLER_UID,
+      sellerName: "Pauline Etoga",
+      sellerPhone: "+237677112233",
+      paymentChannel: "MTN Mobile Money (+237 676 831 188)",
+      buyerPaymentRef: "MP261119.1200.B99111",
+      escrowStatus: "ESCROW_PENDING_VERIFY",
+      deliveryNote: "Awaiting confirmation",
+      createdAt: SERVER_TS,
+      updatedAt: SERVER_TS,
+    })
+  );
+
   // Valid 5% commission (50,000 commission + 950,000 net = 1,000,000) succeeds
   await assertSucceeds(
     buyerDb().collection("escrow_transactions").doc("tx_valid").set({
@@ -277,6 +344,33 @@ test("Escrow transaction enforces 5% partner shop commission math and buyer/admi
       sellerPhone: "+237677112233",
       paymentChannel: "MTN Mobile Money (+237 676 831 188)",
       buyerPaymentRef: "MP261119.1200.B99110",
+      escrowStatus: "ESCROW_PENDING_VERIFY",
+      deliveryNote: "Awaiting confirmation",
+      createdAt: SERVER_TS,
+      updatedAt: SERVER_TS,
+    })
+  );
+
+  // Android rounds commission down to whole XAF; fractional percentages remain valid.
+  await assertSucceeds(
+    buyerDb().collection("escrow_transactions").doc("tx_fractional_xaf").set({
+      referenceCode: "GGM-884425",
+      listingId: "listing_prod_fraction",
+      listingTitle: "Solar Inverter 5kVA",
+      listingCategory: "ELECTRONICS",
+      amountXaf: 1000001,
+      commissionRatePercent: 5,
+      commissionXaf: 50000,
+      netSellerPayoutXaf: 950001,
+      buyerUid: BUYER_UID,
+      buyerName: "Marc Talla",
+      buyerEmail: "marc@buyer.cm",
+      buyerPhone: "+237690112233",
+      sellerUid: SELLER_UID,
+      sellerName: "Pauline Etoga",
+      sellerPhone: "+237677112233",
+      paymentChannel: "MTN Mobile Money (+237 676 831 188)",
+      buyerPaymentRef: "MP261119.1200.B99113",
       escrowStatus: "ESCROW_PENDING_VERIFY",
       deliveryNote: "Awaiting confirmation",
       createdAt: SERVER_TS,
