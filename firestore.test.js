@@ -406,3 +406,61 @@ test("Escrow transaction enforces 5% partner shop commission math and buyer/admi
     })
   );
 });
+
+test("Escrow creation rejects unapproved, unpaid, self-purchase, and listing-detail mismatches", async () => {
+  const validListing = baseListing({
+    approvalStatus: "APPROVED",
+    paymentStatus: "PAYMENT_VERIFIED",
+    commissionRatePercent: 5,
+  });
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await db.collection("listings").doc("approved_paid").set(validListing);
+    await db.collection("listings").doc("approved_unpaid").set({
+      ...validListing,
+      paymentStatus: "PAYMENT_SUBMITTED",
+    });
+    await db.collection("listings").doc("pending_paid").set({
+      ...validListing,
+      approvalStatus: "PENDING_APPROVAL",
+    });
+  });
+
+  function escrow(overrides = {}) {
+    return {
+      referenceCode: "GGM-TEST-1001",
+      listingId: "approved_paid",
+      listingTitle: validListing.title,
+      listingCategory: validListing.category,
+      amountXaf: validListing.priceXaf,
+      commissionRatePercent: 5,
+      commissionXaf: 900000,
+      netSellerPayoutXaf: 17100000,
+      buyerUid: BUYER_UID,
+      buyerName: "Marc Talla",
+      buyerEmail: "marc@buyer.cm",
+      buyerPhone: "+237690112233",
+      sellerUid: SELLER_UID,
+      sellerName: validListing.sellerName,
+      sellerPhone: validListing.sellerPhone,
+      paymentChannel: "MTN Mobile Money",
+      buyerPaymentRef: "MP261119.TEST.1001",
+      escrowStatus: "ESCROW_PENDING_VERIFY",
+      deliveryNote: "Awaiting confirmation",
+      createdAt: SERVER_TS,
+      updatedAt: SERVER_TS,
+      ...overrides,
+    };
+  }
+
+  const db = buyerDb().collection("escrow_transactions");
+  await assertSucceeds(db.doc("valid_listing").set(escrow()));
+  await assertFails(db.doc("unpaid_listing").set(escrow({ listingId: "approved_unpaid" })));
+  await assertFails(db.doc("pending_listing").set(escrow({ listingId: "pending_paid" })));
+  await assertFails(db.doc("wrong_price").set(escrow({ amountXaf: 17000000, commissionXaf: 850000, netSellerPayoutXaf: 16150000 })));
+  await assertFails(db.doc("wrong_seller").set(escrow({ sellerUid: ATTACKER_UID })));
+  await assertFails(db.doc("wrong_title").set(escrow({ listingTitle: "Different listing title" })));
+  await assertFails(db.doc("wrong_seller_name").set(escrow({ sellerName: "Different Seller" })));
+  await assertFails(db.doc("self_purchase").set(escrow({ buyerUid: SELLER_UID })));
+});
+
