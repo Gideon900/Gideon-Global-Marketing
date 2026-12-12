@@ -200,6 +200,8 @@ service cloud.firestore {
           'createdAt', 'updatedAt'
         ]) &&
         isValidListing(incoming()) &&
+        // A listing cannot become publicly approved until the CEO records verified payment.
+        (incoming().approvalStatus != 'APPROVED' || incoming().paymentStatus == 'PAYMENT_VERIFIED') &&
         incoming().sellerUid == existing().sellerUid &&
         incoming().createdAt == existing().createdAt &&
         (
@@ -333,7 +335,10 @@ service cloud.firestore {
         incoming().commissionXaf == existing().commissionXaf &&
         incoming().netSellerPayoutXaf == existing().netSellerPayoutXaf &&
         (
-          isAdmin() ||
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['escrowStatus', 'deliveryNote', 'updatedAt'])
+          ) ||
           (
             existing().buyerUid == request.auth.uid &&
             existing().escrowStatus == 'ESCROW_SECURED' &&
