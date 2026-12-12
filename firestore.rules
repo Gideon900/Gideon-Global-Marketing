@@ -34,13 +34,18 @@ service cloud.firestore {
     // Escrow may only be opened against an approved listing, by a buyer
     // other than the seller, for the listing's current advertised price.
     function escrowMatchesApprovedListing(data) {
+      let listing = get(/databases/$(database)/documents/listings/$(data.listingId)).data;
       return exists(/databases/$(database)/documents/listings/$(data.listingId)) &&
-        get(/databases/$(database)/documents/listings/$(data.listingId)).data.approvalStatus == 'APPROVED' &&
-        get(/databases/$(database)/documents/listings/$(data.listingId)).data.sellerUid == data.sellerUid &&
-        get(/databases/$(database)/documents/listings/$(data.listingId)).data.priceXaf == data.amountXaf &&
-        get(/databases/$(database)/documents/listings/$(data.listingId)).data.title == data.listingTitle &&
-        get(/databases/$(database)/documents/listings/$(data.listingId)).data.category == data.listingCategory &&
-        get(/databases/$(database)/documents/listings/$(data.listingId)).data.commissionRatePercent == data.commissionRatePercent &&
+        listing.approvalStatus == 'APPROVED' &&
+        (listing.paymentStatus == 'PAYMENT_VERIFIED' ||
+          (listing.isOwnerListing == true && listing.paymentStatus == 'NOT_REQUIRED')) &&
+        listing.sellerUid == data.sellerUid &&
+        listing.sellerName == data.sellerName &&
+        listing.sellerPhone == data.sellerPhone &&
+        listing.priceXaf == data.amountXaf &&
+        listing.title == data.listingTitle &&
+        listing.category == data.listingCategory &&
+        listing.commissionRatePercent == data.commissionRatePercent &&
         data.buyerUid != data.sellerUid;
     }
 
