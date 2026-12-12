@@ -90,8 +90,6 @@ service cloud.firestore {
         // Match Android's integer-floor commission calculation without rejecting fractional XAF percentages.
         (data.commissionXaf * 100) <= (data.amountXaf * data.commissionRatePercent) &&
         ((data.commissionXaf + 1) * 100) > (data.amountXaf * data.commissionRatePercent) &&
-        // Enforce the advertised commission percentage exactly; no arbitrary split.
-        (data.commissionXaf * 100) == (data.amountXaf * data.commissionRatePercent) &&
         data.netSellerPayoutXaf is int && data.netSellerPayoutXaf >= 0 && data.netSellerPayoutXaf <= data.amountXaf &&
         (data.commissionXaf + data.netSellerPayoutXaf) == data.amountXaf &&
         data.buyerUid is string && data.buyerUid.size() >= 1 && data.buyerUid.size() <= 128 &&
