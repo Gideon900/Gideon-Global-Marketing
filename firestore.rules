@@ -34,16 +34,13 @@ service cloud.firestore {
     // Escrow may only be opened against an approved listing, by a buyer
     // other than the seller, for the listing's current advertised price.
     function escrowMatchesApprovedListing(data) {
-      let listingPath = /databases/$(database)/documents/listings/$(data.listingId);
-      let listingExists = exists(listingPath);
-      let listing = get(listingPath);
-      return listingExists &&
-        listing.data.approvalStatus == 'APPROVED' &&
-        listing.data.sellerUid == data.sellerUid &&
-        listing.data.priceXaf == data.amountXaf &&
-        listing.data.title == data.listingTitle &&
-        listing.data.category == data.listingCategory &&
-        listing.data.commissionRatePercent == data.commissionRatePercent &&
+      return exists(/databases/$(database)/documents/listings/$(data.listingId)) &&
+        get(/databases/$(database)/documents/listings/$(data.listingId)).data.approvalStatus == 'APPROVED' &&
+        get(/databases/$(database)/documents/listings/$(data.listingId)).data.sellerUid == data.sellerUid &&
+        get(/databases/$(database)/documents/listings/$(data.listingId)).data.priceXaf == data.amountXaf &&
+        get(/databases/$(database)/documents/listings/$(data.listingId)).data.title == data.listingTitle &&
+        get(/databases/$(database)/documents/listings/$(data.listingId)).data.category == data.listingCategory &&
+        get(/databases/$(database)/documents/listings/$(data.listingId)).data.commissionRatePercent == data.commissionRatePercent &&
         data.buyerUid != data.sellerUid;
     }
 
