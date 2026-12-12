@@ -36,7 +36,16 @@ service cloud.firestore {
     function escrowMatchesApprovedListing(data) {
       return exists(/databases/$(database)/documents/listings/$(data.listingId)) &&
         get(/databases/$(database)/documents/listings/$(data.listingId)).data.approvalStatus == 'APPROVED' &&
+        (
+          get(/databases/$(database)/documents/listings/$(data.listingId)).data.paymentStatus == 'PAYMENT_VERIFIED' ||
+          (
+            get(/databases/$(database)/documents/listings/$(data.listingId)).data.isOwnerListing == true &&
+            get(/databases/$(database)/documents/listings/$(data.listingId)).data.paymentStatus == 'NOT_REQUIRED'
+          )
+        ) &&
         get(/databases/$(database)/documents/listings/$(data.listingId)).data.sellerUid == data.sellerUid &&
+        get(/databases/$(database)/documents/listings/$(data.listingId)).data.sellerName == data.sellerName &&
+        get(/databases/$(database)/documents/listings/$(data.listingId)).data.sellerPhone == data.sellerPhone &&
         get(/databases/$(database)/documents/listings/$(data.listingId)).data.priceXaf == data.amountXaf &&
         get(/databases/$(database)/documents/listings/$(data.listingId)).data.title == data.listingTitle &&
         get(/databases/$(database)/documents/listings/$(data.listingId)).data.category == data.listingCategory &&
