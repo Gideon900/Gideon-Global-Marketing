@@ -1,6 +1,13 @@
 name: Firestore security rules tests
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'firestore.rules'
+      - 'firestore.test.js'
+      - '.github/workflows/firestore-rules.yml'
+      - 'firebase.json'
   pull_request:
     branches: [main]
     paths:
@@ -20,7 +27,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: '17'
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
