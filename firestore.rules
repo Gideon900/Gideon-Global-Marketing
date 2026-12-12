@@ -239,7 +239,13 @@ service cloud.firestore {
         incoming().paymentReference == '' &&
         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
-      allow update: if isSignedIn() && (isAdmin() ||
+      allow update: if isSignedIn() && (
+        (isAdmin() &&
+         incoming().userId == existing().userId &&
+         incoming().plan == existing().plan &&
+         incoming().amountXaf == existing().amountXaf &&
+         incoming().createdAt == existing().createdAt &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus','membershipStatus','updatedAt'])) ||
         (existing().userId == request.auth.uid &&
          existing().membershipStatus == 'PENDING_PAYMENT' &&
          existing().paymentStatus == 'AWAITING_PAYMENT' &&
@@ -250,7 +256,8 @@ service cloud.firestore {
          incoming().paymentReference is string && incoming().paymentReference.size() >= 4 && incoming().paymentReference.size() <= 80 &&
          incoming().phone is string && incoming().phone.size() <= 40 &&
          incoming().createdAt == existing().createdAt &&
-         incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus','paymentReference','phone','updatedAt'])));
+         incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus','paymentReference','phone','updatedAt']))
+      );
       allow delete: if isAdmin();
     }
 
