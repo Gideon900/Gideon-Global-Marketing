@@ -138,6 +138,27 @@ test("Seller registration succeeds for USER role, blocks OWNER_ADMIN self-escala
   await assertSucceeds(ceoDb().collection("users").doc(SELLER_UID).get());
 });
 
+test("Verified CEO can read advertising orders and membership applications; customers cannot read other users' records", async () => {
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().collection("advertisingOrders").doc("order_1").set({
+      userId: SELLER_UID, packageName: "Basic Boost", amountXaf: 2000,
+      status: "PAYMENT_SUBMITTED"
+    });
+    await ctx.firestore().collection("membershipApplications").doc("membership_1").set({
+      userId: SELLER_UID, plan: "Bronze", amountXaf: 3000,
+      membershipStatus: "PENDING_PAYMENT"
+    });
+  });
+
+  // CEO dashboard uses unfiltered collection reads for its management lists.
+  await assertSucceeds(ceoDb().collection("advertisingOrders").get());
+  await assertSucceeds(ceoDb().collection("membershipApplications").get());
+
+  // A normal signed-in customer cannot list everyone else's payment records.
+  await assertFails(buyerDb().collection("advertisingOrders").get());
+  await assertFails(buyerDb().collection("membershipApplications").get());
+});
+
 test("Email spoofing with unverified email_verified=false is rejected for CEO admin operations", async () => {
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     await ctx.firestore().collection("listings").doc("listing_1").set(baseListing());
