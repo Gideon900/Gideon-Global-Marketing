@@ -199,7 +199,8 @@ service cloud.firestore {
     }
 
     match /membershipApplications/{applicationId} {
-      allow get, list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      // Explicit CEO access for dashboard-wide collection reads; other users see only their own records.
+      allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if isSignedIn() &&
         incoming().keys().hasAll(['userId','fullName','email','phone','plan','amountXaf','paymentStatus','membershipStatus','paymentReference','createdAt','updatedAt']) &&
         incoming().keys().hasOnly(['userId','fullName','email','phone','plan','amountXaf','paymentStatus','membershipStatus','paymentReference','createdAt','updatedAt']) &&
@@ -231,7 +232,8 @@ service cloud.firestore {
 
     // Customer advertising package orders: customers can submit only pending payment records.
     match /advertisingOrders/{orderId} {
-      allow get, list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      // Explicit CEO access for dashboard-wide collection reads; other users see only their own records.
+      allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if isSignedIn() &&
         isValidId(orderId) &&
         incoming().keys().hasAll(['userId','email','packageName','amountXaf','durationDays','businessName','phone','details','paymentMethod','paymentReference','status','createdAt','updatedAt']) &&
