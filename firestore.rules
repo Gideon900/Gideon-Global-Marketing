@@ -254,7 +254,8 @@ service cloud.firestore {
          incoming().plan == existing().plan &&
          incoming().amountXaf == existing().amountXaf &&
          incoming().createdAt == existing().createdAt &&
-         incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus','membershipStatus','updatedAt'])) ||
+         incoming().verifiedBy == 'agchu30@gmail.com' &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus','membershipStatus','verifiedBy','updatedAt'])) ||
         (existing().userId == request.auth.uid &&
          existing().membershipStatus == 'PENDING_PAYMENT' &&
          existing().paymentStatus == 'AWAITING_PAYMENT' &&
