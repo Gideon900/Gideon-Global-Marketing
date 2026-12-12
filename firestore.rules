@@ -38,6 +38,9 @@ service cloud.firestore {
         get(/databases/$(database)/documents/listings/$(data.listingId)).data.approvalStatus == 'APPROVED' &&
         get(/databases/$(database)/documents/listings/$(data.listingId)).data.sellerUid == data.sellerUid &&
         get(/databases/$(database)/documents/listings/$(data.listingId)).data.priceXaf == data.amountXaf &&
+        get(/databases/$(database)/documents/listings/$(data.listingId)).data.title == data.listingTitle &&
+        get(/databases/$(database)/documents/listings/$(data.listingId)).data.category == data.listingCategory &&
+        get(/databases/$(database)/documents/listings/$(data.listingId)).data.commissionRatePercent == data.commissionRatePercent &&
         data.buyerUid != data.sellerUid;
     }
 
@@ -84,6 +87,8 @@ service cloud.firestore {
         data.amountXaf is int && data.amountXaf > 0 &&
         data.commissionRatePercent is int && data.commissionRatePercent >= 0 && data.commissionRatePercent <= 50 &&
         data.commissionXaf is int && data.commissionXaf >= 0 && data.commissionXaf <= data.amountXaf &&
+        // Enforce the advertised commission percentage exactly; no arbitrary split.
+        (data.commissionXaf * 100) == (data.amountXaf * data.commissionRatePercent) &&
         data.netSellerPayoutXaf is int && data.netSellerPayoutXaf >= 0 && data.netSellerPayoutXaf <= data.amountXaf &&
         (data.commissionXaf + data.netSellerPayoutXaf) == data.amountXaf &&
         data.buyerUid is string && data.buyerUid.size() >= 1 && data.buyerUid.size() <= 128 &&
