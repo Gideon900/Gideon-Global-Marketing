@@ -202,6 +202,14 @@ test("Seller cannot self-approve advert; only CEO agchu30@gmail.com can approve 
   await assertFails(buyerDb().collection("listings").get());
   await assertFails(buyerDb().collection("listings").doc("listing_land").get());
 
+  // CEO cannot make an advert public while its payment is still unverified.
+  await assertFails(
+    ceoDb().collection("listings").doc("listing_land").update({
+      approvalStatus: "APPROVED",
+      updatedAt: SERVER_TS,
+    })
+  );
+
   // CEO agchu30@gmail.com verifies payment & approves advert
   await assertSucceeds(
     ceoDb().collection("listings").doc("listing_land").update({
@@ -380,6 +388,15 @@ test("Escrow transaction enforces 5% partner shop commission math and buyer/admi
 
   // Unrelated attacker cannot read buyer's escrow order
   await assertFails(spoofedCeoDb().collection("escrow_transactions").doc("tx_valid").get());
+  // CEO updates must not inject unexpected escrow fields.
+  await assertFails(
+    ceoDb().collection("escrow_transactions").doc("tx_valid").update({
+      escrowStatus: "COMPLETED_RELEASED",
+      unexpectedAdminField: true,
+      updatedAt: SERVER_TS,
+    })
+  );
+
   // CEO agchu30@gmail.com CAN confirm & complete escrow
   await assertSucceeds(
     ceoDb().collection("escrow_transactions").doc("tx_valid").update({
