@@ -257,6 +257,33 @@ test("Escrow transaction enforces 5% partner shop commission math and buyer/admi
     })
   );
 
+  // A balanced split with the correct declared rate but wrong fee amount must fail.
+  await assertFails(
+    buyerDb().collection("escrow_transactions").doc("tx_wrong_fee").set({
+      referenceCode: "GGM-884424",
+      listingId: "listing_prod",
+      listingTitle: "Solar Inverter 5kVA",
+      listingCategory: "ELECTRONICS",
+      amountXaf: 1000000,
+      commissionRatePercent: 5,
+      commissionXaf: 40000,
+      netSellerPayoutXaf: 960000,
+      buyerUid: BUYER_UID,
+      buyerName: "Marc Talla",
+      buyerEmail: "marc@buyer.cm",
+      buyerPhone: "+237690112233",
+      sellerUid: SELLER_UID,
+      sellerName: "Pauline Etoga",
+      sellerPhone: "+237677112233",
+      paymentChannel: "MTN Mobile Money (+237 676 831 188)",
+      buyerPaymentRef: "MP261119.1200.B99112",
+      escrowStatus: "ESCROW_PENDING_VERIFY",
+      deliveryNote: "Awaiting confirmation",
+      createdAt: SERVER_TS,
+      updatedAt: SERVER_TS,
+    })
+  );
+
   // A mathematically balanced split with the wrong commission percentage must fail.
   await assertFails(
     buyerDb().collection("escrow_transactions").doc("tx_wrong_rate").set({
