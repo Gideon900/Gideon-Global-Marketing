@@ -302,6 +302,37 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+
+    // Moderated member community. Members can submit pending posts; only the
+    // verified CEO can publish, reject, or delete community content.
+    match /communityPosts/{postId} {
+      allow get, list: if isSignedIn() && (
+        resource.data.status == 'APPROVED' ||
+        resource.data.authorUid == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isSignedIn() &&
+        isValidId(postId) &&
+        incoming().keys().hasAll(['authorUid','authorName','authorEmail','businessName','category','message','status','createdAt','updatedAt']) &&
+        incoming().keys().hasOnly(['authorUid','authorName','authorEmail','businessName','category','message','status','createdAt','updatedAt']) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().authorName is string && incoming().authorName.size() >= 2 && incoming().authorName.size() <= 80 &&
+        incoming().authorEmail is string && incoming().authorEmail.size() >= 5 && incoming().authorEmail.size() <= 120 &&
+        incoming().businessName is string && incoming().businessName.size() >= 2 && incoming().businessName.size() <= 90 &&
+        incoming().category in ['Business introduction','Opportunity','Announcement','Question'] &&
+        incoming().message is string && incoming().message.size() >= 10 && incoming().message.size() <= 1200 &&
+        incoming().status == 'PENDING' &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isAdmin() &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status','updatedAt']) &&
+        incoming().status in ['APPROVED','REJECTED'] &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() && isValidId(postId);
+    }
+
     match /escrow_transactions/{txId} {
       allow get: if isSignedIn() && isValidId(txId) && (
         existing().buyerUid == request.auth.uid ||
