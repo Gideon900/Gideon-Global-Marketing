@@ -403,6 +403,52 @@ document.addEventListener('click', function (event) {
 }, true);
 </script>
 
+<script>
+/* Reliable sign-in fallback: attach a normal browser click handler even if the
+   page's main ES module is delayed or fails to load. The main app remains the
+   owner of the full marketplace UI when it loads successfully. */
+(function () {
+  var button = document.getElementById('googleLoginBtn');
+  if (!button) return;
+  button.addEventListener('click', async function (event) {
+    if (window.__gideonGoogleHandlerReady) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    var status = document.getElementById('loginMsg');
+    button.disabled = true;
+    button.textContent = 'Connecting to Google…';
+    if (status) status.textContent = 'Loading secure Google sign-in…';
+    try {
+      var appModule = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');
+      var authModule = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
+      var app = appModule.getApps().length ? appModule.getApp() : appModule.initializeApp({
+        apiKey: 'AIzaSyB0a7H56jjzJIjXzk1NB0crM9TFbPHQPWA',
+        authDomain: 'gen-lang-client-0229422047.firebaseapp.com',
+        projectId: 'gen-lang-client-0229422047',
+        storageBucket: 'gen-lang-client-0229422047.firebasestorage.app',
+        messagingSenderId: '969614876632'
+      });
+      var auth = authModule.getAuth(app);
+      await authModule.setPersistence(auth, authModule.browserLocalPersistence);
+      var provider = new authModule.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      var credential = await authModule.signInWithPopup(auth, provider);
+      button.textContent = 'Signed in with Google';
+      button.disabled = false;
+      if (status) status.textContent = 'Google sign-in successful as ' + (credential.user.email || 'Google user') + '. The sign-in service is working; refresh the page to load the full marketplace account.';
+    } catch (error) {
+      console.error('Gideon sign-in fallback error:', error);
+      button.disabled = false;
+      button.textContent = 'Continue with Google';
+      var code = error && error.code ? error.code : 'module-load-error';
+      var message = error && error.message ? error.message : 'The browser could not load Firebase sign-in.';
+      if (code === 'auth/unauthorized-domain') message = 'Website domain not authorized. Add gideon900.github.io in Firebase Console → Authentication → Settings → Authorized domains.';
+      if (status) status.textContent = 'Google sign-in could not start (' + code + '): ' + message;
+    }
+  }, true);
+})();
+</script>
+
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
