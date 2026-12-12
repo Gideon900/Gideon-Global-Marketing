@@ -34,10 +34,17 @@ service cloud.firestore {
     // Escrow may only be opened against an approved listing, by a buyer
     // other than the seller, for the listing's current advertised price.
     function escrowMatchesApprovedListing(data) {
-      return exists(/databases/$(database)/documents/listings/$(data.listingId)) &&
-        get(/databases/$(database)/documents/listings/$(data.listingId)).data.approvalStatus == 'APPROVED' &&
-        get(/databases/$(database)/documents/listings/$(data.listingId)).data.sellerUid == data.sellerUid &&
-        get(/databases/$(database)/documents/listings/$(data.listingId)).data.priceXaf == data.amountXaf &&
+      let listingPath = /databases/$(database)/documents/listings/$(data.listingId);
+      return exists(listingPath) &&
+        get(listingPath).data.approvalStatus == 'APPROVED' &&
+        get(listingPath).data.sellerUid == data.sellerUid &&
+        get(listingPath).data.priceXaf == data.amountXaf &&
+        // Escrow commission must match the listing's configured rate.
+        get(listingPath).data.commissionRatePercent == data.commissionRatePercent &&
+        // Enforce the advertised commission calculation, not merely that the
+        // commission and seller payout add up to the purchase amount.
+        data.commissionXaf == (data.amountXaf * data.commissionRatePercent) / 100 &&
+        data.netSellerPayoutXaf == data.amountXaf - data.commissionXaf &&
         data.buyerUid != data.sellerUid;
     }
 
