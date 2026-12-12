@@ -896,6 +896,7 @@ onAuthStateChanged(auth, user=>{
   $('cards').innerHTML='<p class="muted">Sign in with Google to securely browse approved listings.</p>';
   showMessage('loginMsg','You are signed out. Sign in with Google to continue.');
   $('googleLoginBtn').disabled=false;
+  loadCommunity().catch(error=>console.error('Community sign-out reset error:',error));
   return;
  }
 
