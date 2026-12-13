@@ -162,6 +162,31 @@ test("Verified CEO can read advertising orders and membership applications; cust
   await assertFails(buyerDb().collection("membershipApplications").get());
 });
 
+test("Approved community posts are public; pending posts remain private", async () => {
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().collection("communityPosts").doc("approved_post").set({
+      authorUid: SELLER_UID, status: "APPROVED", message: "Public community post"
+    });
+    await ctx.firestore().collection("communityPosts").doc("pending_post").set({
+      authorUid: SELLER_UID, status: "PENDING", message: "Private pending post"
+    });
+  });
+
+  const publicDb = testEnv.unauthenticatedContext().firestore();
+  await assertSucceeds(
+    publicDb.collection("communityPosts").where("status", "==", "APPROVED").get()
+  );
+  await assertFails(
+    publicDb.collection("communityPosts").where("status", "==", "PENDING").get()
+  );
+  await assertSucceeds(
+    sellerDb().collection("communityPosts").where("authorUid", "==", SELLER_UID).get()
+  );
+  await assertSucceeds(
+    ceoDb().collection("communityPosts").where("status", "==", "PENDING").get()
+  );
+});
+
 test("Email spoofing with unverified email_verified=false is rejected for CEO admin operations", async () => {
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     await ctx.firestore().collection("listings").doc("listing_1").set(baseListing());
