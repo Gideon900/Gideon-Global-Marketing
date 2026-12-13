@@ -307,11 +307,13 @@ service cloud.firestore {
     // Moderated member community. Members can submit pending posts; only the
     // verified CEO can publish, reject, or delete community content.
     match /communityPosts/{postId} {
-      allow get, list: if isSignedIn() && (
-        resource.data.status == 'APPROVED' ||
-        resource.data.authorUid == request.auth.uid ||
-        isAdmin()
-      );
+      // Approved posts are public. Pending/rejected posts remain private
+      // to their author and the verified CEO.
+      allow get, list: if resource.data.status == 'APPROVED' ||
+        (isSignedIn() && (
+          resource.data.authorUid == request.auth.uid ||
+          isAdmin()
+        ));
       allow create: if isSignedIn() &&
         isValidId(postId) &&
         incoming().keys().hasAll(['authorUid','authorName','authorEmail','businessName','category','message','status','createdAt','updatedAt']) &&
