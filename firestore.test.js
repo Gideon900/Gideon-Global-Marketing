@@ -489,3 +489,75 @@ test("Escrow creation rejects unapproved, unpaid, self-purchase, and listing-det
   await assertFails(db.doc("self_purchase").set(escrow({ buyerUid: SELLER_UID })));
 });
 
+
+
+test("Bronze, Silver, and Gold membership applications can be created, read, and paid by their owner", async () => {
+  const db = sellerDb();
+  const plans = [
+    { plan: "Bronze", amountXaf: 3000 },
+    { plan: "Silver", amountXaf: 5000 },
+    { plan: "Gold", amountXaf: 10000 },
+  ];
+
+  for (const [index, plan] of plans.entries()) {
+    const ref = db.collection("membershipApplications").doc("member_plan_" + index);
+    await assertSucceeds(ref.set({
+      userId: SELLER_UID,
+      fullName: "Pauline Etoga",
+      email: "pauline@seller.cm",
+      phone: "",
+      plan: plan.plan,
+      amountXaf: plan.amountXaf,
+      paymentStatus: "AWAITING_PAYMENT",
+      membershipStatus: "PENDING_PAYMENT",
+      paymentReference: "",
+      createdAt: SERVER_TS,
+      updatedAt: SERVER_TS,
+    }));
+
+    await assertSucceeds(ref.get());
+    await assertSucceeds(
+      db.collection("membershipApplications").where("userId", "==", SELLER_UID).get()
+    );
+
+    await assertSucceeds(ref.update({
+      paymentStatus: "PAYMENT_SUBMITTED",
+      paymentReference: "GGM-MOMO-REF-" + index,
+      phone: "+237677112233",
+      updatedAt: SERVER_TS,
+    }));
+    await assertFails(buyerDb().collection("membershipApplications").doc("member_plan_" + index).get());
+  }
+});
+
+test("Only the verified CEO can activate a submitted membership payment", async () => {
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().collection("membershipApplications").doc("membership_to_activate").set({
+      userId: SELLER_UID,
+      fullName: "Pauline Etoga",
+      email: "pauline@seller.cm",
+      phone: "+237677112233",
+      plan: "Bronze",
+      amountXaf: 3000,
+      paymentStatus: "PAYMENT_SUBMITTED",
+      membershipStatus: "PENDING_PAYMENT",
+      paymentReference: "GGM-MOMO-REF-CEO",
+      createdAt: SERVER_TS,
+      updatedAt: SERVER_TS,
+    });
+  });
+
+  const ref = ceoDb().collection("membershipApplications").doc("membership_to_activate");
+  await assertFails(ref.update({
+    paymentStatus: "PAYMENT_VERIFIED",
+    membershipStatus: "ACTIVE",
+    verifiedBy: "attacker@example.com",
+    updatedAt: SERVER_TS,
+  }));
+  await assertSucceeds(ref.update({
+    paymentStatus: "PAYMENT_VERIFIED",
+    membershipStatus: "ACTIVE",
+    verifiedBy: CEO_EMAIL,
+    updatedAt: SERVER_TS,
+  }));
+});
