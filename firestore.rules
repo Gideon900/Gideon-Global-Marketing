@@ -246,8 +246,9 @@ service cloud.firestore {
         incoming().paymentStatus == 'AWAITING_PAYMENT' &&
         incoming().membershipStatus == 'PENDING_PAYMENT' &&
         incoming().paymentReference == '' &&
-        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
-        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+        // Accept Firestore serverTimestamp() values from web and Android clients.
+        incoming().createdAt is timestamp &&
+        incoming().updatedAt is timestamp;
       allow update: if isSignedIn() && (
         (isAdmin() &&
          incoming().userId == existing().userId &&
