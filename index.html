@@ -719,14 +719,28 @@ async function startMembership(plan,amount){
  if(!currentUser){showMessage('loginMsg','Please sign in with Google first, then return and choose your membership.');$('admin').scrollIntoView({behavior:'smooth'});return;}
  const allowed={Bronze:3000,Silver:5000,Gold:10000};if(allowed[plan]!==Number(amount))return;
  try{
-  const snap=await getDocs(query(collection(db,'membershipApplications'),where('userId','==',currentUser.uid)));
-  const apps=snap.docs.map(d=>({id:d.id,...d.data()}));
+  // Do not block a valid membership application if a deployed ruleset denies
+  // the optional pre-check query but still permits the user's own create.
+  let apps=[];
+  try{
+   const snap=await getDocs(query(collection(db,'membershipApplications'),where('userId','==',currentUser.uid)));
+   apps=snap.docs.map(d=>({id:d.id,...d.data()}));
+  }catch(readError){
+   if(readError?.code!=='permission-denied')throw readError;
+   console.warn('Membership pre-check denied; trying the UID-bound create rule.',readError);
+  }
   if(apps.some(a=>a.membershipStatus==='ACTIVE')){alert('You already have an active membership. Contact Gideon to change plans.');return;}
   const pending=apps.find(a=>a.membershipStatus==='PENDING_PAYMENT');
   if(pending){showMembershipAccount(pending);$('account').scrollIntoView({behavior:'smooth'});alert('You already have a pending membership. Complete its payment step in Account.');return;}
   const a={userId:currentUser.uid,fullName:(currentProfile?.fullName||currentUser.displayName||'Marketplace Member').slice(0,80),email:(currentUser.email||'').slice(0,120),phone:'',plan,amountXaf:Number(amount),paymentStatus:'AWAITING_PAYMENT',membershipStatus:'PENDING_PAYMENT',paymentReference:'',createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
   const ref=await addDoc(collection(db,'membershipApplications'),a);showMembershipAccount({...a,id:ref.id});$('account').scrollIntoView({behavior:'smooth'});
- }catch(e){alert('Membership registration failed: '+e.message);}
+ }catch(e){
+  console.error('Membership registration error:',e);
+  const detail=e?.code==='permission-denied'
+   ? 'Firebase denied the membership write. Confirm membershipApplications create permission is published on database '+DATABASE_ID+'.'
+   : e.message;
+  alert('Membership registration failed: '+detail);
+ }
 }
 function showMembershipAccount(a){
  $('membershipAccount').classList.remove('hidden');
