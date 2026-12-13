@@ -885,7 +885,7 @@ function withDatabaseTimeout(promise, label, milliseconds=15000){
   new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timed out after '+Math.round(milliseconds/1000)+' seconds. Check the Firestore database ID, network access and Firestore rules.')),milliseconds))
  ]);
 }
-onAuthStateChanged(auth, user=>{
+onAuthStateChanged(auth, async user=>{
  const run = ++authHydrationRun;
  currentUser=user;
  currentProfile=null;
@@ -913,6 +913,12 @@ onAuthStateChanged(auth, user=>{
  $('accountGuest').classList.add('hidden');
  $('accountPanel').classList.remove('hidden');
  showMessage('loginMsg','Google sign-in successful as '+(user.email||'Google user')+'. Your account is open; syncing your marketplace profile…');
+
+ // Refresh the Firebase ID token before any Firestore reads. This ensures
+ // Firestore rules receive the latest verified-email claim for CEO access.
+ try { await user.getIdToken(true); }
+ catch (tokenError) { console.warn('Could not refresh Firebase ID token:', tokenError); }
+ if(run!==authHydrationRun || auth.currentUser?.uid!==user.uid)return;
 
  // This is the same users/{uid} profile path and field structure used by
  // FirestoreMarketplaceRepository.ensureUserProfile() in the Android app.
