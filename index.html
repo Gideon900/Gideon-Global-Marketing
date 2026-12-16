@@ -438,6 +438,25 @@ input:focus,select:focus,textarea:focus,a:focus-visible,button:focus-visible,sum
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 
+
+<style id="ggm-programs-dropdown-visibility-fix">
+/* Keep the Programs dropdown visible outside the horizontally scrolling mobile nav. */
+.nav-programs{position:relative;z-index:100}
+.nav-programs[open]{z-index:200}
+.nav-programs summary{position:relative;z-index:201;cursor:pointer;touch-action:manipulation}
+.nav-programs .program-menu{visibility:visible;pointer-events:auto}
+@media(max-width:700px){
+  nav{overflow-x:auto;overflow-y:visible}
+  .nav-programs[open] .program-menu{
+    position:fixed!important;top:112px!important;left:50%!important;right:auto!important;
+    transform:translateX(-50%)!important;width:min( min(88vw,340px), calc(100vw - 28px) )!important;
+    max-height:calc(100vh - 135px);overflow-y:auto;z-index:9999!important;
+    background:linear-gradient(145deg,#0b5944,#103c50)!important;
+    border:2px solid #f5c451!important;box-shadow:0 16px 38px #000b!important;
+  }
+  .nav-programs[open] .program-menu a{display:block!important;padding:13px 15px!important;color:#fff!important;font-size:15px!important;white-space:normal!important}
+}
+</style>
 </head><body>
 <header><div class="brand">GIDEON <b>GLOBAL</b> MARKETING</div><nav aria-label="Main navigation"><a href="#global-deals">🔥 Today’s Deals</a><a href="#services">Services</a><a href="#marketplace">Marketplace</a><a href="#advertise">Advertise</a><a href="#earn">Earn with us</a><a href="#community">Community group</a><a href="#account" class="facebook-nav">Sign in / Register</a><a href="#admin">CEO / Admin</a><a href="#account">My Account</a><details class="nav-programs"><summary>Programs ▾</summary><div class="program-menu"><a href="./travel-guides.html">Travel guides & planning</a><a href="./about-us.html">About Gideon Global</a><a href="#education">Education & scholarships</a><a href="./study-abroad.html">Study abroad guidance</a><a href="./scholarships-and-free-courses.html">Scholarship & free courses hub</a><a href="#travel">Travel & bookings</a><a href="#flight-film">Flight video</a><a href="#car-rental">Car rental</a><a href="#affiliates">Affiliate partners</a><a href="#android">Android app</a></div></details><a href="#contact">Contact</a><a href="https://www.facebook.com/share/1LJnmChx9K/" target="_blank" rel="noopener noreferrer" class="facebook-nav">Facebook</a></nav></header>
 <main>
