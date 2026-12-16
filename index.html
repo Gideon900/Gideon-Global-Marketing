@@ -162,7 +162,30 @@ nav{align-items:center;flex:1;justify-content:center}.nav-programs{position:rela
 .pathway-card{display:flex;flex-direction:column;align-items:flex-start}
 .pathway-card p{flex:1}
 @media(max-width:600px){.education-pathways{padding:14px}.education-pathways-heading h3{font-size:22px}}
-</style></head><body>
+</style><style id="ggm-mobile-marketplace-polish">
+@media(max-width:700px){
+ header{position:sticky;top:0;display:block;padding:10px 4%;z-index:30}
+ .brand{display:block;font-size:16px;line-height:1.35;margin-bottom:8px}
+ nav{display:flex;flex-wrap:nowrap;gap:14px;width:100%;overflow-x:auto;overflow-y:hidden;padding:4px 0 7px;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ nav::-webkit-scrollbar{display:none}
+ nav a{flex:0 0 auto;font-size:13px;padding:5px 0}
+ section{padding:38px 4%;scroll-margin-top:105px}
+ .hero{padding:46px 5%}
+ .hero p{font-size:16px}
+ .heading h2{font-size:25px}
+ .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:13px}
+ .listing img{height:205px}
+ .listing .body{padding:14px}
+ .listing .btn{width:100%;text-align:center}
+ .tools{gap:8px}
+ .adgrid{gap:14px}
+ .float{bottom:12px;right:10px}
+}
+@media(min-width:701px){#cards{grid-template-columns:repeat(auto-fit,minmax(245px,1fr))}}
+#cards .listing{min-width:0}
+#cards .listing img{display:block;width:100%;object-fit:cover}
+</style>
+</head><body>
 <header><div class="brand">GIDEON <b>GLOBAL</b> MARKETING</div><nav aria-label="Main navigation"><a href="#global-deals">🔥 Today’s Deals</a><a href="#services">Services</a><a href="#marketplace">Marketplace</a><a href="#advertise">Advertise</a><a href="#earn">Earn with us</a><a href="#community">Community group</a><a href="#account" class="facebook-nav">Sign in / Register</a><a href="#admin">CEO / Admin</a><a href="#account">My Account</a><details class="nav-programs"><summary>Programs ▾</summary><div class="program-menu"><a href="./travel-guides.html">Travel guides & planning</a><a href="./about-us.html">About Gideon Global</a><a href="#education">Education & scholarships</a><a href="./study-abroad.html">Study abroad guidance</a><a href="./scholarships-and-free-courses.html">Scholarship & free courses hub</a><a href="#travel">Travel & bookings</a><a href="#flight-film">Flight video</a><a href="#car-rental">Car rental</a><a href="#affiliates">Affiliate partners</a><a href="#android">Android app</a></div></details><a href="#contact">Contact</a><a href="https://www.facebook.com/share/1LJnmChx9K/" target="_blank" rel="noopener noreferrer" class="facebook-nav">Facebook</a></nav></header>
 <main>
 <section class="hero"><div><div class="eyebrow">Cameroon • Online marketplace</div><h1>Find opportunities.<br>Promote your business.</h1><p>Discover land and property, products and services. Browse approved adverts or submit your own business advert for review.</p><a class="btn" href="#marketplace">Explore marketplace</a><a class="btn outline" href="#advertise">Submit an advert</a><a class="btn" href="#android">Open Android app</a><a class="btn outline" href="#affiliates">Open affiliate partners</a><a class="btn outline" href="#flight-film">✈️ Watch flight video</a></div></section>
@@ -857,13 +880,18 @@ function renderApproved(){
  }).join(''):'<p class="muted">No approved listings match your search yet.</p>';
 }
 async function loadApproved(){
- if(!currentUser){$('cards').innerHTML='<p class="muted">Sign in with Google to securely browse approved listings.</p>';return;}
  $('cards').innerHTML='<p class="muted">Loading approved listings…</p>';
  try{
   const snap=await getDocs(query(collection(db,'listings'),where('approvalStatus','==','APPROVED')));
   approvedListings=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
   renderApproved();
- }catch(error){console.error(error);$('cards').innerHTML='<p class="muted">Could not load listings: '+esc(error.message)+'</p>';}
+ }catch(error){
+  console.error(error);
+  const permissionDenied=error.code==='permission-denied'||/insufficient permissions|permission/i.test(error.message||'');
+  $('cards').innerHTML=permissionDenied&&!currentUser
+   ? '<p class="muted">Approved listings are available after Google sign-in. Sign in to browse the marketplace.</p>'
+   : '<p class="muted">Could not load listings: '+esc(error.message)+'</p>';
+ }
 }
 async function loadPending(){
  if(!isCeo())return;
@@ -1133,7 +1161,7 @@ onAuthStateChanged(auth, async user=>{
 
  if(!user){
   approvedListings=[];
-  $('cards').innerHTML='<p class="muted">Sign in with Google to securely browse approved listings.</p>';
+  loadApproved().catch(error=>console.warn('Public marketplace read unavailable:',error));
   showMessage('loginMsg','You are signed out. Sign in with Google to continue.');
   $('googleLoginBtn').disabled=false;
   loadCommunity().catch(error=>console.error('Community sign-out reset error:',error));
