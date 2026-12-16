@@ -1173,7 +1173,7 @@ async function ensureProfile(user){
 }
 function renderApproved(){
  const q=$('search').value.trim().toLowerCase(),cat=$('filter').value;
- const rows=approvedListings.filter(a=>!(/nissan\\s+leaf|redesigned\\s+2026/i.test(String(a.description||'')))&&(cat==='all'||a.category===cat)&&[a.title,a.description,a.location,CATEGORY[a.category]?.label||a.category].join(' ').toLowerCase().includes(q));
+ const rows=approvedListings.filter(a=>!(/nissan\s+leaf|redesigned\s+2026/i.test(String(a.description||'')))&&(cat==='all'||a.category===cat)&&[a.title,a.description,a.location,CATEGORY[a.category]?.label||a.category].join(' ').toLowerCase().includes(q));
  const status=$('marketplaceStatus');
  if(status){
   const count=rows.length+' approved listing'+(rows.length===1?'':'s')+' found'+(q||cat!=='all'?' for your current search.':'.');
@@ -1181,9 +1181,9 @@ function renderApproved(){
   status.textContent=count+updated;
  }
  $('cards').innerHTML=rows.length?rows.map(a=>{
-  const image=safeImage(a.imageUri), phone=(a.sellerPhone||OWNER_PHONE).replace(/\\D/g,'');
+  const image=safeImage(a.imageUri), phone=(a.sellerPhone||OWNER_PHONE).replace(/\D/g,'');
   return `<article class="card listing">${image?`<img src="${esc(image)}" alt="${esc(a.title)}" loading="lazy">`:'<div class="icon listing-placeholder" aria-hidden="true">📦</div>'}<div class="body"><span class="tag">${esc(CATEGORY[a.category]?.label||a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.description)}<br>📍 ${esc(a.location)}</p><div class="price">${money(a.priceXaf)}</div><p class="help">Seller: ${esc(a.sellerName)}</p><a class="btn" href="https://wa.me/${phone}?text=${encodeURIComponent('Hello, I am interested in '+a.title+'. Please share details.')}" target="_blank" rel="noopener">WhatsApp enquiry</a></div></article>`;
- }).join(''):'<div class="market-empty"><div class="icon">🔎</div><h3>'+(q||cat!=='all'?'No matching adverts found':'No approved adverts yet')+'</h3><p>'+(q||cat!=='all'?'Try another keyword or choose All categories.':'New adverts will appear here after the CEO reviews and approves them. You can submit an advert for review today.')+'</p><a class="btn" href="#advertise">Submit an advert</a><button class="btn dark" type="button" onclick="document.getElementById(\'search\').value=\'\';document.getElementById(\'filter\').value=\'all\';document.getElementById(\'search\').dispatchEvent(new Event(\'input\'))">Clear search</button></div>';
+ }).join(''):'<div class="market-empty"><div class="icon">🔎</div><h3>'+(q||cat!=='all'?'No matching adverts found':'No approved adverts yet')+'</h3><p>'+(q||cat!=='all'?'Try another keyword or choose All categories.':'New adverts will appear here after the CEO reviews and approves them. You can submit an advert for review today.')+'</p><a class="btn" href="#advertise">Submit an advert</a></div>';
 }
 async function loadApproved(){
  const refresh=$('refreshListingsBtn');
