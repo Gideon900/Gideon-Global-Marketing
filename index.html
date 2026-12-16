@@ -264,6 +264,15 @@ footer a{display:inline-block;margin:3px 5px}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* Marketplace usability refresh: clear trust messaging, visible empty/error states and mobile-friendly controls. */
+.marketplace-trust{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 auto 16px;padding:14px 17px;max-width:980px;border:1px solid #cfe3d5;border-left:4px solid #087a58;border-radius:12px;background:linear-gradient(110deg,#f1fbf4,#edf4fc);color:#24483a;font-size:13px}
+.marketplace-trust strong{color:#075b42;font-size:14px}
+.market-empty{grid-column:1/-1;text-align:center;padding:30px 18px;border:1px dashed #9bb9a7;border-radius:16px;background:linear-gradient(135deg,#f7fcf8,#f1f5fc)}
+.market-empty .icon{font-size:38px}.market-empty h3{margin:8px 0;color:#075b42}.market-empty p{max-width:620px;margin:0 auto 12px;color:#52665e}
+.listing-placeholder{padding:24px;background:linear-gradient(135deg,#e4f2e9,#e7eef9);font-size:42px;text-align:center}
+#refreshListingsBtn:disabled{opacity:.7;cursor:wait}
+@media(max-width:600px){.marketplace-trust{display:grid;gap:5px;padding:12px}.marketplace-trust strong{margin-bottom:2px}.market-empty .btn{width:100%;margin:5px 0}}
 </style><style id="ggm-mobile-marketplace-polish">
 @media(max-width:700px){
  header{position:sticky;top:0;display:block;padding:10px 4%;z-index:30}
@@ -666,7 +675,7 @@ input:focus,select:focus,textarea:focus,a:focus-visible,button:focus-visible,sum
 </section>
 <section id="services"><div class="wrap"><div class="heading"><h2>What you can find here</h2><p>One place to discover opportunities and promote approved adverts.</p></div><div class="grid"><article class="card"><div class="icon">🏡</div><h3>Land & property</h3><p>Explore property opportunities in Buea, Tiko, Limbe and beyond. Verify documents independently.</p></article><article class="card"><div class="icon">🛍️</div><h3>Products</h3><p>Discover footwear, fashion and useful products offered by sellers.</p></article><article class="card"><div class="icon">🧰</div><h3>Services</h3><p>Find services and business offers in one place.</p></article><article class="card"><div class="icon">📣</div><h3>Advertise</h3><p>Submit an advert for review. Publication requires administrator approval.</p></article></div></div></section>
 <section class="soft"><div class="wrap"><div class="heading"><h2>How it works</h2><p>Browse opportunities, contact the seller, or submit your own advert.</p></div><div class="grid"><article class="card"><h3>1. Explore</h3><p>Search approved products, property and services.</p></article><article class="card"><h3>2. Make contact</h3><p>Speak directly with the advertiser to confirm details before payment.</p></article><article class="card"><h3>3. Advertise</h3><p>Send your advert and wait for approval before it appears publicly.</p></article></div></div></section>
-<section class="market" id="marketplace"><div class="wrap"><div class="heading"><div class="eyebrow">LIVE MARKETPLACE</div><h2>Approved listings</h2><p>Approved adverts are public to browse. Sign in with Google when you want to submit an advert or manage your account.</p></div><div class="tools"><input id="search" aria-label="Search approved listings" placeholder="Search listings…"><select id="filter" aria-label="Filter listings by category"><option value="all">All categories</option><option value="LAND">Land & Property</option><option value="ELECTRONICS">Electronics</option><option value="VEHICLES">Vehicles</option><option value="HOME">Home & Living</option><option value="FASHION">Fashion & Luxury</option><option value="AGRICULTURE">Agriculture & Goods</option><option value="SERVICES">Business Services</option></select><button class="btn dark" id="refreshListingsBtn" type="button">↻ Refresh listings</button></div><p id="marketplaceStatus" class="help" role="status" aria-live="polite">Checking approved listings…</p><div class="grid" id="cards"><p class="muted">Loading approved adverts…</p></div><div class="notice">Always verify land ownership, seller identity, product details and payment instructions independently before transacting.</div></div></section>
+<section class="market" id="marketplace"><div class="wrap"><div class="heading"><div class="eyebrow">LIVE MARKETPLACE</div><h2>Approved listings</h2><p>Approved adverts are public to browse. Sign in with Google when you want to submit an advert or manage your account.</p></div><div class="tools"><input id="search" aria-label="Search approved listings" placeholder="Search listings…"><select id="filter" aria-label="Filter listings by category"><option value="all">All categories</option><option value="LAND">Land & Property</option><option value="ELECTRONICS">Electronics</option><option value="VEHICLES">Vehicles</option><option value="HOME">Home & Living</option><option value="FASHION">Fashion & Luxury</option><option value="AGRICULTURE">Agriculture & Goods</option><option value="SERVICES">Business Services</option></select><button class="btn dark" id="refreshListingsBtn" type="button">↻ Refresh listings</button></div><div class="marketplace-trust"><strong>Browse with confidence</strong><span>Only CEO-approved adverts are displayed publicly.</span><span>Contact sellers directly and verify details before making payment.</span></div><p id="marketplaceStatus" class="help" role="status" aria-live="polite">Connecting to the shared Gideon marketplace…</p><div class="grid" id="cards"><p class="muted">Loading approved adverts…</p></div><div class="notice">Always verify land ownership, seller identity, product details and payment instructions independently before transacting. Gideon Global Marketing does not hold buyer payments.</div></div></section>
 <section id="earn" class="soft">
  <div class="wrap">
   <div class="heading"><div class="eyebrow">GIDEON BUSINESS GROWTH CENTRE</div><h2>Promote your business. Reach more customers.</h2><p>Choose an optional visibility package for your business, property or product advert. Existing category listing fees and CEO approval rules remain unchanged.</p></div>
@@ -1164,26 +1173,35 @@ async function ensureProfile(user){
 }
 function renderApproved(){
  const q=$('search').value.trim().toLowerCase(),cat=$('filter').value;
- const rows=approvedListings.filter(a=>!(/nissan\s+leaf|redesigned\s+2026/i.test(String(a.description||'')))&&(cat==='all'||a.category===cat)&&[a.title,a.description,a.location,CATEGORY[a.category]?.label||a.category].join(' ').toLowerCase().includes(q));
- const status=$('marketplaceStatus');if(status)status.textContent=rows.length+' approved listing'+(rows.length===1?'':'s')+' found'+(q||cat!=='all'?' for your current search.':'.');
+ const rows=approvedListings.filter(a=>!(/nissan\\s+leaf|redesigned\\s+2026/i.test(String(a.description||'')))&&(cat==='all'||a.category===cat)&&[a.title,a.description,a.location,CATEGORY[a.category]?.label||a.category].join(' ').toLowerCase().includes(q));
+ const status=$('marketplaceStatus');
+ if(status){
+  const count=rows.length+' approved listing'+(rows.length===1?'':'s')+' found'+(q||cat!=='all'?' for your current search.':'.');
+  const updated=window.gideonMarketplaceUpdatedAt?' Last checked: '+window.gideonMarketplaceUpdatedAt+'.':'';
+  status.textContent=count+updated;
+ }
  $('cards').innerHTML=rows.length?rows.map(a=>{
-  const image=safeImage(a.imageUri), phone=(a.sellerPhone||OWNER_PHONE).replace(/\D/g,'');
-  return `<article class="card listing">${image?`<img src="${esc(image)}" alt="${esc(a.title)}" loading="lazy">`:'<div class="icon" style="padding:24px">📦</div>'}<div class="body"><span class="tag">${esc(CATEGORY[a.category]?.label||a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.description)}<br>📍 ${esc(a.location)}</p><div class="price">${money(a.priceXaf)}</div><p class="help">Seller: ${esc(a.sellerName)}</p><a class="btn" href="https://wa.me/${phone}?text=${encodeURIComponent('Hello, I am interested in '+a.title+'. Please share details.')}" target="_blank" rel="noopener">WhatsApp enquiry</a></div></article>`;
- }).join(''):'<p class="muted">No approved listings match your search yet.</p>';
+  const image=safeImage(a.imageUri), phone=(a.sellerPhone||OWNER_PHONE).replace(/\\D/g,'');
+  return `<article class="card listing">${image?`<img src="${esc(image)}" alt="${esc(a.title)}" loading="lazy">`:'<div class="icon listing-placeholder" aria-hidden="true">📦</div>'}<div class="body"><span class="tag">${esc(CATEGORY[a.category]?.label||a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.description)}<br>📍 ${esc(a.location)}</p><div class="price">${money(a.priceXaf)}</div><p class="help">Seller: ${esc(a.sellerName)}</p><a class="btn" href="https://wa.me/${phone}?text=${encodeURIComponent('Hello, I am interested in '+a.title+'. Please share details.')}" target="_blank" rel="noopener">WhatsApp enquiry</a></div></article>`;
+ }).join(''):'<div class="market-empty"><div class="icon">🔎</div><h3>'+(q||cat!=='all'?'No matching adverts found':'No approved adverts yet')+'</h3><p>'+(q||cat!=='all'?'Try another keyword or choose All categories.':'New adverts will appear here after the CEO reviews and approves them. You can submit an advert for review today.')+'</p><a class="btn" href="#advertise">Submit an advert</a><button class="btn dark" type="button" onclick="document.getElementById(\'search\').value=\'\';document.getElementById(\'filter\').value=\'all\';document.getElementById(\'search\').dispatchEvent(new Event(\'input\'))">Clear search</button></div>';
 }
 async function loadApproved(){
- $('cards').innerHTML='<p class="muted">Loading approved listings…</p>';showMessage('marketplaceStatus','Refreshing approved listings from the shared marketplace…');
+ const refresh=$('refreshListingsBtn');
+ if(refresh){refresh.disabled=true;refresh.textContent='Refreshing…';}
+ $('cards').innerHTML='<p class="muted">Loading approved listings from the shared marketplace…</p>';
+ showMessage('marketplaceStatus','Connecting to the shared Gideon marketplace…');
  try{
   const snap=await getDocs(query(collection(db,'listings'),where('approvalStatus','==','APPROVED')));
   approvedListings=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  window.gideonMarketplaceUpdatedAt=new Date().toLocaleString();
   renderApproved();
  }catch(error){
-  console.error(error);
+  console.error('Approved marketplace read failed:',error);
   const permissionDenied=error.code==='permission-denied'||/insufficient permissions|permission/i.test(error.message||'');
-  showMessage('marketplaceStatus',permissionDenied?'Marketplace access was denied by Firestore. Check the deployed rules and database selection.':'Marketplace could not refresh. Please try again.');
-  $('cards').innerHTML=permissionDenied
-   ? '<p class="muted">We could not retrieve approved adverts. Please refresh. If this continues, the website and Android app may be pointing to different Firestore databases or the published rules may not match this database.</p>'
-   : '<p class="muted">Could not load listings: '+esc(error.message)+'</p>';
+  showMessage('marketplaceStatus',permissionDenied?'Marketplace access was denied. The published Firestore rules or selected database may need checking.':'The marketplace could not connect. Check your internet connection and try again.');
+  $('cards').innerHTML='<div class="market-empty"><div class="icon">⚠️</div><h3>Listings could not be loaded</h3><p>'+(permissionDenied?'The website could not read approved adverts from Firebase. The Firestore rules and database selection need checking.':'Please check your connection and try refreshing. Your account and advert data have not been changed.')+'</p><button class="btn dark" type="button" onclick="document.getElementById(\'refreshListingsBtn\').click()">Try again</button></div>';
+ }finally{
+  if(refresh){refresh.disabled=false;refresh.textContent='↻ Refresh listings';}
  }
 }
 async function loadPending(){
