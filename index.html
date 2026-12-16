@@ -204,10 +204,58 @@ nav{align-items:center;flex:1;justify-content:center}.nav-programs{position:rela
 @media(max-width:760px){.ggm-unified-footer{padding:32px 5% 16px!important}.ggm-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}.ggm-footer-about{grid-column:1/-1}.ggm-footer-grid h3{font-size:15px}.ggm-footer-grid a{overflow-wrap:anywhere}}
 @media(max-width:430px){.ggm-footer-grid{grid-template-columns:1fr}.ggm-footer-about{grid-column:auto}.ggm-footer-bottom nav{gap:10px}}
 </style>
+<style id="ggm-premium-homepage-refresh">
+:root{--ggm-gold:#f3c65e;--ggm-mint:#bfe7d2}
+body{background:#071d25!important;color:#f5faf7}
+header{background:linear-gradient(100deg,#041e1b 0%,#07543e 58%,#103c55 100%);border-bottom:1px solid rgba(243,198,94,.5);box-shadow:0 8px 26px #0005}
+.brand{font-size:19px;letter-spacing:1px}.brand b{color:var(--ggm-gold)}
+nav a{font-weight:600}nav a:hover{color:var(--ggm-gold)}
+.hero{min-height:510px;display:flex;align-items:center;position:relative;isolation:isolate;background:linear-gradient(100deg,rgba(2,22,25,.96),rgba(4,67,52,.83) 54%,rgba(7,44,66,.54)),url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=2200&q=85') center 48%/cover!important}
+.hero:after{content:"";position:absolute;z-index:-1;left:6%;bottom:0;width:88%;height:1px;background:linear-gradient(90deg,transparent,var(--ggm-gold),transparent)}
+.hero .eyebrow{color:var(--ggm-gold);font-size:13px;letter-spacing:2.5px}
+.hero h1{max-width:780px;font-size:clamp(42px,6.6vw,76px);letter-spacing:-1.5px;text-shadow:0 4px 24px #0007}
+.hero p{font-size:clamp(16px,2vw,20px);line-height:1.75;color:#e5f2eb;max-width:680px}
+.btn{border-radius:999px;padding:12px 21px;font-weight:800;transition:transform .2s ease,filter .2s ease}.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+section{padding-top:66px;padding-bottom:66px}.heading{margin-bottom:34px}.heading h2{font-size:clamp(27px,4vw,39px);letter-spacing:-.5px}.heading p{max-width:690px;margin:9px auto 0;line-height:1.75}
+.explore-showcase{background:linear-gradient(135deg,#071e27,#0b3733 58%,#102b46)!important;border-top:1px solid #2a5b4c;border-bottom:1px solid #2a5b4c}
+.explore-showcase .heading h2{color:#ffe2a0!important}.explore-showcase .heading p{color:#c9ddd4}
+.explore-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.explore-tile{min-height:225px;position:relative;isolation:isolate;overflow:hidden;border:1px solid #ffffff32;border-radius:18px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;color:#fff;text-decoration:none;background:#123d3b;box-shadow:0 12px 28px #0004;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.explore-tile:before{content:"";position:absolute;inset:0;z-index:-2;background-position:center;background-size:cover;transition:transform .5s ease}
+.explore-tile:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(2,18,22,.96),rgba(2,24,28,.08) 88%)}
+.explore-tile:hover{transform:translateY(-5px);border-color:var(--ggm-gold);box-shadow:0 18px 34px #0006}.explore-tile:hover:before{transform:scale(1.06)}
+.tile-property:before{background-image:url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=900&q=82')}
+.tile-travel:before{background-image:url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=900&q=82')}
+.tile-deals:before{background-image:url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=82')}
+.tile-learn:before{background-image:url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=900&q=82')}
+.tile-business:before{background-image:url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=82')}
+.tile-community:before{background-image:url('https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=82')}
+.tile-label{font-size:11px;font-weight:900;letter-spacing:1.8px;color:#ffdc88}.explore-tile strong{font-size:clamp(18px,2vw,23px);line-height:1.25;max-width:320px}.tile-link{font-size:13px;font-weight:800;color:#d9f3e5;margin-top:3px}
+.explore-promise{display:flex;justify-content:center;gap:14px 28px;flex-wrap:wrap;margin-top:25px;color:#d4e7de;font-size:13px;font-weight:700}
+.explore-promise span{padding:8px 13px;border:1px solid #ffffff25;border-radius:999px;background:#ffffff0b}
+.travel-welcome{border-bottom:1px solid #315d50}.card,.panel{border-radius:17px}input,select,textarea{border-radius:10px!important}.ggm-unified-footer{border-top:1px solid #416b59}
+@media(max-width:850px){.explore-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:450px}}
+@media(max-width:540px){.explore-tiles{grid-template-columns:1fr}.explore-tile{min-height:190px}.hero{min-height:470px}.hero h1{font-size:43px}.explore-promise{justify-content:flex-start}.explore-promise span{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.explore-tile,.explore-tile:before,.btn{transition:none}.explore-tile:hover,.btn:hover{transform:none}}
+</style>
 </head><body>
 <header><div class="brand">GIDEON <b>GLOBAL</b> MARKETING</div><nav aria-label="Main navigation"><a href="#global-deals">🔥 Today’s Deals</a><a href="#services">Services</a><a href="#marketplace">Marketplace</a><a href="#advertise">Advertise</a><a href="#earn">Earn with us</a><a href="#community">Community group</a><a href="#account" class="facebook-nav">Sign in / Register</a><a href="#admin">CEO / Admin</a><a href="#account">My Account</a><details class="nav-programs"><summary>Programs ▾</summary><div class="program-menu"><a href="./travel-guides.html">Travel guides & planning</a><a href="./about-us.html">About Gideon Global</a><a href="#education">Education & scholarships</a><a href="./study-abroad.html">Study abroad guidance</a><a href="./scholarships-and-free-courses.html">Scholarship & free courses hub</a><a href="#travel">Travel & bookings</a><a href="#flight-film">Flight video</a><a href="#car-rental">Car rental</a><a href="#affiliates">Affiliate partners</a><a href="#android">Android app</a></div></details><a href="#contact">Contact</a><a href="https://www.facebook.com/share/1LJnmChx9K/" target="_blank" rel="noopener noreferrer" class="facebook-nav">Facebook</a></nav></header>
 <main>
 <section class="hero"><div><div class="eyebrow">Cameroon • Online marketplace</div><h1>Find opportunities.<br>Promote your business.</h1><p>Discover land and property, products and services. Browse approved adverts or submit your own business advert for review.</p><a class="btn" href="#marketplace">Explore marketplace</a><a class="btn outline" href="#advertise">Submit an advert</a><a class="btn" href="#android">Open Android app</a><a class="btn outline" href="#affiliates">Open affiliate partners</a><a class="btn outline" href="#flight-film">✈️ Watch flight video</a></div></section>
+<section class="explore-showcase" aria-label="Explore Gideon Global Marketing">
+ <div class="wrap">
+  <div class="heading"><div class="eyebrow">ONE PLATFORM • MANY OPPORTUNITIES</div><h2>Explore what matters to you</h2><p>From finding property to planning a journey or growing a business, start with the opportunity you need.</p></div>
+  <div class="explore-tiles">
+   <a class="explore-tile tile-property" href="#marketplace"><span class="tile-label">PROPERTY &amp; LAND</span><strong>Find a place to build your future</strong><span class="tile-link">Explore listings&nbsp; →</span></a>
+   <a class="explore-tile tile-travel" href="#travel"><span class="tile-label">TRAVEL &amp; HOLIDAYS</span><strong>Make your next journey happen</strong><span class="tile-link">Explore travel&nbsp; →</span></a>
+   <a class="explore-tile tile-deals" href="#global-deals"><span class="tile-label">TODAY’S DEALS</span><strong>Discover useful partner offers</strong><span class="tile-link">View deals&nbsp; →</span></a>
+   <a class="explore-tile tile-learn" href="#education"><span class="tile-label">LEARNING &amp; SCHOLARSHIPS</span><strong>Take your next step forward</strong><span class="tile-link">Start learning&nbsp; →</span></a>
+   <a class="explore-tile tile-business" href="#advertise"><span class="tile-label">BUSINESS PROMOTION</span><strong>Put your business in the spotlight</strong><span class="tile-link">Advertise with us&nbsp; →</span></a>
+   <a class="explore-tile tile-community" href="#community"><span class="tile-label">COMMUNITY</span><strong>Connect and share opportunities</strong><span class="tile-link">Join the community&nbsp; →</span></a>
+  </div>
+  <div class="explore-promise"><span>✓ Clear approval process</span><span>✓ Partner offers clearly identified</span><span>✓ Mobile-friendly experience</span></div>
+ </div>
+</section>
 <section class="travel-welcome" aria-label="Gideon Global Marketing flight and eSIM welcome">
  <div class="wrap travel-welcome-inner">
   <div class="travel-welcome-copy">
