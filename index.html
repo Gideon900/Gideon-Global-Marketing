@@ -30,7 +30,20 @@
 .travel-ad:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#071e18e8,transparent 75%)}
 .travel-ad span{position:relative;z-index:1;padding:16px;font-weight:bold;font-size:18px}
 @media(prefers-reduced-motion:reduce){.fly-plane{animation:none;right:8%;opacity:1}.travel-ad img{transition:none}}
-.logoimg{width:100%;height:180px;object-fit:contain;background:#f1f5f2}@media(max-width:700px){header{position:static}nav{gap:10px}.adgrid,.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.tools{flex-direction:column}.tools select{max-width:none}.hero{padding:55px 6%}}
+.logoimg{width:100%;height:180px;object-fit:contain;background:#f1f5f2}/* Marketplace clarity and compact mobile navigation */
+#marketplace .tools{align-items:center;flex-wrap:wrap}
+#marketplace .tools input{flex:1 1 220px;min-width:0}
+#marketplace .tools select{flex:0 1 210px}
+#marketplace .tools .btn{white-space:nowrap;margin:0}
+#marketplace #marketplaceStatus{max-width:1120px;margin:0 auto 12px;font-size:13px}
+@media(max-width:700px){
+ header{position:static}
+ header nav{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;width:100%;padding:5px 0 9px;white-space:nowrap;-webkit-overflow-scrolling:touch}
+ header nav>a,header nav summary{flex:0 0 auto}
+ header nav::-webkit-scrollbar{height:4px}
+ #marketplace .tools .btn{width:100%;text-align:center}
+}
+@media(max-width:700px){header{position:static}nav{gap:10px}.adgrid,.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.tools{flex-direction:column}.tools select{max-width:none}.hero{padding:55px 6%}}
 
 /* Homepage transport motion strip */
 .transport-strip{background:#062d24;color:#fff;padding:13px 0 17px;overflow:hidden;border-top:3px solid var(--gold);border-bottom:3px solid var(--gold)}
@@ -608,7 +621,7 @@ input:focus,select:focus,textarea:focus,a:focus-visible,button:focus-visible,sum
 </section>
 <section id="services"><div class="wrap"><div class="heading"><h2>What you can find here</h2><p>One place to discover opportunities and promote approved adverts.</p></div><div class="grid"><article class="card"><div class="icon">🏡</div><h3>Land & property</h3><p>Explore property opportunities in Buea, Tiko, Limbe and beyond. Verify documents independently.</p></article><article class="card"><div class="icon">🛍️</div><h3>Products</h3><p>Discover footwear, fashion and useful products offered by sellers.</p></article><article class="card"><div class="icon">🧰</div><h3>Services</h3><p>Find services and business offers in one place.</p></article><article class="card"><div class="icon">📣</div><h3>Advertise</h3><p>Submit an advert for review. Publication requires administrator approval.</p></article></div></div></section>
 <section class="soft"><div class="wrap"><div class="heading"><h2>How it works</h2><p>Browse opportunities, contact the seller, or submit your own advert.</p></div><div class="grid"><article class="card"><h3>1. Explore</h3><p>Search approved products, property and services.</p></article><article class="card"><h3>2. Make contact</h3><p>Speak directly with the advertiser to confirm details before payment.</p></article><article class="card"><h3>3. Advertise</h3><p>Send your advert and wait for approval before it appears publicly.</p></article></div></div></section>
-<section class="market" id="marketplace"><div class="wrap"><div class="heading"><div class="eyebrow">LIVE MARKETPLACE</div><h2>Approved listings</h2><p>Sign in with Google to browse the same approved listings used by the Android app.</p></div><div class="tools"><input id="search" placeholder="Search listings…"><select id="filter"><option value="all">All categories</option><option value="LAND">Land & Property</option><option value="ELECTRONICS">Electronics</option><option value="VEHICLES">Vehicles</option><option value="HOME">Home & Living</option><option value="FASHION">Fashion & Luxury</option><option value="AGRICULTURE">Agriculture & Goods</option><option value="SERVICES">Business Services</option></select></div><div class="grid" id="cards"><p class="muted">Loading approved adverts…</p></div><div class="notice">Always verify land ownership, seller identity, product details and payment instructions independently before transacting.</div></div></section>
+<section class="market" id="marketplace"><div class="wrap"><div class="heading"><div class="eyebrow">LIVE MARKETPLACE</div><h2>Approved listings</h2><p>Approved adverts are public to browse. Sign in with Google when you want to submit an advert or manage your account.</p></div><div class="tools"><input id="search" aria-label="Search approved listings" placeholder="Search listings…"><select id="filter" aria-label="Filter listings by category"><option value="all">All categories</option><option value="LAND">Land & Property</option><option value="ELECTRONICS">Electronics</option><option value="VEHICLES">Vehicles</option><option value="HOME">Home & Living</option><option value="FASHION">Fashion & Luxury</option><option value="AGRICULTURE">Agriculture & Goods</option><option value="SERVICES">Business Services</option></select><button class="btn dark" id="refreshListingsBtn" type="button">↻ Refresh listings</button></div><p id="marketplaceStatus" class="help" role="status" aria-live="polite">Checking approved listings…</p><div class="grid" id="cards"><p class="muted">Loading approved adverts…</p></div><div class="notice">Always verify land ownership, seller identity, product details and payment instructions independently before transacting.</div></div></section>
 <section id="earn" class="soft">
  <div class="wrap">
   <div class="heading"><div class="eyebrow">GIDEON BUSINESS GROWTH CENTRE</div><h2>Promote your business. Reach more customers.</h2><p>Choose an optional visibility package for your business, property or product advert. Existing category listing fees and CEO approval rules remain unchanged.</p></div>
@@ -1107,13 +1120,14 @@ async function ensureProfile(user){
 function renderApproved(){
  const q=$('search').value.trim().toLowerCase(),cat=$('filter').value;
  const rows=approvedListings.filter(a=>!(/nissan\s+leaf|redesigned\s+2026/i.test(String(a.description||'')))&&(cat==='all'||a.category===cat)&&[a.title,a.description,a.location,CATEGORY[a.category]?.label||a.category].join(' ').toLowerCase().includes(q));
+ const status=$('marketplaceStatus');if(status)status.textContent=rows.length+' approved listing'+(rows.length===1?'':'s')+' found'+(q||cat!=='all'?' for your current search.':'.');
  $('cards').innerHTML=rows.length?rows.map(a=>{
   const image=safeImage(a.imageUri), phone=(a.sellerPhone||OWNER_PHONE).replace(/\D/g,'');
   return `<article class="card listing">${image?`<img src="${esc(image)}" alt="${esc(a.title)}" loading="lazy">`:'<div class="icon" style="padding:24px">📦</div>'}<div class="body"><span class="tag">${esc(CATEGORY[a.category]?.label||a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.description)}<br>📍 ${esc(a.location)}</p><div class="price">${money(a.priceXaf)}</div><p class="help">Seller: ${esc(a.sellerName)}</p><a class="btn" href="https://wa.me/${phone}?text=${encodeURIComponent('Hello, I am interested in '+a.title+'. Please share details.')}" target="_blank" rel="noopener">WhatsApp enquiry</a></div></article>`;
  }).join(''):'<p class="muted">No approved listings match your search yet.</p>';
 }
 async function loadApproved(){
- $('cards').innerHTML='<p class="muted">Loading approved listings…</p>';
+ $('cards').innerHTML='<p class="muted">Loading approved listings…</p>';showMessage('marketplaceStatus','Refreshing approved listings from the shared marketplace…');
  try{
   const snap=await getDocs(query(collection(db,'listings'),where('approvalStatus','==','APPROVED')));
   approvedListings=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
@@ -1121,8 +1135,9 @@ async function loadApproved(){
  }catch(error){
   console.error(error);
   const permissionDenied=error.code==='permission-denied'||/insufficient permissions|permission/i.test(error.message||'');
-  $('cards').innerHTML=permissionDenied&&!currentUser
-   ? '<p class="muted">Approved listings are available after Google sign-in. Sign in to browse the marketplace.</p>'
+  showMessage('marketplaceStatus',permissionDenied?'Marketplace access was denied by Firestore. Check the deployed rules and database selection.':'Marketplace could not refresh. Please try again.');
+  $('cards').innerHTML=permissionDenied
+   ? '<p class="muted">We could not retrieve approved adverts. Please refresh. If this continues, the website and Android app may be pointing to different Firestore databases or the published rules may not match this database.</p>'
    : '<p class="muted">Could not load listings: '+esc(error.message)+'</p>';
  }
 }
@@ -1284,6 +1299,7 @@ $('signOutBtn').addEventListener('click',()=>signOut(auth));
 $('refreshBtn').addEventListener('click',refreshAccount);
 $('refreshRevenueBtn')?.addEventListener('click',loadRevenueDashboard);
 $('refreshAccountBtn').addEventListener('click',refreshAccount);
+$('refreshListingsBtn')?.addEventListener('click',()=>loadApproved());
 $('search').addEventListener('input',renderApproved);
 $('filter').addEventListener('change',renderApproved);
 $('adForm').addEventListener('submit',async event=>{
