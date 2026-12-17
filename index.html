@@ -1637,30 +1637,42 @@ document.querySelectorAll('.nav-programs .program-menu a').forEach(function(link
 
 
 <script>
-/* Stable founder portrait for GitHub Pages.
-   The original Android drawable path is not a website URL; load the
-   checked-in base64 JPEG asset and use it for all founder portrait slots. */
-(async function loadFounderPortrait(){
-  try {
-    const response = await fetch('./assets/gideon-founder-portrait.b64', {cache:'no-cache'});
-    if (!response.ok) throw new Error('Founder portrait asset could not be loaded ('+response.status+').');
-    const base64 = (await response.text()).trim();
-    if (!base64.startsWith('/9j/')) throw new Error('Founder portrait asset is not a valid JPEG base64 file.');
-    const portraitUrl = 'data:image/jpeg;base64,' + base64;
-    if (typeof DRAWABLE_IMAGES !== 'undefined') DRAWABLE_IMAGES['drawable://img_hero_gideon'] = portraitUrl;
-    document.querySelectorAll('img[data-founder-portrait]').forEach(function(img){
-      img.src = portraitUrl;
-      img.addEventListener('error', function(){ img.alt = 'Founder portrait unavailable'; }, {once:true});
-    });
-  } catch (error) {
-    console.error('Founder portrait loading error:', error);
-    document.querySelectorAll('img[data-founder-portrait]').forEach(function(img){
-      img.alt = 'Founder portrait could not be loaded';
-    });
+/* Load the approved royal-blue-suit founder portrait on GitHub Pages. */
+(function loadFounderPortrait() {
+  const portraitPath = new URL('./assets/gideon-founder-portrait.b64', document.baseURI).toString();
+
+  function applyFounderPortrait() {
+    fetch(portraitPath, { cache: 'no-store' })
+      .then(function (response) {
+        if (!response.ok) throw new Error('Portrait asset returned HTTP ' + response.status);
+        return response.text();
+      })
+      .then(function (text) {
+        const base64 = text.trim().replace(/\\s/g, '');
+        if (!base64.startsWith('/9j/')) throw new Error('Founder portrait is not valid JPEG base64.');
+        const portraitUrl = 'data:image/jpeg;base64,' + base64;
+        document.querySelectorAll('img[data-founder-portrait]').forEach(function (img) {
+          img.src = portraitUrl;
+          img.alt = 'Lagchu Lagchu III Gideon, Founder and CEO';
+          img.style.objectFit = 'cover';
+          img.style.objectPosition = 'center top';
+        });
+        if (typeof DRAWABLE_IMAGES !== 'undefined') {
+          DRAWABLE_IMAGES['drawable://img_hero_gideon'] = portraitUrl;
+        }
+      })
+      .catch(function (error) {
+        console.error('Founder portrait could not be loaded:', error);
+      });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyFounderPortrait, { once: true });
+  } else {
+    applyFounderPortrait();
   }
 })();
-
-</body></html>
 </script>
 
-</body></html>
+</body>
+</html>
