@@ -593,7 +593,8 @@ test("Conference registration binds each ticket to its meeting room and protects
   await assertFails(buyerDb().collection("conferenceRegistrations").doc("conference_ticket_1").get());
   await assertFails(ref.update({ ticketStatus: "ISSUED", ticketCode: "GGM-0123456789ABCDEF" }));
 
-  await assertSucceeds(ref.update({
+  const ceoRef = ceoDb().collection("conferenceRegistrations").doc("conference_ticket_1");
+  await assertSucceeds(ceoRef.update({
     paymentStatus: "PAYMENT_VERIFIED",
     ticketStatus: "ISSUED",
     ticketCode: "GGM-0123456789ABCDEF",
