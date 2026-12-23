@@ -62,4 +62,38 @@ document.getElementById('sourceForm').addEventListener('submit',function(e){
  window.open('https://wa.me/237676831188?text='+encodeURIComponent(message),'_blank','noopener');
 });
 </script>
+
+<!-- Gideon Global Marketing multilingual translation -->
+<style>
+#ggm-language-panel{position:fixed;right:16px;bottom:18px;z-index:9998;background:#062b27;color:#fff;border:1px solid #d9b85c;border-radius:13px;padding:9px 12px;box-shadow:0 8px 26px #0005;max-width:min(310px,calc(100vw - 32px));font:600 13px/1.35 Arial,sans-serif}
+#ggm-language-panel .ggm-language-title{display:block;color:#f3d47b;margin:0 0 5px}
+#ggm-google-translate{min-height:28px}
+#ggm-google-translate .goog-te-gadget{color:#fff!important;font:600 13px Arial,sans-serif!important}
+#ggm-google-translate .goog-te-combo{max-width:250px;padding:7px 8px;border-radius:7px;border:1px solid #c9d8d0;background:#fff;color:#17362a;font-weight:600}
+#ggm-google-translate img{vertical-align:middle}
+@media(max-width:520px){#ggm-language-panel{right:10px;bottom:10px;padding:7px 9px}#ggm-google-translate .goog-te-combo{max-width:210px}}
+</style>
+<div id="ggm-language-panel" aria-label="Website language selector">
+  <span class="ggm-language-title">🌐 Translate this website</span>
+  <div id="ggm-google-translate"><span>Loading language options…</span></div>
+</div>
+<script>
+function googleTranslateElementInit(){
+  if(window.google&&google.translate&&google.translate.TranslateElement){
+    new google.translate.TranslateElement({pageLanguage:'en',autoDisplay:false},'ggm-google-translate');
+  }
+}
+(function(){
+  var s=document.createElement('script');
+  s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  s.async=true;
+  s.onerror=function(){
+    var box=document.getElementById('ggm-google-translate');
+    if(box) box.textContent='Translation service is temporarily unavailable. Please try again later.';
+  };
+  document.head.appendChild(s);
+})();
+</script>
+<!-- End multilingual translation -->
+
 </body></html>
