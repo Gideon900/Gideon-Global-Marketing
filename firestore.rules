@@ -401,6 +401,30 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(txId);
     }
 
+    // Breakout-room metadata is readable only to authenticated attendees.
+    // Only the verified CEO can create, close, or remove a breakout room.
+    match /breakoutGroups/{groupId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(groupId) &&
+        incoming().keys().hasAll(['parentRoom','groupName','roomName','active','createdBy','createdAt','updatedAt']) &&
+        incoming().keys().hasOnly(['parentRoom','groupName','roomName','active','createdBy','createdAt','updatedAt']) &&
+        incoming().parentRoom is string && incoming().parentRoom.size() >= 4 && incoming().parentRoom.size() <= 60 &&
+        incoming().groupName is string && incoming().groupName.size() >= 2 && incoming().groupName.size() <= 60 &&
+        incoming().roomName is string && incoming().roomName.size() >= 4 && incoming().roomName.size() <= 100 &&
+        incoming().active == true && incoming().createdBy == request.auth.uid &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isAdmin() &&
+        incoming().parentRoom == existing().parentRoom &&
+        incoming().groupName == existing().groupName &&
+        incoming().roomName == existing().roomName &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().active is bool &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['active','updatedAt']) &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() && isValidId(groupId);
+    }
     match /conferenceRegistrations/{registrationId} {
       allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if isSignedIn() && isValidId(registrationId) &&
