@@ -1,0 +1,23 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "conferenceRegistrations",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "userId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "meetingRoom",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ticketStatus",
+          "order": "ASCENDING"
+        }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}
