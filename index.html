@@ -1302,16 +1302,25 @@ document.addEventListener('click', function (event) {
 async function loadFirebaseModule(path) {
   const sources = [
     `https://www.gstatic.com/firebasejs/11.10.0/firebase-${path}.js`,
+    `https://www.gstatic.com/firebasejs/10.14.1/firebase-${path}.js`,
     `https://cdn.jsdelivr.net/npm/firebase@11.10.0/${path}`,
     `https://esm.sh/firebase@11.10.0/${path}?bundle`
   ];
   let lastError;
   for (const url of sources) {
+    let timeoutId;
     try {
-      return await import(url);
+      // A stalled CDN request must not block all fallback sources forever.
+      const timeout = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error('CDN request timed out after 7 seconds')), 7000);
+      });
+      const module = await Promise.race([import(url), timeout]);
+      clearTimeout(timeoutId);
+      return module;
     } catch (error) {
+      clearTimeout(timeoutId);
       lastError = error;
-      console.warn('Firebase module source failed; trying fallback:', url, error);
+      console.warn('Firebase module source failed or timed out; trying fallback:', url, error);
     }
   }
   throw new Error('Unable to load Firebase ' + path + ' from the available secure CDNs: ' + (lastError?.message || 'network error'));
