@@ -1510,7 +1510,41 @@ function printSiteReceipt(key){
  const safe=v=>esc(v);
  w.document.open();
  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payment receipt ${safe(r.number)}</title><style>
- body{font:15px/1.5 Arial,sans-serif;color:#1c3028;margin:0;padding:28px;background:#f3f6f3}.receipt{max-width:700px;margin:auto;background:white;padding:34px;border:1px solid #d7e2da;border-top:7px solid #0b6046;box-shadow:0 8px 28px #17382a18}.brand{font-size:22px;font-weight:900;color:#07563e;letter-spacing:.5px}.sub{color:#68786f;font-size:12px}.title{margin:28px 0 4px;font-size:26px;color:#163d30}.paid{display:inline-block;background:#e4f5e9;color:#12623f;padding:6px 12px;border-radius:30px;font-weight:800;font-size:12px}.row{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid #e5ece7}.row span{color:#64736b}.row strong{text-align:right;overflow-wrap:anywhere}.amount{margin-top:22px;padding:18px;background:#f2f7f3;border:1px solid #d8e6dc;border-radius:10px}.amount small{color:#65756c}.amount b{display:block;font-size:28px;color:#07563e}.foot{margin-top:28px;padding-top:14px;border-top:1px solid #dce6df;color:#64736b;font-size:12px}.actions{text-align:center;margin:20px auto}.actions button{background:#0b6046;color:white;border:0;padding:12px 20px;border-radius:8px;font-weight:700;cursor:pointer}@media print{body{background:white;padding:0}.receipt{box-shadow:none;border:0;border-top:7px solid #0b6046}.actions{display:none}}</style></head><body><article class="receipt"><div class="brand">GIDEON GLOBAL MARKETING</div><div class="sub">Official platform payment record · Cameroon</div><h1 class="title">${safe(r.title)}</h1><span class="paid">PAYMENT VERIFIED</span><div class="row"><span>Receipt number</span><strong>${safe(r.number)}</strong></div><div class="row"><span>Customer</span><strong>${safe(r.customer)}</strong></div><div class="row"><span>Email</span><strong>${safe(r.email||'Not provided')}</strong></div><div class="row"><span>Item / service</span><strong>${safe(r.item)}</strong></div><div class="row"><span>Payment method</span><strong>${safe(r.method||'MTN Mobile Money')}</strong></div><div class="row"><span>Transaction reference</span><strong>${safe(r.reference||'Not recorded')}</strong></div><div class="row"><span>Verified on</span><strong>${safe(r.date||'Date unavailable')}</strong></div>${r.note?`<p class="sub" style="margin-top:16px">${safe(r.note)}</p>`:''}<div class="amount"><small>Amount received / recorded</small><b>${safe(r.amount)}</b></div><div class="foot">This receipt confirms a payment recorded and manually verified by Gideon Global Marketing. It is not an MTN MoMo-issued receipt or a tax invoice. Keep this receipt with your transaction reference.<br><br>Support: agchu30@gmail.com · WhatsApp: +237 676 831 188</div></article><div class="actions"><button onclick="window.print()">Print / Save as PDF</button></div></body></html>`);
+ body{font:15px/1.5 Arial,sans-serif;color:#1c3028;margin:0;padding:28px;background:#f3f6f3}.receipt{max-width:700px;margin:auto;background:white;padding:34px;border:1px solid #d7e2da;border-top:7px solid #0b6046;box-shadow:0 8px 28px #17382a18}.brand{font-size:22px;font-weight:900;color:#07563e;letter-spacing:.5px}.sub{color:#68786f;font-size:12px}.title{margin:28px 0 4px;font-size:26px;color:#163d30}.paid{display:inline-block;background:#e4f5e9;color:#12623f;padding:6px 12px;border-radius:30px;font-weight:800;font-size:12px}.row{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid #e5ece7}.row span{color:#64736b}.row strong{text-align:right;overflow-wrap:anywhere}.amount{margin-top:22px;padding:18px;background:#f2f7f3;border:1px solid #d8e6dc;border-radius:10px}.amount small{color:#65756c}.amount b{display:block;font-size:28px;color:#07563e}.foot{margin-top:28px;padding-top:14px;border-top:1px solid #dce6df;color:#64736b;font-size:12px}.actions{text-align:center;margin:20px auto}.actions button{background:#0b6046;color:white;border:0;padding:12px 20px;border-radius:8px;font-weight:700;cursor:pointer}@media print{body{background:white;padding:0}.receipt{box-shadow:none;border:0;border-top:7px solid #0b6046}.actions{display:none}}</style></head><body><article class="receipt"><div class="brand">GIDEON GLOBAL MARKETING</div><div class="sub">Official platform payment record · Cameroon</div><h1 class="title">${safe(r.title)}</h1><span class="paid">PAYMENT VERIFIED</span><div class="row"><span>Receipt number</span><strong>${safe(r.number)}</strong></div><div class="row"><span>Customer</span><strong>${safe(r.customer)}</strong></div><div class="row"><span>Email</span><strong>${safe(r.email||'Not provided')}</strong></div><div class="row"><span>Item / service</span><strong>${safe(r.item)}</strong></div><div class="row"><span>Payment method</span><strong>${safe(r.method||'MTN Mobile Money')}</strong></div><div class="row"><span>Transaction reference</span><strong>${safe(r.reference||'Not recorded')}</strong></div><div class="row"><span>Verified on</span><strong>${safe(r.date||'Date unavailable')}</strong></div>${r.note?`<p class="sub" style="margin-top:16px">${safe(r.note)}</p>`:''}<div class="amount"><small>Amount received / recorded</small><b>${safe(r.amount)}</b></div><div class="foot">This receipt confirms a payment recorded and manually verified by Gideon Global Marketing. It is not an MTN MoMo-issued receipt or a tax invoice. Keep this receipt with your transaction reference.<br><br>Support: agchu30@gmail.com · WhatsApp: +237 676 831 188</div></article><div class="actions"><button onclick="window.print()">Print / Save as PDF</button></div>
+<!-- Gideon Global Marketing multilingual translation -->
+<style>
+#ggm-language-panel{position:fixed;right:16px;bottom:18px;z-index:9998;background:#062b27;color:#fff;border:1px solid #d9b85c;border-radius:13px;padding:9px 12px;box-shadow:0 8px 26px #0005;max-width:min(310px,calc(100vw - 32px));font:600 13px/1.35 Arial,sans-serif}
+#ggm-language-panel .ggm-language-title{display:block;color:#f3d47b;margin:0 0 5px}
+#ggm-google-translate{min-height:28px}
+#ggm-google-translate .goog-te-gadget{color:#fff!important;font:600 13px Arial,sans-serif!important}
+#ggm-google-translate .goog-te-combo{max-width:250px;padding:7px 8px;border-radius:7px;border:1px solid #c9d8d0;background:#fff;color:#17362a;font-weight:600}
+#ggm-google-translate img{vertical-align:middle}
+@media(max-width:520px){#ggm-language-panel{right:10px;bottom:10px;padding:7px 9px}#ggm-google-translate .goog-te-combo{max-width:210px}}
+</style>
+<div id="ggm-language-panel" aria-label="Website language selector">
+  <span class="ggm-language-title">🌐 Translate this website</span>
+  <div id="ggm-google-translate"><span>Loading language options…</span></div>
+</div>
+<script>
+function googleTranslateElementInit(){
+  if(window.google&&google.translate&&google.translate.TranslateElement){
+    new google.translate.TranslateElement({pageLanguage:'en',autoDisplay:false},'ggm-google-translate');
+  }
+}
+(function(){
+  var s=document.createElement('script');
+  s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  s.async=true;
+  s.onerror=function(){
+    var box=document.getElementById('ggm-google-translate');
+    if(box) box.textContent='Translation service is temporarily unavailable. Please try again later.';
+  };
+  document.head.appendChild(s);
+})();
+</script>
+<!-- End multilingual translation -->
+
+</body></html>`);
  w.document.close();
 }
 async function loadMyReceipts(){
