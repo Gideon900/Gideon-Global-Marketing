@@ -1107,6 +1107,39 @@ function googleTranslateElementInit(){
     <button class="btn dark" type="button" id="ggmJoinConference">Join meeting</button>
    </div>
    <div id="ggmConferenceStatus" class="conference-status" role="status" aria-live="polite">Ready to connect. Allow camera and microphone access when your browser asks.</div>
+   <style>
+   .ggm-live-translate{max-width:920px;margin:26px auto 0;padding:22px;border:1px solid #e8bd6270;border-radius:18px;background:linear-gradient(145deg,#102f38,#103f3b 60%,#12334a);text-align:left}
+   .ggm-live-translate h3{color:#ffe09a;margin:8px 0}.ggm-live-translate p{color:#d5e7df}
+   .ggm-translate-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:15px 0}
+   .ggm-translate-controls label{font-weight:700;color:#ffe09a}
+   .ggm-translate-controls select{min-width:190px;padding:11px;border:1px solid #52766d;border-radius:9px;background:#102c38;color:#fff}
+   .ggm-caption-box{min-height:130px;margin-top:14px;padding:18px;border:1px solid #648b7a;border-radius:12px;background:#061b22}
+   .ggm-caption-label{font-size:11px;letter-spacing:2px;color:#f5c451;font-weight:800}
+   .ggm-caption-box p{font-size:18px;line-height:1.55;margin:9px 0;color:#fff}
+   #ggmCaptionTranslation{font-size:22px;color:#ffe09a;font-weight:700}
+   .ggm-translate-disclaimer{font-size:12px!important;color:#c3d6ce!important}
+   @media(max-width:650px){.ggm-live-translate{padding:15px}.ggm-translate-controls{align-items:stretch;flex-direction:column}.ggm-translate-controls select,.ggm-translate-controls button{width:100%}}
+   </style>
+   <div class="ggm-live-translate" id="ggmLiveTranslate">
+    <div class="eyebrow">LIVE LANGUAGE ACCESS</div>
+    <h3>🌍 Live English-to-language captions</h3>
+    <p>When the speaker talks in English, participants can run live speech recognition and see translated captions in their chosen language. Each attendee controls their own language on their device.</p>
+    <div class="ggm-translate-controls">
+     <label for="ggmCaptionLanguage">Translate English into</label>
+     <select id="ggmCaptionLanguage">
+      <option value="fr">French</option><option value="es">Spanish</option><option value="pt">Portuguese</option><option value="zh-CN">Chinese (Simplified)</option><option value="de">German</option><option value="ar">Arabic</option><option value="nl">Dutch</option><option value="it">Italian</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="ru">Russian</option><option value="sw">Swahili</option><option value="hi">Hindi</option><option value="tr">Turkish</option><option value="en">English (captions only)</option>
+     </select>
+     <button class="btn" type="button" id="ggmStartCaptions">▶ Start live captions</button>
+     <button class="btn dark" type="button" id="ggmStopCaptions" disabled>■ Stop captions</button>
+    </div>
+    <div id="ggmCaptionStatus" class="conference-status" role="status" aria-live="polite">Choose a language, then start captions. Your browser may ask for microphone permission.</div>
+    <div class="ggm-caption-box" aria-live="polite" aria-label="Translated conference captions">
+     <div class="ggm-caption-label">TRANSLATED CAPTIONS</div>
+     <p id="ggmCaptionOriginal">English speech will appear here…</p>
+     <p id="ggmCaptionTranslation">Your translation will appear here…</p>
+    </div>
+    <p class="ggm-translate-disclaimer">Pilot feature: speech recognition and translation depend on browser, microphone, internet connection and a third-party translation service. Translation may be delayed or inaccurate. Speech text is sent to the translation provider; do not use this for confidential discussions. Live translated audio and guaranteed support for every device are not included yet.</p>
+   </div>
    <div class="conference-actions" id="ggmInviteActions" hidden>
     <button class="btn" type="button" id="ggmCopyInvite">Copy meeting invitation</button>
     <button class="btn dark" type="button" id="ggmShareInvite">Share invitation</button>
@@ -1687,7 +1720,56 @@ function googleTranslateElementInit(){
 <\/script>
 <!-- End multilingual translation -->
 
-</body></html>`);
+
+<script>
+/* Gideon Global Conference Centre: browser speech captions + per-attendee text translation. */
+(function(){
+ const start=document.getElementById('ggmStartCaptions');
+ if(!start)return;
+ const stop=document.getElementById('ggmStopCaptions'),lang=document.getElementById('ggmCaptionLanguage');
+ const status=document.getElementById('ggmCaptionStatus'),original=document.getElementById('ggmCaptionOriginal'),translated=document.getElementById('ggmCaptionTranslation');
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ let recognition=null,active=false,lastFinal='',translationQueue=Promise.resolve(),lastTranslated='';
+ function setStatus(s){status.textContent=s;}
+ async function translate(text){
+  if(lang.value==='en'){translated.textContent=text;return;}
+  const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text.slice(0,450))+'&langpair=en|'+encodeURIComponent(lang.value);
+  const response=await fetch(url,{headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error('Translation service returned '+response.status);
+  const data=await response.json(),result=data&&data.responseData&&data.responseData.translatedText;
+  if(!result)throw new Error('No translation was returned.');
+  translated.textContent=result;
+ }
+ function queueTranslation(text){
+  if(!text||text===lastTranslated)return;
+  lastTranslated=text;
+  translationQueue=translationQueue.then(()=>translate(text)).catch(e=>setStatus('Captions are running, but translation is temporarily unavailable: '+e.message));
+ }
+ start.addEventListener('click',()=>{
+  if(!SpeechRecognition){setStatus('Live speech recognition is not supported in this browser. Try an up-to-date Chrome browser on a supported device.');return;}
+  if(!window.isSecureContext){setStatus('Live captions require a secure HTTPS connection.');return;}
+  if(active)return;
+  recognition=new SpeechRecognition();
+  recognition.lang='en-US';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
+  recognition.onstart=()=>{active=true;start.disabled=true;stop.disabled=false;setStatus('Listening for English speech. Keep this page open and allow microphone access.');};
+  recognition.onresult=(event)=>{
+   let interim='';
+   for(let i=event.resultIndex;i<event.results.length;i++){
+    const text=event.results[i][0].transcript.trim();
+    if(event.results[i].isFinal){lastFinal=text;original.textContent=text;queueTranslation(text);}
+    else interim+=text+' ';
+   }
+   if(interim){original.textContent=lastFinal?lastFinal+' '+interim.trim():interim.trim();queueTranslation(interim.trim());}
+  };
+  recognition.onerror=(event)=>setStatus('Speech recognition issue: '+event.error+'. Check microphone permission and try again.');
+  recognition.onend=()=>{active=false;start.disabled=false;stop.disabled=true;if(status.textContent.startsWith('Listening'))setStatus('Captions paused. Select Start live captions to resume.');};
+  try{recognition.start();}catch(e){setStatus('Could not start speech recognition: '+e.message);}
+ });
+ stop.addEventListener('click',()=>{if(recognition){recognition.stop();recognition=null;}active=false;start.disabled=false;stop.disabled=true;setStatus('Live captions stopped.');});
+ lang.addEventListener('change',()=>{lastTranslated='';if(lastFinal)queueTranslation(lastFinal);});
+})();
+</script>
+\n</body></html>`);
  w.document.close();
 }
 async function loadMyReceipts(){
