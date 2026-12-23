@@ -247,8 +247,7 @@ footer a{display:inline-block;margin:3px 5px}
  header{padding:12px 4%;align-items:flex-start}
  .brand{width:100%;text-align:center}
  header nav{justify-content:flex-start;gap:8px;padding:8px 2px}
- header nav>a{padding:8px 10px;background:#ffffff12;border:1px solid #ffffff20;border-radius:18px} .hero{min-height:360px;padding:48px 5%} .hero h1{font-size:clamp(34px,10vw,48px)} section{padding-top:42px;padding-bottom:42px}
- .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+ header nav>a{padding:8px 10px;background:#ffffff12;border:1px solid #ffffff20;border-radius:18px} .hero{min-height:360px;padding:48px 5%} .hero h1{font-size:clamp(34px,10vw,48px)} section{padding-top:42px;padding-bottom:42px} .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
  .adgrid,.formgrid{grid-template-columns:minmax(0,1fr)}
  .field.full{grid-column:auto}
  .tools{width:100%}
@@ -497,8 +496,7 @@ input:focus,select:focus,textarea:focus,a:focus-visible,button:focus-visible,sum
 }
 /* Three clear homepage destinations: travel, marketplace, and earn & learn */.home-pillars{padding:30px 6%;background:linear-gradient(135deg,#071d25,#0b302c 55%,#102b46)!important}
 .home-pillars .wrap{max-width:1120px}.home-pillars-title{text-align:center;margin:0 auto 18px;max-width:760px}
-.home-pillars-title h2{color:#ffe09a;margin:5px 0;font-size:clamp(24px,4vw,34px)}
-.home-pillars-title p{color:#d0e1da;margin:0}
+.home-pillars-title h2{color:#ffe09a;margin:5px 0;font-size:clamp(24px,4vw,34px)}.home-pillars-title p{color:#d0e1da;margin:0}
 .home-pillar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .home-pillar{display:flex;flex-direction:column;justify-content:flex-end;min-height:205px;padding:22px;border:1px solid #528878;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(145deg,#124b40,#12334a);box-shadow:0 12px 28px #0004;transition:transform .2s ease,border-color .2s ease}
 .home-pillar:hover{transform:translateY(-4px);border-color:#f5c451}
@@ -747,8 +745,7 @@ function googleTranslateElementInit(){
   </div>
   <div class="panel" style="max-width:900px;margin:0 auto 24px;padding:18px">   <div style="text-align:center;margin-bottom:14px">
     <span class="tag">GIDEON GLOBAL MARKETING · VIDEO LEARNING</span>
-    <h3 style="font-size:23px;margin:8px 0">▶️ Watch our educational video playlist</h3>
-    <p class="muted">Learn through videos on study opportunities, useful skills and international education. New videos can be added to this YouTube playlist as the learning hub grows.</p>
+    <h3 style="font-size:23px;margin:8px 0">▶️ Watch our educational video playlist</h3>    <p class="muted">Learn through videos on study opportunities, useful skills and international education. New videos can be added to this YouTube playlist as the learning hub grows.</p>
    </div>
    <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#06131b">
     <iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=PLJZUenaYCP0M" title="Gideon Global Marketing educational YouTube playlist" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
@@ -997,8 +994,7 @@ function googleTranslateElementInit(){
   <div class="grid">   <article class="card"><div class="icon">✈️</div><h3>Flight planning</h3><p>Compare fares, baggage, connections and travel-document requirements before booking.</p><a class="btn" href="./travel-guides.html#flights">Read travel guide</a></article>
    <article class="card"><div class="icon">🚗</div><h3>Car hire checklist</h3><p>Understand deposits, insurance excess, licence rules, fuel policy and collection details.</p><a class="btn" href="./travel-guides.html#cars">Read travel guide</a></article>
    <article class="card"><div class="icon">📱</div><h3>Stay connected</h3><p>Check eSIM compatibility, coverage and plan conditions before you travel.</p><a class="btn" href="./travel-guides.html">Explore travel guides</a></article>
-  </div>
-  <p style="text-align:center;margin-top:18px"><a class="btn" href="./travel-guides.html">Explore all travel guides</a></p>
+  </div>  <p style="text-align:center;margin-top:18px"><a class="btn" href="./travel-guides.html">Explore all travel guides</a></p>
  </div>
 </section>
 
@@ -1247,8 +1243,7 @@ setTimeout(function () {
    This prevents a slow mobile connection from swallowing the first sign-in tap. */
 document.addEventListener('click', function (event) {
   var button = event.target && event.target.closest ? event.target.closest('#googleLoginBtn') : null;
-  if (!button) return;
-  var status = document.getElementById('loginMsg');
+  if (!button) return;  var status = document.getElementById('loginMsg');
   if (window.__gideonGoogleHandlerReady) {
     if (status) status.textContent = 'Opening secure Google sign-in…';
     return;
@@ -1497,8 +1492,7 @@ function renderApproved(){
   const count=rows.length+' approved listing'+(rows.length===1?'':'s')+' found'+(q||cat!=='all'?' for your current search.':'.');
   const updated=window.gideonMarketplaceUpdatedAt?' Last checked: '+window.gideonMarketplaceUpdatedAt+'.':'';
   status.textContent=count+updated;
- }
- $('cards').innerHTML=rows.length?rows.map(a=>{
+ } $('cards').innerHTML=rows.length?rows.map(a=>{
   const image=safeImage(a.imageUri), phone=(a.sellerPhone||OWNER_PHONE).replace(/\D/g,'');
   return `<article class="card listing">${image?`<img src="${esc(image)}" alt="${esc(a.title)}" loading="lazy">`:'<div class="icon listing-placeholder" aria-hidden="true">📦</div>'}<div class="body"><span class="tag">${esc(CATEGORY[a.category]?.label||a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.description)}<br>📍 ${esc(a.location)}</p><div class="price">${money(a.priceXaf)}</div><p class="help">Seller: ${esc(a.sellerName)}</p><a class="btn" href="https://wa.me/${phone}?text=${encodeURIComponent('Hello, I am interested in '+a.title+'. Please share details.')}" target="_blank" rel="noopener">WhatsApp enquiry</a></div></article>`;
  }).join(''):'<div class="market-empty"><div class="icon">🔎</div><h3>'+(q||cat!=='all'?'No matching adverts found':'No approved adverts yet')+'</h3><p>'+(q||cat!=='all'?'Try another keyword or choose All categories.':'New adverts will appear here after the CEO reviews and approves them. You can submit an advert for review today.')+'</p><a class="btn" href="#advertise">Submit an advert</a></div>';
@@ -1747,8 +1741,7 @@ function googleTranslateElementInit(){
   if(!text||text===lastTranslated)return;
   lastTranslated=text;
   translationQueue=translationQueue.then(()=>translate(text)).catch(e=>setStatus('Captions are running, but translation is temporarily unavailable: '+e.message));
- }
- start.addEventListener('click',()=>{
+ } start.addEventListener('click',()=>{
   if(!SpeechRecognition){setStatus('Live speech recognition is not supported in this browser. Try an up-to-date Chrome browser on a supported device.');return;}  if(!window.isSecureContext){setStatus('Live captions require a secure HTTPS connection.');return;}
   if(active)return;
   recognition=new SpeechRecognition();
@@ -1997,8 +1990,7 @@ async function loadCommunity(){
 }
 async function moderateCommunityPost(id,status){
  if(!isCeo())return; try{await updateDoc(doc(db,'communityPosts',id),{status,updatedAt:serverTimestamp()});await loadCommunity();}
- catch(error){alert('Could not update community post: '+error.message);}
-}
+ catch(error){alert('Could not update community post: '+error.message);}}
 $('communityForm').addEventListener('submit',async event=>{
  event.preventDefault();
  if(!currentUser){$('communityStatus').textContent='Please sign in with Google before posting.';return;}
@@ -2128,7 +2120,7 @@ document.querySelectorAll('.nav-programs .program-menu a').forEach(function(link
  start.addEventListener('click',()=>{if(!isCeo()){status.textContent='Only the CEO can create a new meeting room. Participants must use the exact room name on their issued ticket.';return;}mainRoom=roomToken();if(returnMain)returnMain.disabled=false;openRoom(mainRoom);loadBreakoutGroups();});
  const breakoutName=document.getElementById('ggmBreakoutName'),breakoutCreate=document.getElementById('ggmCreateBreakout'),breakoutStatus=document.getElementById('ggmBreakoutStatus'),breakoutList=document.getElementById('ggmBreakoutGroups'),returnMain=document.getElementById('ggmReturnMain');
  async function loadBreakoutGroups(){if(!breakoutList)return;if(!currentUser){breakoutList.innerHTML='<p class="help">Sign in to view breakout groups.</p>';return;}if(!mainRoom){breakoutList.innerHTML='<p class="help">No main conference selected yet.</p>';return;}try{const q=await getDocs(query(collection(db,'breakoutGroups'),where('parentRoom','==',mainRoom)));const groups=q.docs.map(d=>({id:d.id,...d.data()})).filter(g=>g.active===true);breakoutList.innerHTML=groups.length?groups.map(g=>'<div class="ggm-breakout-item"><strong>'+esc(g.groupName)+'</strong><small>Room: '+esc(g.roomName)+'</small><button class="btn" type="button" data-breakout-join="'+esc(g.roomName)+'">Join group</button> '+(isCeo()?'<button class="btn dark" type="button" data-breakout-close="'+esc(g.id)+'">Close group</button>':'')+'</div>').join(''):'<p class="help">No active breakout groups yet.</p>';breakoutList.querySelectorAll('[data-breakout-join]').forEach(b=>b.onclick=()=>{input.value=b.dataset.breakoutJoin;openRoom(b.dataset.breakoutJoin);returnMain.disabled=false;});breakoutList.querySelectorAll('[data-breakout-close]').forEach(b=>b.onclick=async()=>{if(!isCeo()||!confirm('Close this breakout group? Participants will no longer be able to enter it.'))return;try{await updateDoc(doc(db,'breakoutGroups',b.dataset.breakoutClose),{active:false,updatedAt:serverTimestamp()});await loadBreakoutGroups();breakoutStatus.textContent='Breakout group closed.';}catch(e){breakoutStatus.textContent='Could not close group: '+e.message;}});}catch(e){breakoutList.innerHTML='<p class="help">Breakout groups could not load: '+esc(e.message)+'</p>';}}
- if(breakoutCreate)breakoutCreate.addEventListener('click',async()=>{if(!isCeo()){breakoutStatus.textContent='Only the CEO/host can create breakout groups.';return;}if(!mainRoom){breakoutStatus.textContent='Start the main conference before creating breakout groups.';return;}const groupName=(breakoutName.value||'').trim();if(groupName.length<2||groupName.length>60){breakoutStatus.textContent='Enter a group name between 2 and 60 characters.';return;}breakoutCreate.disabled=true;breakoutStatus.textContent='Creating a private breakout room…';try{const roomName=mainRoom+'-BG-'+roomToken().slice(4,16);await addDoc(collection(db,'breakoutGroups'),{parentRoom:mainRoom,groupName,roomName,active:true,createdBy:currentUser.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});breakoutName.value='';breakoutStatus.textContent='Breakout group created. Share its room name only with the intended participants.';await loadBreakoutGroups();}catch(e){breakoutStatus.textContent='Could not create breakout group: '+e.message;}finally{breakoutCreate.disabled=false;}});
+ if(breakoutCreate)breakoutCreate.addEventListener('click',async()=>{if(!isCeo()){breakoutStatus.textContent='Only the CEO/host can create breakout groups.';return;}if(!mainRoom){breakoutStatus.textContent='Start the main conference before creating breakout groups.';return;}const groupName=(breakoutName.value||'').trim();if(groupName.length<2||groupName.length>60){breakoutStatus.textContent='Enter a group name between 2 and 60 characters.';return;}breakoutCreate.disabled=true;breakoutStatus.textContent='Creating a separate breakout room…';try{const roomName=mainRoom+'-BG-'+roomToken().slice(4,16);await addDoc(collection(db,'breakoutGroups'),{parentRoom:mainRoom,groupName,roomName,active:true,createdBy:currentUser.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});breakoutName.value='';breakoutStatus.textContent='Breakout group created. Share its room name only with the intended participants.';await loadBreakoutGroups();}catch(e){breakoutStatus.textContent='Could not create breakout group: '+e.message;}finally{breakoutCreate.disabled=false;}});
  if(returnMain)returnMain.addEventListener('click',()=>{if(!mainRoom){breakoutStatus.textContent='The main conference room is not available on this page.';return;}input.value=mainRoom;openRoom(mainRoom);});
  if(breakoutCreate)breakoutCreate.closest('.ggm-breakout-panel').addEventListener('click',e=>{if(e.target&&e.target.id==='ggmCreateBreakout')return;});
 
