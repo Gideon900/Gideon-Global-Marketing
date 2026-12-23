@@ -1297,9 +1297,33 @@ document.addEventListener('click', function (event) {
 </script>
 
 <script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+// Load Firebase modules with CDN failover. A blocked primary CDN must not
+// prevent the entire marketplace sign-in module from starting.
+async function loadFirebaseModule(path) {
+  const sources = [
+    `https://www.gstatic.com/firebasejs/11.10.0/firebase-${path}.js`,
+    `https://cdn.jsdelivr.net/npm/firebase@11.10.0/${path}`,
+    `https://esm.sh/firebase@11.10.0/${path}?bundle`
+  ];
+  let lastError;
+  for (const url of sources) {
+    try {
+      return await import(url);
+    } catch (error) {
+      lastError = error;
+      console.warn('Firebase module source failed; trying fallback:', url, error);
+    }
+  }
+  throw new Error('Unable to load Firebase ' + path + ' from the available secure CDNs: ' + (lastError?.message || 'network error'));
+}
+const [firebaseAppModule, firebaseAuthModule, firebaseFirestoreModule] = await Promise.all([
+  loadFirebaseModule('app'),
+  loadFirebaseModule('auth'),
+  loadFirebaseModule('firestore')
+]);
+const { initializeApp } = firebaseAppModule;
+const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence } = firebaseAuthModule;
+const { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, addDoc, serverTimestamp } = firebaseFirestoreModule;
 
 const firebaseConfig = {
   apiKey: 'AIzaSyB0a7H56jjzJIjXzk1NB0crM9TFbPHQPWA',
