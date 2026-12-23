@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gideon900.github.io/Gideon-Global-Marketing/sitemap.xml
