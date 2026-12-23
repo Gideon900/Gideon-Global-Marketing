@@ -561,3 +561,55 @@ test("Only the verified CEO can activate a submitted membership payment", async 
     updatedAt: SERVER_TS,
   }));
 });
+
+
+test("Conference registration binds each ticket to its meeting room and protects access records", async () => {
+  const ref = sellerDb().collection("conferenceRegistrations").doc("conference_ticket_1");
+  const registration = {
+    userId: SELLER_UID,
+    eventTitle: "Global Business Opportunities Forum",
+    meetingRoom: "GGM-GlobalForum2027",
+    fullName: "Pauline Etoga",
+    email: "pauline@seller.cm",
+    phone: "+237677112233",
+    ticketType: "PAID",
+    amountXaf: 5000,
+    paymentMethod: "MTN MoMo",
+    paymentReference: "MOMO-REF-2027-001",
+    paymentStatus: "PAYMENT_SUBMITTED",
+    ticketStatus: "PENDING",
+    ticketCode: "",
+    createdAt: SERVER_TS,
+    updatedAt: SERVER_TS,
+  };
+
+  await assertSucceeds(ref.set(registration));
+  await assertSucceeds(
+    sellerDb().collection("conferenceRegistrations")
+      .where("userId", "==", SELLER_UID)
+      .where("meetingRoom", "==", "GGM-GlobalForum2027")
+      .where("ticketStatus", "==", "PENDING").get()
+  );
+  await assertFails(buyerDb().collection("conferenceRegistrations").doc("conference_ticket_1").get());
+  await assertFails(ref.update({ ticketStatus: "ISSUED", ticketCode: "GGM-0123456789ABCDEF" }));
+
+  await assertSucceeds(ref.update({
+    paymentStatus: "PAYMENT_VERIFIED",
+    ticketStatus: "ISSUED",
+    ticketCode: "GGM-0123456789ABCDEF",
+    verifiedBy: CEO_EMAIL,
+    updatedAt: SERVER_TS,
+  }));
+  await assertSucceeds(
+    sellerDb().collection("conferenceRegistrations")
+      .where("userId", "==", SELLER_UID)
+      .where("meetingRoom", "==", "GGM-GlobalForum2027")
+      .where("ticketStatus", "==", "ISSUED").get()
+  );
+  await assertSucceeds(ceoDb().collection("conferenceRegistrations").get());
+
+  await assertFails(sellerDb().collection("conferenceRegistrations").doc("forged_room").set({
+    ...registration,
+    meetingRoom: "room with spaces",
+  }));
+});
