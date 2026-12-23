@@ -401,17 +401,16 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(txId);
     }
 
-
-    // Host-managed conference breakout rooms. Only the verified CEO can
-    // create, close, or delete rooms; signed-in ticket holders can read room
-    // metadata so their client can validate the parent conference ticket.
+    // Breakout-room metadata is readable only to authenticated attendees.
+    // Only the verified CEO can create, close, or remove a breakout room.
     match /breakoutGroups/{groupId} {
       allow get, list: if isSignedIn();
       allow create: if isAdmin() &&
         isValidId(groupId) &&
         incoming().keys().hasAll(['parentRoom','groupName','roomName','active','createdBy','createdAt','updatedAt']) &&
         incoming().keys().hasOnly(['parentRoom','groupName','roomName','active','createdBy','createdAt','updatedAt']) &&
-        incoming().parentRoom is string && incoming().parentRoom.matches('^[a-zA-Z0-9_-]{4,60}
+        incoming().parentRoom is string &&
+        incoming().parentRoom.matches('^[a-zA-Z0-9_-]{4,60}
       allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if isSignedIn() && isValidId(registrationId) &&
         incoming().keys().hasAll(['userId','eventTitle','meetingRoom','fullName','email','phone','ticketType','amountXaf','paymentMethod','paymentReference','paymentStatus','ticketStatus','ticketCode','createdAt','updatedAt']) &&
@@ -447,8 +446,10 @@ service cloud.firestore {
   }
 }
 ) &&
-        incoming().groupName is string && incoming().groupName.size() >= 2 && incoming().groupName.size() <= 60 &&
-        incoming().roomName is string && incoming().roomName.matches('^[a-zA-Z0-9_-]{4,100}
+        incoming().groupName is string &&
+        incoming().groupName.size() >= 2 && incoming().groupName.size() <= 60 &&
+        incoming().roomName is string &&
+        incoming().roomName.matches('^[a-zA-Z0-9_-]{4,100}
       allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if isSignedIn() && isValidId(registrationId) &&
         incoming().keys().hasAll(['userId','eventTitle','meetingRoom','fullName','email','phone','ticketType','amountXaf','paymentMethod','paymentReference','paymentStatus','ticketStatus','ticketCode','createdAt','updatedAt']) &&
