@@ -406,12 +406,7 @@ service cloud.firestore {
     // create, close, or delete rooms; signed-in ticket holders can read room
     // metadata so their client can validate the parent conference ticket.
     match /breakoutGroups/{groupId} {
-      allow get, list: if isSignedIn() && (
-        isAdmin() || (
-          resource.data.parentRoom is string &&
-          resource.data.roomName is string
-        )
-      );
+      allow get, list: if isSignedIn();
       allow create: if isAdmin() &&
         isValidId(groupId) &&
         incoming().keys().hasAll(['parentRoom','groupName','roomName','active','createdBy','createdAt','updatedAt']) &&
