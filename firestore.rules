@@ -425,8 +425,8 @@ service cloud.firestore {
         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
       allow delete: if isAdmin() && isValidId(groupId);
     }
-    // Host-controlled waiting room: attendees may create and read only their own
-    // request; the verified CEO can review the room queue and admit or reject.
+    // Host-controlled waiting room: attendees may create their own request;
+    // only the verified CEO can review and decide admission.
     match /conferenceAdmissionRequests/{requestId} {
       allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if isSignedIn() && isValidId(requestId) &&
