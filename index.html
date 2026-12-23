@@ -247,8 +247,7 @@ footer a{display:inline-block;margin:3px 5px}
  header{padding:12px 4%;align-items:flex-start}
  .brand{width:100%;text-align:center}
  header nav{justify-content:flex-start;gap:8px;padding:8px 2px}
- header nav>a{padding:8px 10px;background:#ffffff12;border:1px solid #ffffff20;border-radius:18px}
- .hero{min-height:360px;padding:48px 5%}
+ header nav>a{padding:8px 10px;background:#ffffff12;border:1px solid #ffffff20;border-radius:18px} .hero{min-height:360px;padding:48px 5%}
  .hero h1{font-size:clamp(34px,10vw,48px)}
  section{padding-top:42px;padding-bottom:42px}
  .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
@@ -498,7 +497,6 @@ input:focus,select:focus,textarea:focus,a:focus-visible,button:focus-visible,sum
   }
   .nav-programs[open] .program-menu a{display:block!important;padding:13px 15px!important;color:#fff!important;font-size:15px!important;white-space:normal!important}
 }
-
 /* Three clear homepage destinations: travel, marketplace, and earn & learn */
 .home-pillars{padding:30px 6%;background:linear-gradient(135deg,#071d25,#0b302c 55%,#102b46)!important}
 .home-pillars .wrap{max-width:1120px}
@@ -747,8 +745,7 @@ function googleTranslateElementInit(){
     <span class="tag">NEW · GIDEON GLOBAL MARKETING</span>
     <h3 style="font-size:23px;margin:8px 0">🎓 Study Abroad: Check Visa Requirements Before You Apply</h3>
     <p class="muted">Start with official university and government information, understand visa rules, plan your budget and stay alert to fake agents.</p>
-   </div>
-   <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#06131b">
+   </div>   <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#06131b">
     <iframe src="https://www.youtube-nocookie.com/embed/E5yltsFFYIc?rel=0" title="Study Abroad: Check Visa Requirements Before You Apply — Gideon Global Marketing" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
    </div>
    <p style="text-align:center;margin:14px 0 0"><a class="btn" href="https://www.youtube.com/watch?v=E5yltsFFYIc" target="_blank" rel="noopener noreferrer">Watch this video on YouTube</a></p>
@@ -997,8 +994,7 @@ function googleTranslateElementInit(){
     <p class="help">Gideon Global Marketing may earn a commission on qualifying purchases made through this affiliate link, at no extra cost to you. Coverage, device compatibility, prices and plan conditions are set by GigSky.</p>
    </div>
   </article>
- </div>
- <div class="notice"><b>Booking & receipt information:</b> Travel bookings through Kiwi.com, Klook, Airalo, GigSky and other affiliate partners are completed and paid for on the partner website. The partner processes your payment and issues your booking confirmation and official receipt. Gideon Global Marketing cannot verify those external payments or print the partner receipt. For payments made directly on this website (such as approved advertising packages, memberships and eligible marketplace fees), sign in and visit Account → My payment receipts after the CEO verifies the payment.</div><div class="notice"><b>Affiliate disclosure:</b> Gideon Global Marketing may earn a commission on qualifying partner transactions at no extra cost to you. Prices, availability, refunds and booking conditions are controlled by each provider.</div>
+ </div> <div class="notice"><b>Booking & receipt information:</b> Travel bookings through Kiwi.com, Klook, Airalo, GigSky and other affiliate partners are completed and paid for on the partner website. The partner processes your payment and issues your booking confirmation and official receipt. Gideon Global Marketing cannot verify those external payments or print the partner receipt. For payments made directly on this website (such as approved advertising packages, memberships and eligible marketplace fees), sign in and visit Account → My payment receipts after the CEO verifies the payment.</div><div class="notice"><b>Affiliate disclosure:</b> Gideon Global Marketing may earn a commission on qualifying partner transactions at no extra cost to you. Prices, availability, refunds and booking conditions are controlled by each provider.</div>
 </div>
 </section>
 
@@ -1107,6 +1103,28 @@ function googleTranslateElementInit(){
     <button class="btn dark" type="button" id="ggmJoinConference">Join meeting</button>
    </div>
    <div id="ggmConferenceStatus" class="conference-status" role="status" aria-live="polite">Ready to connect. Allow camera and microphone access when your browser asks.</div>
+   <div class="ggm-breakout-panel" id="ggmBreakoutPanel">
+    <div class="eyebrow">SMALL-GROUP DISCUSSIONS</div>
+    <h3 style="color:#ffe09a">🧩 Breakout rooms</h3>
+    <p>Separate participants into smaller discussion groups, then bring everyone back to the main conference. The CEO/host creates and manages the groups.</p>
+    <div class="conference-actions">
+     <input id="ggmBreakoutName" type="text" maxlength="60" placeholder="Group name (e.g. Business Team A)" aria-label="Breakout group name">
+     <button class="btn" type="button" id="ggmCreateBreakout">＋ Create breakout group</button>
+     <button class="btn dark" type="button" id="ggmReturnMain" disabled>↩ Return to main conference</button>
+    </div>
+    <div id="ggmBreakoutStatus" class="conference-status" role="status" aria-live="polite">Start the main conference first. The host can then create separate breakout rooms.</div>
+    <div id="ggmBreakoutGroups" class="ggm-breakout-list" aria-live="polite"></div>
+   </div>
+   <style>
+    .ggm-breakout-panel{max-width:920px;margin:22px auto 0;padding:22px;border:1px solid #e8bd6270;border-radius:18px;background:linear-gradient(145deg,#102f38,#103f3b 60%,#12334a);text-align:left}
+    .ggm-breakout-panel h3{margin:8px 0}.ggm-breakout-panel p{color:#d5e7df}
+    .ggm-breakout-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+    .ggm-breakout-item{padding:13px;border:1px solid #52766d;border-radius:12px;background:#0a252b}
+    .ggm-breakout-item strong{display:block;color:#ffe09a;margin-bottom:5px}
+    .ggm-breakout-item small{display:block;color:#c5d8d0;overflow-wrap:anywhere;margin-bottom:8px}
+    .ggm-breakout-item .btn{font-size:12px;padding:8px 11px}
+    @media(max-width:650px){.ggm-breakout-panel{padding:15px}.ggm-breakout-panel .conference-actions{align-items:stretch;flex-direction:column}.ggm-breakout-panel input,.ggm-breakout-panel button{width:100%}}
+   </style>
    <style>
    .ggm-live-translate{max-width:920px;margin:26px auto 0;padding:22px;border:1px solid #e8bd6270;border-radius:18px;background:linear-gradient(145deg,#102f38,#103f3b 60%,#12334a);text-align:left}
    .ggm-live-translate h3{color:#ffe09a;margin:8px 0}.ggm-live-translate p{color:#d5e7df}
@@ -1247,8 +1265,7 @@ document.addEventListener('click', function (event) {
   }
   event.preventDefault();
   event.stopImmediatePropagation();
-  if (window.__ggmAuthTapPending) return;
-  window.__ggmAuthTapPending = true;
+  if (window.__ggmAuthTapPending) return;  window.__ggmAuthTapPending = true;
   if (status) status.textContent = 'Loading secure sign-in. Please wait…';
   var started = Date.now();
   var timer = window.setInterval(function () {
@@ -1497,8 +1514,7 @@ function renderApproved(){
   const image=safeImage(a.imageUri), phone=(a.sellerPhone||OWNER_PHONE).replace(/\D/g,'');
   return `<article class="card listing">${image?`<img src="${esc(image)}" alt="${esc(a.title)}" loading="lazy">`:'<div class="icon listing-placeholder" aria-hidden="true">📦</div>'}<div class="body"><span class="tag">${esc(CATEGORY[a.category]?.label||a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.description)}<br>📍 ${esc(a.location)}</p><div class="price">${money(a.priceXaf)}</div><p class="help">Seller: ${esc(a.sellerName)}</p><a class="btn" href="https://wa.me/${phone}?text=${encodeURIComponent('Hello, I am interested in '+a.title+'. Please share details.')}" target="_blank" rel="noopener">WhatsApp enquiry</a></div></article>`;
  }).join(''):'<div class="market-empty"><div class="icon">🔎</div><h3>'+(q||cat!=='all'?'No matching adverts found':'No approved adverts yet')+'</h3><p>'+(q||cat!=='all'?'Try another keyword or choose All categories.':'New adverts will appear here after the CEO reviews and approves them. You can submit an advert for review today.')+'</p><a class="btn" href="#advertise">Submit an advert</a></div>';
-}
-async function loadApproved(){
+}async function loadApproved(){
  const refresh=$('refreshListingsBtn');
  if(refresh){refresh.disabled=true;refresh.textContent='Refreshing…';}
  $('cards').innerHTML='<p class="muted">Loading approved listings from the shared marketplace…</p>';
@@ -1747,8 +1763,7 @@ function googleTranslateElementInit(){
   translationQueue=translationQueue.then(()=>translate(text)).catch(e=>setStatus('Captions are running, but translation is temporarily unavailable: '+e.message));
  }
  start.addEventListener('click',()=>{
-  if(!SpeechRecognition){setStatus('Live speech recognition is not supported in this browser. Try an up-to-date Chrome browser on a supported device.');return;}
-  if(!window.isSecureContext){setStatus('Live captions require a secure HTTPS connection.');return;}
+  if(!SpeechRecognition){setStatus('Live speech recognition is not supported in this browser. Try an up-to-date Chrome browser on a supported device.');return;}  if(!window.isSecureContext){setStatus('Live captions require a secure HTTPS connection.');return;}
   if(active)return;
   recognition=new SpeechRecognition();
   recognition.lang='en-US';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
@@ -1997,8 +2012,7 @@ async function loadCommunity(){
  }catch(error){console.error('Community load error:',error);box.innerHTML='<p class="muted">Community could not load: '+esc(error.message)+'. Check that the updated Firestore rules are deployed.</p>';}
 }
 async function moderateCommunityPost(id,status){
- if(!isCeo())return;
- try{await updateDoc(doc(db,'communityPosts',id),{status,updatedAt:serverTimestamp()});await loadCommunity();}
+ if(!isCeo())return; try{await updateDoc(doc(db,'communityPosts',id),{status,updatedAt:serverTimestamp()});await loadCommunity();}
  catch(error){alert('Could not update community post: '+error.message);}
 }
 $('communityForm').addEventListener('submit',async event=>{
@@ -2121,14 +2135,20 @@ document.querySelectorAll('.nav-programs .program-menu a').forEach(function(link
  const start=document.getElementById('ggmCreateConference'),join=document.getElementById('ggmJoinConference');
  if(!start||!join)return;
  const status=document.getElementById('ggmConferenceStatus'),frame=document.getElementById('ggmConferenceFrame'),input=document.getElementById('ggmJoinRoom'),actions=document.getElementById('ggmInviteActions');
- let api=null,invite='';
+ let api=null,invite='',mainRoom='';
  function roomToken(){const bytes=new Uint8Array(18);crypto.getRandomValues(bytes);return 'GGM-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');}
  function normaliseRoom(value){let v=(value||'').trim();try{if(/^https:\/\//i.test(v)){const u=new URL(v);if(!/(^|\.)meet\.jit\.si$/i.test(u.hostname))throw new Error('Please use a valid Jitsi meeting invitation.');v=u.pathname.split('/').filter(Boolean)[0]||'';}}catch(e){throw e;}v=v.replace(/[^a-zA-Z0-9_-]/g,'');if(v.length<4||v.length>100)throw new Error('Enter a valid meeting room name or Jitsi invitation link.');return v;}
  function loadJitsi(){return new Promise((resolve,reject)=>{if(window.JitsiMeetExternalAPI)return resolve();let script=document.querySelector('script[data-ggm-jitsi]');if(!script){script=document.createElement('script');script.src='https://meet.jit.si/external_api.js';script.async=true;script.dataset.ggmJitsi='1';document.head.appendChild(script);}script.addEventListener('load',resolve,{once:true});script.addEventListener('error',()=>reject(new Error('The video meeting service could not load. Check your connection and try again.')),{once:true});});}
- async function canEnterRoom(room){if(!currentUser)throw new Error('Please sign in with Google before opening a conference room.');if(isCeo())return true;const q=await getDocs(query(collection(db,'conferenceRegistrations'),where('userId','==',currentUser.uid),where('meetingRoom','==',room),where('ticketStatus','==','ISSUED')));const valid=q.docs.some(d=>{const t=d.data();return t.ticketType==='FREE'?t.paymentStatus==='NOT_REQUIRED':t.ticketType==='PAID'&&t.paymentStatus==='PAYMENT_VERIFIED';});if(!valid)throw new Error('Access not approved. Register using this exact room name and wait for an issued ticket. Paid tickets require verified MTN MoMo payment.');}
- async function openRoom(room){try{status.textContent='Checking your conference ticket…';start.disabled=join.disabled=true;await canEnterRoom(room);status.textContent='Ticket approved. Connecting…';await loadJitsi();if(api){api.dispose();api=null;}frame.innerHTML='';frame.classList.add('active');invite='https://meet.jit.si/'+encodeURIComponent(room);api=new window.JitsiMeetExternalAPI('meet.jit.si',{roomName:room,parentNode:frame,	width:'100%',height:'100%',configOverwrite:{prejoinConfig:{enabled:true},startWithAudioMuted:true,startWithVideoMuted:true},interfaceConfigOverwrite:{MOBILE_APP_PROMO:false,SHOW_JITSI_WATERMARK:false,SHOW_BRAND_WATERMARK:false,SHOW_POWERED_BY:false}});api.addListener('videoConferenceJoined',()=>{status.textContent='You joined the meeting. Share the invitation with people you want to invite.';});api.addListener('readyToClose',()=>{frame.classList.remove('active');frame.innerHTML='';actions.hidden=true;status.textContent='Meeting closed.';api=null;});actions.hidden=false;input.value=room;status.textContent='Meeting room is opening. Allow camera and microphone access when prompted.';frame.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){status.textContent=e.message||'Could not start the meeting.';frame.classList.remove('active');}finally{start.disabled=join.disabled=false;}}
- start.addEventListener('click',()=>{if(!isCeo()){status.textContent='Only the CEO can create a new meeting room. Participants must use the exact room name on their issued ticket.';return;}openRoom(roomToken());});
- join.addEventListener('click',()=>{try{openRoom(normaliseRoom(input.value));}catch(e){status.textContent=e.message;}});
+ async function canEnterRoom(room){if(!currentUser)throw new Error('Please sign in with Google before opening a conference room.');if(isCeo())return true;const groupQuery=await getDocs(query(collection(db,'breakoutGroups'),where('roomName','==',room)));let parentRoom=room;if(!groupQuery.empty){const group=groupQuery.docs[0].data();if(group.active!==true)throw new Error('This breakout room has been closed by the host.');parentRoom=group.parentRoom;}const q=await getDocs(query(collection(db,'conferenceRegistrations'),where('userId','==',currentUser.uid),where('meetingRoom','==',parentRoom),where('ticketStatus','==','ISSUED')));const valid=q.docs.some(d=>{const t=d.data();return t.ticketType==='FREE'?t.paymentStatus==='NOT_REQUIRED':t.ticketType==='PAID'&&t.paymentStatus==='PAYMENT_VERIFIED';});if(!valid)throw new Error('Access not approved. You need an issued ticket for the main conference before joining its breakout rooms. Paid tickets require verified MTN MoMo payment.');}
+ async function openRoom(room){try{status.textContent='Checking your conference ticket…';start.disabled=join.disabled=true;await canEnterRoom(room);status.textContent='Ticket approved. Connecting…';await loadJitsi();if(api){api.dispose();api=null;}frame.innerHTML='';frame.classList.add('active');invite='https://meet.jit.si/'+encodeURIComponent(room);api=new window.JitsiMeetExternalAPI('meet.jit.si',{roomName:room,parentNode:frame,	width:'100%',height:'100%',configOverwrite:{prejoinConfig:{enabled:true},startWithAudioMuted:true,startWithVideoMuted:true},interfaceConfigOverwrite:{MOBILE_APP_PROMO:false,SHOW_JITSI_WATERMARK:false,SHOW_BRAND_WATERMARK:false,SHOW_POWERED_BY:false}});api.addListener('videoConferenceJoined',()=>{status.textContent='You joined the meeting. Share the invitation with people you want to invite.';if(returnMain)returnMain.disabled=room===mainRoom;loadBreakoutGroups();});api.addListener('readyToClose',()=>{frame.classList.remove('active');frame.innerHTML='';actions.hidden=true;status.textContent='Meeting closed.';api=null;});actions.hidden=false;input.value=room;status.textContent='Meeting room is opening. Allow camera and microphone access when prompted.';frame.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){status.textContent=e.message||'Could not start the meeting.';frame.classList.remove('active');}finally{start.disabled=join.disabled=false;}}
+ start.addEventListener('click',()=>{if(!isCeo()){status.textContent='Only the CEO can create a new meeting room. Participants must use the exact room name on their issued ticket.';return;}mainRoom=roomToken();openRoom(mainRoom);});
+ const breakoutName=document.getElementById('ggmBreakoutName'),breakoutCreate=document.getElementById('ggmCreateBreakout'),breakoutStatus=document.getElementById('ggmBreakoutStatus'),breakoutList=document.getElementById('ggmBreakoutGroups'),returnMain=document.getElementById('ggmReturnMain');
+ async function loadBreakoutGroups(){if(!breakoutList)return;if(!currentUser){breakoutList.innerHTML='<p class="help">Sign in to view breakout groups.</p>';return;}if(!mainRoom){breakoutList.innerHTML='<p class="help">No main conference selected yet.</p>';return;}try{const q=await getDocs(query(collection(db,'breakoutGroups'),where('parentRoom','==',mainRoom)));const groups=q.docs.map(d=>({id:d.id,...d.data()})).filter(g=>g.active===true);breakoutList.innerHTML=groups.length?groups.map(g=>'<div class="ggm-breakout-item"><strong>'+esc(g.groupName)+'</strong><small>Room: '+esc(g.roomName)+'</small><button class="btn" type="button" data-breakout-join="'+esc(g.roomName)+'">Join group</button> '+(isCeo()?'<button class="btn dark" type="button" data-breakout-close="'+esc(g.id)+'">Close group</button>':'')+'</div>').join(''):'<p class="help">No active breakout groups yet.</p>';breakoutList.querySelectorAll('[data-breakout-join]').forEach(b=>b.onclick=()=>{input.value=b.dataset.breakoutJoin;openRoom(b.dataset.breakoutJoin);returnMain.disabled=false;});breakoutList.querySelectorAll('[data-breakout-close]').forEach(b=>b.onclick=async()=>{if(!isCeo()||!confirm('Close this breakout group? Participants will no longer be able to enter it.'))return;try{await updateDoc(doc(db,'breakoutGroups',b.dataset.breakoutClose),{active:false,updatedAt:serverTimestamp()});await loadBreakoutGroups();breakoutStatus.textContent='Breakout group closed.';}catch(e){breakoutStatus.textContent='Could not close group: '+e.message;}});}catch(e){breakoutList.innerHTML='<p class="help">Breakout groups could not load: '+esc(e.message)+'</p>';}}
+ if(breakoutCreate)breakoutCreate.addEventListener('click',async()=>{if(!isCeo()){breakoutStatus.textContent='Only the CEO/host can create breakout groups.';return;}if(!mainRoom){breakoutStatus.textContent='Start the main conference before creating breakout groups.';return;}const groupName=(breakoutName.value||'').trim();if(groupName.length<2||groupName.length>60){breakoutStatus.textContent='Enter a group name between 2 and 60 characters.';return;}breakoutCreate.disabled=true;breakoutStatus.textContent='Creating a private breakout room…';try{const roomName=mainRoom+'-BG-'+roomToken().slice(4,16);await addDoc(collection(db,'breakoutGroups'),{parentRoom:mainRoom,groupName,roomName,active:true,createdBy:currentUser.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});breakoutName.value='';breakoutStatus.textContent='Breakout group created. Share its room name only with the intended participants.';await loadBreakoutGroups();}catch(e){breakoutStatus.textContent='Could not create breakout group: '+e.message;}finally{breakoutCreate.disabled=false;}});
+ if(returnMain)returnMain.addEventListener('click',()=>{if(!mainRoom){breakoutStatus.textContent='The main conference room is not available on this page.';return;}input.value=mainRoom;openRoom(mainRoom);});
+ if(breakoutCreate)breakoutCreate.closest('.ggm-breakout-panel').addEventListener('click',e=>{if(e.target&&e.target.id==='ggmCreateBreakout')return;});
+ if(breakoutCreate){const originalOpenRoom=openRoom;/* room changes are followed by a group-list refresh below */}
+ join.addEventListener('click',()=>{try{const room=normaliseRoom(input.value);if(!mainRoom)mainRoom=room;openRoom(room);returnMain.disabled=false;loadBreakoutGroups();}catch(e){status.textContent=e.message;}});
  document.getElementById('ggmCopyInvite').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(invite);status.textContent='Meeting invitation copied. Send it only to intended participants.';}catch(e){status.textContent='Copy is unavailable in this browser. Meeting invitation: '+invite;}});
  document.getElementById('ggmShareInvite').addEventListener('click',async()=>{if(navigator.share){try{await navigator.share({title:'Gideon Global online meeting',text:'Join my online meeting:',url:invite});}catch(e){if(e.name!=='AbortError')status.textContent='Sharing was not completed.';}}else{try{await navigator.clipboard.writeText(invite);status.textContent='Invitation copied. Paste it into your message.';}catch(e){status.textContent='Meeting invitation: '+invite;}}});
  document.getElementById('ggmEndConference').addEventListener('click',()=>{if(api){api.dispose();api=null;}frame.innerHTML='';frame.classList.remove('active');actions.hidden=true;status.textContent='Meeting closed on this page.';});
