@@ -401,6 +401,110 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(txId);
     }
 
+
+    // Host-managed conference breakout rooms. Only the verified CEO can
+    // create, close, or delete rooms; signed-in ticket holders can read room
+    // metadata so their client can validate the parent conference ticket.
+    match /breakoutGroups/{groupId} {
+      allow get, list: if isSignedIn() && (
+        isAdmin() || (
+          resource.data.parentRoom is string &&
+          resource.data.roomName is string
+        )
+      );
+      allow create: if isAdmin() &&
+        isValidId(groupId) &&
+        incoming().keys().hasAll(['parentRoom','groupName','roomName','active','createdBy','createdAt','updatedAt']) &&
+        incoming().keys().hasOnly(['parentRoom','groupName','roomName','active','createdBy','createdAt','updatedAt']) &&
+        incoming().parentRoom is string && incoming().parentRoom.matches('^[a-zA-Z0-9_-]{4,60}
+      allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(registrationId) &&
+        incoming().keys().hasAll(['userId','eventTitle','meetingRoom','fullName','email','phone','ticketType','amountXaf','paymentMethod','paymentReference','paymentStatus','ticketStatus','ticketCode','createdAt','updatedAt']) &&
+        incoming().keys().hasOnly(['userId','eventTitle','meetingRoom','fullName','email','phone','ticketType','amountXaf','paymentMethod','paymentReference','paymentStatus','ticketStatus','ticketCode','createdAt','updatedAt']) &&
+        incoming().userId == request.auth.uid &&
+        incoming().eventTitle is string && incoming().eventTitle.size() >= 3 && incoming().eventTitle.size() <= 120 &&
+        incoming().meetingRoom is string && incoming().meetingRoom.matches('^[a-zA-Z0-9_-]{4,60}$') &&
+        incoming().fullName is string && incoming().fullName.size() >= 2 && incoming().fullName.size() <= 80 &&
+        incoming().email is string && incoming().email.size() >= 5 && incoming().email.size() <= 120 &&
+        incoming().phone is string && incoming().phone.size() >= 6 && incoming().phone.size() <= 40 &&
+        incoming().ticketType in ['FREE','PAID'] &&
+        incoming().amountXaf is int && incoming().amountXaf >= 0 && incoming().amountXaf <= 1000000 &&
+        incoming().paymentMethod in ['NONE','MTN MoMo'] &&
+        incoming().paymentReference is string && incoming().paymentReference.size() <= 80 &&
+        incoming().paymentStatus == (incoming().ticketType == 'PAID' ? 'PAYMENT_SUBMITTED' : 'NOT_REQUIRED') &&
+        incoming().ticketStatus == 'PENDING' && incoming().ticketCode == '' &&
+        ((incoming().ticketType == 'FREE' && incoming().amountXaf == 0 && incoming().paymentMethod == 'NONE' && incoming().paymentReference == '') ||
+         (incoming().ticketType == 'PAID' && incoming().amountXaf > 0 && incoming().paymentMethod == 'MTN MoMo' && incoming().paymentReference.size() >= 4)) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isAdmin() &&
+        incoming().userId == existing().userId && incoming().eventTitle == existing().eventTitle &&
+        incoming().ticketType == existing().ticketType && incoming().amountXaf == existing().amountXaf &&
+        incoming().paymentReference == existing().paymentReference && incoming().createdAt == existing().createdAt &&
+        incoming().verifiedBy == 'agchu30@gmail.com' && incoming().ticketStatus in ['ISSUED','REJECTED'] &&
+        (incoming().ticketStatus != 'ISSUED' || (incoming().ticketCode is string && incoming().ticketCode.matches('^GGM-[A-F0-9]{16}$') &&
+          incoming().paymentStatus == (existing().ticketType == 'PAID' ? 'PAYMENT_VERIFIED' : 'NOT_REQUIRED'))) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus','ticketStatus','ticketCode','verifiedBy','updatedAt']) &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() && isValidId(registrationId);
+    }
+
+  }
+}
+) &&
+        incoming().groupName is string && incoming().groupName.size() >= 2 && incoming().groupName.size() <= 60 &&
+        incoming().roomName is string && incoming().roomName.matches('^[a-zA-Z0-9_-]{4,100}
+      allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(registrationId) &&
+        incoming().keys().hasAll(['userId','eventTitle','meetingRoom','fullName','email','phone','ticketType','amountXaf','paymentMethod','paymentReference','paymentStatus','ticketStatus','ticketCode','createdAt','updatedAt']) &&
+        incoming().keys().hasOnly(['userId','eventTitle','meetingRoom','fullName','email','phone','ticketType','amountXaf','paymentMethod','paymentReference','paymentStatus','ticketStatus','ticketCode','createdAt','updatedAt']) &&
+        incoming().userId == request.auth.uid &&
+        incoming().eventTitle is string && incoming().eventTitle.size() >= 3 && incoming().eventTitle.size() <= 120 &&
+        incoming().meetingRoom is string && incoming().meetingRoom.matches('^[a-zA-Z0-9_-]{4,60}$') &&
+        incoming().fullName is string && incoming().fullName.size() >= 2 && incoming().fullName.size() <= 80 &&
+        incoming().email is string && incoming().email.size() >= 5 && incoming().email.size() <= 120 &&
+        incoming().phone is string && incoming().phone.size() >= 6 && incoming().phone.size() <= 40 &&
+        incoming().ticketType in ['FREE','PAID'] &&
+        incoming().amountXaf is int && incoming().amountXaf >= 0 && incoming().amountXaf <= 1000000 &&
+        incoming().paymentMethod in ['NONE','MTN MoMo'] &&
+        incoming().paymentReference is string && incoming().paymentReference.size() <= 80 &&
+        incoming().paymentStatus == (incoming().ticketType == 'PAID' ? 'PAYMENT_SUBMITTED' : 'NOT_REQUIRED') &&
+        incoming().ticketStatus == 'PENDING' && incoming().ticketCode == '' &&
+        ((incoming().ticketType == 'FREE' && incoming().amountXaf == 0 && incoming().paymentMethod == 'NONE' && incoming().paymentReference == '') ||
+         (incoming().ticketType == 'PAID' && incoming().amountXaf > 0 && incoming().paymentMethod == 'MTN MoMo' && incoming().paymentReference.size() >= 4)) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isAdmin() &&
+        incoming().userId == existing().userId && incoming().eventTitle == existing().eventTitle &&
+        incoming().ticketType == existing().ticketType && incoming().amountXaf == existing().amountXaf &&
+        incoming().paymentReference == existing().paymentReference && incoming().createdAt == existing().createdAt &&
+        incoming().verifiedBy == 'agchu30@gmail.com' && incoming().ticketStatus in ['ISSUED','REJECTED'] &&
+        (incoming().ticketStatus != 'ISSUED' || (incoming().ticketCode is string && incoming().ticketCode.matches('^GGM-[A-F0-9]{16}$') &&
+          incoming().paymentStatus == (existing().ticketType == 'PAID' ? 'PAYMENT_VERIFIED' : 'NOT_REQUIRED'))) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus','ticketStatus','ticketCode','verifiedBy','updatedAt']) &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() && isValidId(registrationId);
+    }
+
+  }
+}
+) &&
+        incoming().active == true &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isAdmin() &&
+        incoming().parentRoom == existing().parentRoom &&
+        incoming().groupName == existing().groupName &&
+        incoming().roomName == existing().roomName &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().active is bool &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['active','updatedAt']) &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() && isValidId(groupId);
+    }
+
     match /conferenceRegistrations/{registrationId} {
       allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if isSignedIn() && isValidId(registrationId) &&
