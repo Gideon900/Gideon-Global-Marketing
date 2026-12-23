@@ -1287,7 +1287,7 @@ document.addEventListener('click', function (event) {
       window.__ggmAuthTapPending = false;
       if (status) status.textContent = 'Secure sign-in is ready. Opening Google…';
       button.click();
-    } else if (Date.now() - started > 20000) {
+    } else if (Date.now() - started > 45000) {
       window.clearInterval(timer);
       window.__ggmAuthTapPending = false;
       if (status) status.textContent = 'The secure sign-in module could not load. Check your internet connection and reload the page; if it continues, send Gideon this message.';
