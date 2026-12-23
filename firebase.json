@@ -2,7 +2,8 @@
   "firestore": [
     {
       "database": "ai-studio-android-gideongl-02f056c4-827b-41d4-a86b-025033c197d6",
-      "rules": "firestore.rules"
+      "rules": "firestore.rules",
+      "indexes": "firestore.indexes.json"
     }
   ],
   "emulators": {
