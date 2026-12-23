@@ -408,7 +408,8 @@ service cloud.firestore {
         incoming().keys().hasOnly(['userId','eventTitle','meetingRoom','fullName','email','phone','ticketType','amountXaf','paymentMethod','paymentReference','paymentStatus','ticketStatus','ticketCode','createdAt','updatedAt']) &&
         incoming().userId == request.auth.uid &&
         incoming().eventTitle is string && incoming().eventTitle.size() >= 3 && incoming().eventTitle.size() <= 120 &&
-        incoming().meetingRoom is string && incoming().meetingRoom.matches('^[a-zA-Z0-9_-]{4,60}.size() >= 2 && incoming().fullName.size() <= 80 &&
+        incoming().meetingRoom is string && incoming().meetingRoom.matches('^[a-zA-Z0-9_-]{4,60}$') &&
+        incoming().fullName is string && incoming().fullName.size() >= 2 && incoming().fullName.size() <= 80 &&
         incoming().email is string && incoming().email.size() >= 5 && incoming().email.size() <= 120 &&
         incoming().phone is string && incoming().phone.size() >= 6 && incoming().phone.size() <= 40 &&
         incoming().ticketType in ['FREE','PAID'] &&
