@@ -1298,9 +1298,8 @@ document.addEventListener('click', function (event) {
 }, true);
 </script>
 
-<script src="./assets/firebase-modules.js?v=20261224-3" onerror="console.warn('Local Firebase bundle unavailable; using Firebase CDN fallback.')"></script>
-
-<script type="module">
+<!-- Firebase SDK modules are loaded directly from the pinned official Firebase CDN below. No missing local bundle is requested. -->
+<script type="module" onerror="(function(){var s=document.getElementById('loginMsg');if(s)s.textContent='Google sign-in could not start because the Firebase module failed to load. Check your connection and reload.';})()">
 // Prefer the local bundle. If it is unavailable in a mobile browser or static cache,
 // load the same pinned Firebase SDK modules from the official Firebase CDN.
 const firebaseModules = window.__GGM_FIREBASE_MODULES || await (async () => {
