@@ -479,7 +479,40 @@ service cloud.firestore {
         incoming().userId == existing().userId &&
         incoming().eventTitle == existing().eventTitle &&
         incoming().ticketType == existing().ticketType &&
-        incoming().meetingRoom is string && incoming().meetingRoom.matches('^[a-zA-Z0-9_-]{4,100}$') &&
+        incoming().meetingRoom is string &&
+        (incoming().ticketStatus == 'REJECTED'
+          ? (incoming().meetingRoom == '' || incoming().meetingRoom.matches('^[a-zA-Z0-9_-]{4,100}
+        incoming().paymentReference == existing().paymentReference &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().verifiedBy == 'agchu30@gmail.com' &&
+        incoming().ticketStatus in ['ISSUED','REJECTED'] &&
+        (incoming().ticketStatus != 'ISSUED' ||
+          (incoming().ticketCode is string &&
+           incoming().ticketCode.matches('^GGM-[A-F0-9]{16}$') &&
+           incoming().paymentStatus == (existing().ticketType == 'PAID' ? 'PAYMENT_VERIFIED' : 'NOT_REQUIRED'))) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['meetingRoom','paymentStatus','ticketStatus','ticketCode','verifiedBy','updatedAt']) &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() && isValidId(registrationId);
+    }
+  }
+}
+))
+          : incoming().meetingRoom.matches('^[a-zA-Z0-9_-]{4,100}
+        incoming().paymentReference == existing().paymentReference &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().verifiedBy == 'agchu30@gmail.com' &&
+        incoming().ticketStatus in ['ISSUED','REJECTED'] &&
+        (incoming().ticketStatus != 'ISSUED' ||
+          (incoming().ticketCode is string &&
+           incoming().ticketCode.matches('^GGM-[A-F0-9]{16}$') &&
+           incoming().paymentStatus == (existing().ticketType == 'PAID' ? 'PAYMENT_VERIFIED' : 'NOT_REQUIRED'))) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['meetingRoom','paymentStatus','ticketStatus','ticketCode','verifiedBy','updatedAt']) &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() && isValidId(registrationId);
+    }
+  }
+}
+)) &&
         incoming().amountXaf == existing().amountXaf &&
         incoming().paymentReference == existing().paymentReference &&
         incoming().createdAt == existing().createdAt &&
