@@ -455,7 +455,7 @@ service cloud.firestore {
     }
 
     match /conferenceRegistrations/{registrationId} {
-      allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow get, list: if isAdmin() || (isSignedIn() && (resource.data.userId == request.auth.uid || (request.auth.token.email_verified == true && request.auth.token.email is string && resource.data.email == request.auth.token.email)));
       allow create: if isSignedIn() && isValidId(registrationId) &&
         incoming().keys().hasAll(['userId','eventTitle','meetingRoom','fullName','email','phone','ticketType','amountXaf','paymentMethod','paymentReference','paymentStatus','ticketStatus','ticketCode','createdAt','updatedAt']) &&
         incoming().keys().hasOnly(['userId','eventTitle','meetingRoom','fullName','email','phone','ticketType','amountXaf','paymentMethod','paymentReference','paymentStatus','ticketStatus','ticketCode','createdAt','updatedAt']) &&
