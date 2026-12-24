@@ -1298,8 +1298,9 @@ document.addEventListener('click', function (event) {
 
 <script src="./assets/firebase-modules.js"></script>
 
-<script type="module">
-// Firebase SDK is bundled and hosted with this website. Sign-in no longer
+<script>
+// Firebase SDK is bundled and hosted with this website. The bundle is loaded
+// locally above, so this page does not need an ES-module script or CDN imports. Sign-in no longer
 // depends on third-party CDN imports or cross-CDN module resolution.
 const firebaseModules = window.__GGM_FIREBASE_MODULES;
 if (!firebaseModules) {
