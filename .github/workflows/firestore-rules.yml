@@ -32,7 +32,7 @@ jobs:
         with:
           node-version: '20'
       - name: Install test dependencies
-        run: npm install --no-save firebase-tools @firebase/rules-unit-testing firebase
+        run: npm install --no-save firebase-tools @firebase/rules-unit-testing@4.0.1 firebase@11.10.0
       - name: Run Firestore rules tests in the emulator
         env:
           FIRESTORE_EMULATOR_HOST: 127.0.0.1:8085
