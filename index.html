@@ -2215,7 +2215,7 @@ document.querySelectorAll('.nav-programs .program-menu a').forEach(function(link
 /* Gideon Global Conference Centre: Jitsi-hosted link-based meetings. */
 (function(){
  function ctx(){return window.__GGM_CONFERENCE;}
- function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));}
+ function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,function(c){return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='\"'?'&quot;':'&#39;';});}
  const start=document.getElementById('ggmCreateConference'),join=document.getElementById('ggmJoinConference');
  if(!start||!join)return;
  const status=document.getElementById('ggmConferenceStatus'),frame=document.getElementById('ggmConferenceFrame'),input=document.getElementById('ggmJoinRoom'),actions=document.getElementById('ggmInviteActions');
