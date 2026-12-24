@@ -1777,89 +1777,7 @@ function printSiteReceipt(key){
 </body></html>`);
  w.document.close();
 }
-</script>
 
-<!-- Gideon Global Marketing multilingual translation -->
-<style>
-#ggm-language-panel{position:fixed;right:16px;bottom:18px;z-index:9998;background:#062b27;color:#fff;border:1px solid #d9b85c;border-radius:13px;padding:9px 12px;box-shadow:0 8px 26px #0005;max-width:min(310px,calc(100vw - 32px));font:600 13px/1.35 Arial,sans-serif}
-#ggm-language-panel .ggm-language-title{display:block;color:#f3d47b;margin:0 0 5px}
-#ggm-google-translate{min-height:28px}
-#ggm-google-translate .goog-te-gadget{color:#fff!important;font:600 13px Arial,sans-serif!important}
-#ggm-google-translate .goog-te-combo{max-width:250px;padding:7px 8px;border-radius:7px;border:1px solid #c9d8d0;background:#fff;color:#17362a;font-weight:600}
-#ggm-google-translate img{vertical-align:middle}
-@media(max-width:520px){#ggm-language-panel{right:10px;bottom:10px;padding:7px 9px}#ggm-google-translate .goog-te-combo{max-width:210px}}
-</style>
-<div id="ggm-language-panel" aria-label="Website language selector">
-  <span class="ggm-language-title">🌐 Translate this website</span>
-  <div id="ggm-google-translate"><span>Loading language options…</span></div>
-</div>
-<script>
-
-function googleTranslateElementInit(){
-  if(window.google&&google.translate&&google.translate.TranslateElement){
-    new google.translate.TranslateElement({pageLanguage:'en',autoDisplay:false},'ggm-google-translate');
-  }
-}
-(function(){
-  var s=document.createElement('script');
-  s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-  s.async=true;
-  s.onerror=function(){
-    var box=document.getElementById('ggm-google-translate');
-    if(box) box.textContent='Translation service is temporarily unavailable. Please try again later.';
-  };
-  document.head.appendChild(s);
-})();
-
-</script>
-
-<script>
-
-/* Gideon Global Conference Centre: browser speech captions + per-attendee text translation. */
-(function(){
- const start=document.getElementById('ggmStartCaptions');
- if(!start)return;
- const stop=document.getElementById('ggmStopCaptions'),lang=document.getElementById('ggmCaptionLanguage');
- const status=document.getElementById('ggmCaptionStatus'),original=document.getElementById('ggmCaptionOriginal'),translated=document.getElementById('ggmCaptionTranslation');
- const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- let recognition=null,active=false,lastFinal='',translationQueue=Promise.resolve(),lastTranslated='';
- function setStatus(s){status.textContent=s;} async function translate(text){
-  if(lang.value==='en'){translated.textContent=text;return;}
-  const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text.slice(0,450))+'&langpair=en|'+encodeURIComponent(lang.value);
-  const response=await fetch(url,{headers:{'Accept':'application/json'}});  if(!response.ok)throw new Error('Translation service returned '+response.status);
-  const data=await response.json(),result=data&&data.responseData&&data.responseData.translatedText;
-  if(!result)throw new Error('No translation was returned.');  translated.textContent=result;
- }
- function queueTranslation(text){
-  if(!text||text===lastTranslated)return;
-  lastTranslated=text;
-  translationQueue=translationQueue.then(()=>translate(text)).catch(e=>setStatus('Captions are running, but translation is temporarily unavailable: '+e.message));
- } start.addEventListener('click',()=>{
-  if(!SpeechRecognition){setStatus('Live speech recognition is not supported in this browser. Try an up-to-date Chrome browser on a supported device.');return;}  if(!window.isSecureContext){setStatus('Live captions require a secure HTTPS connection.');return;}
-  if(active)return;
-  recognition=new SpeechRecognition();
-  recognition.lang='en-US';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
-  recognition.onstart=()=>{active=true;start.disabled=true;stop.disabled=false;setStatus('Listening for English speech. Keep this page open and allow microphone access.');};
-  recognition.onresult=(event)=>{   let interim='';
-   for(let i=event.resultIndex;i<event.results.length;i++){
-    const text=event.results[i][0].transcript.trim();
-    if(event.results[i].isFinal){lastFinal=text;original.textContent=text;queueTranslation(text);}
-    else interim+=text+' ';
-   }
-   if(interim){original.textContent=lastFinal?lastFinal+' '+interim.trim():interim.trim();queueTranslation(interim.trim());}
-  };
-  recognition.onerror=(event)=>setStatus('Speech recognition issue: '+event.error+'. Check microphone permission and try again.');
-  recognition.onend=()=>{active=false;start.disabled=false;stop.disabled=true;if(status.textContent.startsWith('Listening'))setStatus('Captions paused. Select Start live captions to resume.');};
-  try{recognition.start();}catch(e){setStatus('Could not start speech recognition: '+e.message);}
- });
- stop.addEventListener('click',()=>{if(recognition){recognition.stop();recognition=null;}active=false;start.disabled=false;stop.disabled=true;setStatus('Live captions stopped.');});
- lang.addEventListener('change',()=>{lastTranslated='';if(lastFinal)queueTranslation(lastFinal);});
-})();
-
-</script>
-\n</body></html>`);
- w.document.close();
-}
 async function loadMyReceipts(){
  const host=$('myReceipts');if(!host||!currentUser)return;
  host.innerHTML='<p class="muted">Checking verified payments…</p>';
@@ -2110,6 +2028,90 @@ async function loadConferenceAdminTickets(){if(!isCeo())return;const box=$('ggmP
 $('ggmRefreshTickets').addEventListener('click',loadConferenceAdminTickets);if(isCeo())$('ggmConferenceAdmin').classList.remove('hidden');
 // Popup sign-in completes in the click handler; no redirect state is used.
 </script>
+
+<!-- Gideon Global Marketing multilingual translation -->
+<style>
+#ggm-language-panel{position:fixed;right:16px;bottom:18px;z-index:9998;background:#062b27;color:#fff;border:1px solid #d9b85c;border-radius:13px;padding:9px 12px;box-shadow:0 8px 26px #0005;max-width:min(310px,calc(100vw - 32px));font:600 13px/1.35 Arial,sans-serif}
+#ggm-language-panel .ggm-language-title{display:block;color:#f3d47b;margin:0 0 5px}
+#ggm-google-translate{min-height:28px}
+#ggm-google-translate .goog-te-gadget{color:#fff!important;font:600 13px Arial,sans-serif!important}
+#ggm-google-translate .goog-te-combo{max-width:250px;padding:7px 8px;border-radius:7px;border:1px solid #c9d8d0;background:#fff;color:#17362a;font-weight:600}
+#ggm-google-translate img{vertical-align:middle}
+@media(max-width:520px){#ggm-language-panel{right:10px;bottom:10px;padding:7px 9px}#ggm-google-translate .goog-te-combo{max-width:210px}}
+</style>
+<div id="ggm-language-panel" aria-label="Website language selector">
+  <span class="ggm-language-title">🌐 Translate this website</span>
+  <div id="ggm-google-translate"><span>Loading language options…</span></div>
+</div>
+<script>
+
+function googleTranslateElementInit(){
+  if(window.google&&google.translate&&google.translate.TranslateElement){
+    new google.translate.TranslateElement({pageLanguage:'en',autoDisplay:false},'ggm-google-translate');
+  }
+}
+(function(){
+  var s=document.createElement('script');
+  s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  s.async=true;
+  s.onerror=function(){
+    var box=document.getElementById('ggm-google-translate');
+    if(box) box.textContent='Translation service is temporarily unavailable. Please try again later.';
+  };
+  document.head.appendChild(s);
+})();
+
+</script>
+
+<script>
+
+/* Gideon Global Conference Centre: browser speech captions + per-attendee text translation. */
+(function(){
+ const start=document.getElementById('ggmStartCaptions');
+ if(!start)return;
+ const stop=document.getElementById('ggmStopCaptions'),lang=document.getElementById('ggmCaptionLanguage');
+ const status=document.getElementById('ggmCaptionStatus'),original=document.getElementById('ggmCaptionOriginal'),translated=document.getElementById('ggmCaptionTranslation');
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ let recognition=null,active=false,lastFinal='',translationQueue=Promise.resolve(),lastTranslated='';
+ function setStatus(s){status.textContent=s;} async function translate(text){
+  if(lang.value==='en'){translated.textContent=text;return;}
+  const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text.slice(0,450))+'&langpair=en|'+encodeURIComponent(lang.value);
+  const response=await fetch(url,{headers:{'Accept':'application/json'}});  if(!response.ok)throw new Error('Translation service returned '+response.status);
+  const data=await response.json(),result=data&&data.responseData&&data.responseData.translatedText;
+  if(!result)throw new Error('No translation was returned.');  translated.textContent=result;
+ }
+ function queueTranslation(text){
+  if(!text||text===lastTranslated)return;
+  lastTranslated=text;
+  translationQueue=translationQueue.then(()=>translate(text)).catch(e=>setStatus('Captions are running, but translation is temporarily unavailable: '+e.message));
+ } start.addEventListener('click',()=>{
+  if(!SpeechRecognition){setStatus('Live speech recognition is not supported in this browser. Try an up-to-date Chrome browser on a supported device.');return;}  if(!window.isSecureContext){setStatus('Live captions require a secure HTTPS connection.');return;}
+  if(active)return;
+  recognition=new SpeechRecognition();
+  recognition.lang='en-US';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
+  recognition.onstart=()=>{active=true;start.disabled=true;stop.disabled=false;setStatus('Listening for English speech. Keep this page open and allow microphone access.');};
+  recognition.onresult=(event)=>{   let interim='';
+   for(let i=event.resultIndex;i<event.results.length;i++){
+    const text=event.results[i][0].transcript.trim();
+    if(event.results[i].isFinal){lastFinal=text;original.textContent=text;queueTranslation(text);}
+    else interim+=text+' ';
+   }
+   if(interim){original.textContent=lastFinal?lastFinal+' '+interim.trim():interim.trim();queueTranslation(interim.trim());}
+  };
+  recognition.onerror=(event)=>setStatus('Speech recognition issue: '+event.error+'. Check microphone permission and try again.');
+  recognition.onend=()=>{active=false;start.disabled=false;stop.disabled=true;if(status.textContent.startsWith('Listening'))setStatus('Captions paused. Select Start live captions to resume.');};
+  try{recognition.start();}catch(e){setStatus('Could not start speech recognition: '+e.message);}
+ });
+ stop.addEventListener('click',()=>{if(recognition){recognition.stop();recognition=null;}active=false;start.disabled=false;stop.disabled=true;setStatus('Live captions stopped.');});
+ lang.addEventListener('change',()=>{lastTranslated='';if(lastFinal)queueTranslation(lastFinal);});
+})();
+
+</script>
+\n</body></html>`);
+ w.document.close();
+}
+
+
 <script>
 /* Use the browser's native anchor navigation for section links.
    Native anchors are more reliable on mobile; Google sign-in and Firebase are untouched. */
