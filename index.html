@@ -1267,7 +1267,7 @@ setTimeout(function () {
   if (!window.__gideonFirebaseReady) {
     var status = document.getElementById('loginMsg');
     if (status) status.textContent = 'Firebase sign-in code did not start. The browser failed to load the website authentication module.';  }
-}, 45000);
+}, 90000);
 </script>
 
 <script>/* Queue an early tap while the Firebase ES module is still downloading.
@@ -1303,27 +1303,50 @@ document.addEventListener('click', function (event) {
 // Load the pinned Firebase SDK from Google's CDN first. If that host is blocked
 // or unavailable on a mobile network, retry the same SDK version through esm.sh.
 async function loadGgmFirebaseModules() {
-  try {
-    const [app, auth, firestore] = await Promise.all([
-      import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),
-      import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js'),
-      import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js')
-    ]);
-    return { app, auth, firestore };
-  } catch (primaryError) {
-    console.warn('Firebase primary CDN unavailable; trying alternate module CDN.', primaryError);
-    const [app, auth, firestore] = await Promise.all([
-      import('https://esm.sh/firebase@11.10.0/app'),
-      import('https://esm.sh/firebase@11.10.0/auth'),
-      import('https://esm.sh/firebase@11.10.0/firestore')
-    ]);
-    return { app, auth, firestore };
+  // Try independent CDNs in order. A failure from one host must not prevent
+  // the next provider from loading the same pinned Firebase SDK version.
+  const providers = [
+    {
+      name: 'Google Firebase CDN',
+      load: () => Promise.all([
+        import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js'),
+        import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js')
+      ])
+    },
+    {
+      name: 'esm.sh',
+      load: () => Promise.all([
+        import('https://esm.sh/firebase@11.10.0/app'),
+        import('https://esm.sh/firebase@11.10.0/auth'),
+        import('https://esm.sh/firebase@11.10.0/firestore')
+      ])
+    },
+    {
+      name: 'jsDelivr',
+      load: () => Promise.all([
+        import('https://cdn.jsdelivr.net/npm/firebase@11.10.0/app/+esm'),
+        import('https://cdn.jsdelivr.net/npm/firebase@11.10.0/auth/+esm'),
+        import('https://cdn.jsdelivr.net/npm/firebase@11.10.0/firestore/+esm')
+      ])
+    }
+  ];
+  let lastError;
+  for (const provider of providers) {
+    try {
+      const [app, auth, firestore] = await provider.load();
+      console.info('Firebase SDK loaded through ' + provider.name + '.');
+      return { app, auth, firestore };
+    } catch (error) {
+      lastError = error;
+      console.warn(provider.name + ' failed; trying the next Firebase CDN.', error);
+    }
   }
+  throw new Error('All Firebase module CDNs failed. Last error: ' +
+    (lastError && lastError.message ? lastError.message : String(lastError)));
 }
 const firebaseModules = window.__GGM_FIREBASE_MODULES || await loadGgmFirebaseModules();
-// Firebase SDK is bundled and hosted with this website. The bundle is loaded
-// locally above, so this page does not need an ES-module script or CDN imports. Sign-in no longer
-// depends on third-party CDN imports or cross-CDN module resolution.
+// Use the Firebase modules returned by the resilient CDN loader above.
 const { app: firebaseAppModule, auth: firebaseAuthModule, firestore: firebaseFirestoreModule } = firebaseModules;
 const { initializeApp } = firebaseAppModule;
 const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence } = firebaseAuthModule;
