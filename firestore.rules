@@ -455,7 +455,9 @@ service cloud.firestore {
     }
 
     match /conferenceRegistrations/{registrationId} {
+      // Attendees can read only their own tickets; the verified CEO can manage all tickets.
       allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+
       allow create: if isSignedIn() && isValidId(registrationId) &&
         incoming().keys().hasAll(['userId','eventTitle','meetingRoom','fullName','email','phone','ticketType','amountXaf','paymentMethod','paymentReference','paymentStatus','ticketStatus','ticketCode','createdAt','updatedAt']) &&
         incoming().keys().hasOnly(['userId','eventTitle','meetingRoom','fullName','email','phone','ticketType','amountXaf','paymentMethod','paymentReference','paymentStatus','ticketStatus','ticketCode','createdAt','updatedAt']) &&
@@ -475,55 +477,31 @@ service cloud.firestore {
          (incoming().ticketType == 'PAID' && incoming().amountXaf > 0 && incoming().paymentMethod == 'MTN MoMo' && incoming().paymentReference.size() >= 4)) &&
         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      // Only the verified CEO can issue/reject tickets after checking payment and room details.
       allow update: if isAdmin() &&
         incoming().userId == existing().userId &&
         incoming().eventTitle == existing().eventTitle &&
+        incoming().fullName == existing().fullName &&
+        incoming().email == existing().email &&
+        incoming().phone == existing().phone &&
         incoming().ticketType == existing().ticketType &&
-        incoming().meetingRoom is string &&
-        (incoming().ticketStatus == 'REJECTED'
-          ? (incoming().meetingRoom == '' || incoming().meetingRoom.matches('^[a-zA-Z0-9_-]{4,100}
-        incoming().paymentReference == existing().paymentReference &&
-        incoming().createdAt == existing().createdAt &&
-        incoming().verifiedBy == 'agchu30@gmail.com' &&
-        incoming().ticketStatus in ['ISSUED','REJECTED'] &&
-        (incoming().ticketStatus != 'ISSUED' ||
-          (incoming().ticketCode is string &&
-           incoming().ticketCode.matches('^GGM-[A-F0-9]{16}$') &&
-           incoming().paymentStatus == (existing().ticketType == 'PAID' ? 'PAYMENT_VERIFIED' : 'NOT_REQUIRED'))) &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['meetingRoom','paymentStatus','ticketStatus','ticketCode','verifiedBy','updatedAt']) &&
-        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
-      allow delete: if isAdmin() && isValidId(registrationId);
-    }
-  }
-}
-))
-          : incoming().meetingRoom.matches('^[a-zA-Z0-9_-]{4,100}
-        incoming().paymentReference == existing().paymentReference &&
-        incoming().createdAt == existing().createdAt &&
-        incoming().verifiedBy == 'agchu30@gmail.com' &&
-        incoming().ticketStatus in ['ISSUED','REJECTED'] &&
-        (incoming().ticketStatus != 'ISSUED' ||
-          (incoming().ticketCode is string &&
-           incoming().ticketCode.matches('^GGM-[A-F0-9]{16}$') &&
-           incoming().paymentStatus == (existing().ticketType == 'PAID' ? 'PAYMENT_VERIFIED' : 'NOT_REQUIRED'))) &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['meetingRoom','paymentStatus','ticketStatus','ticketCode','verifiedBy','updatedAt']) &&
-        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
-      allow delete: if isAdmin() && isValidId(registrationId);
-    }
-  }
-}
-)) &&
         incoming().amountXaf == existing().amountXaf &&
+        incoming().paymentMethod == existing().paymentMethod &&
         incoming().paymentReference == existing().paymentReference &&
         incoming().createdAt == existing().createdAt &&
         incoming().verifiedBy == 'agchu30@gmail.com' &&
         incoming().ticketStatus in ['ISSUED','REJECTED'] &&
+        (incoming().ticketStatus == 'REJECTED'
+          ? (incoming().meetingRoom == '' || incoming().meetingRoom.matches('^[a-zA-Z0-9_-]{4,100}$'))
+          : (incoming().meetingRoom is string && incoming().meetingRoom.matches('^[a-zA-Z0-9_-]{4,100}$'))) &&
         (incoming().ticketStatus != 'ISSUED' ||
           (incoming().ticketCode is string &&
            incoming().ticketCode.matches('^GGM-[A-F0-9]{16}$') &&
            incoming().paymentStatus == (existing().ticketType == 'PAID' ? 'PAYMENT_VERIFIED' : 'NOT_REQUIRED'))) &&
         incoming().diff(existing()).affectedKeys().hasOnly(['meetingRoom','paymentStatus','ticketStatus','ticketCode','verifiedBy','updatedAt']) &&
         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
       allow delete: if isAdmin() && isValidId(registrationId);
     }
   }
