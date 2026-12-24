@@ -455,13 +455,13 @@ service cloud.firestore {
     }
 
     match /conferenceRegistrations/{registrationId} {
-      allow get, list: if isAdmin() || (isSignedIn() && (resource.data.userId == request.auth.uid || (request.auth.token.email_verified == true && request.auth.token.email is string && resource.data.email == request.auth.token.email)));
+      allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if isSignedIn() && isValidId(registrationId) &&
         incoming().keys().hasAll(['userId','eventTitle','meetingRoom','fullName','email','phone','ticketType','amountXaf','paymentMethod','paymentReference','paymentStatus','ticketStatus','ticketCode','createdAt','updatedAt']) &&
         incoming().keys().hasOnly(['userId','eventTitle','meetingRoom','fullName','email','phone','ticketType','amountXaf','paymentMethod','paymentReference','paymentStatus','ticketStatus','ticketCode','createdAt','updatedAt']) &&
         incoming().userId == request.auth.uid &&
         incoming().eventTitle is string && incoming().eventTitle.size() >= 3 && incoming().eventTitle.size() <= 120 &&
-        incoming().meetingRoom is string && incoming().meetingRoom.matches('^[a-zA-Z0-9_-]{4,60}$') &&
+        incoming().meetingRoom is string && (incoming().meetingRoom == '' || incoming().meetingRoom.matches('^[a-zA-Z0-9_-]{4,100}$')) &&
         incoming().fullName is string && incoming().fullName.size() >= 2 && incoming().fullName.size() <= 80 &&
         incoming().email is string && incoming().email.size() >= 5 && incoming().email.size() <= 120 &&
         incoming().phone is string && incoming().phone.size() >= 6 && incoming().phone.size() <= 40 &&
@@ -479,6 +479,7 @@ service cloud.firestore {
         incoming().userId == existing().userId &&
         incoming().eventTitle == existing().eventTitle &&
         incoming().ticketType == existing().ticketType &&
+        incoming().meetingRoom is string && incoming().meetingRoom.matches('^[a-zA-Z0-9_-]{4,100}$') &&
         incoming().amountXaf == existing().amountXaf &&
         incoming().paymentReference == existing().paymentReference &&
         incoming().createdAt == existing().createdAt &&
@@ -488,7 +489,7 @@ service cloud.firestore {
           (incoming().ticketCode is string &&
            incoming().ticketCode.matches('^GGM-[A-F0-9]{16}$') &&
            incoming().paymentStatus == (existing().ticketType == 'PAID' ? 'PAYMENT_VERIFIED' : 'NOT_REQUIRED'))) &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus','ticketStatus','ticketCode','verifiedBy','updatedAt']) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['meetingRoom','paymentStatus','ticketStatus','ticketCode','verifiedBy','updatedAt']) &&
         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
       allow delete: if isAdmin() && isValidId(registrationId);
     }
