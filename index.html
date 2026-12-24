@@ -1928,6 +1928,8 @@ onAuthStateChanged(auth, async user=>{
 
  if(!user){
   approvedListings=[];
+  if($('ggmConferenceAdmin')) $('ggmConferenceAdmin').classList.add('hidden');
+  if($('ggmPendingTickets')) $('ggmPendingTickets').textContent='Sign in with the verified CEO Google account to review registrations.';
   loadApproved().catch(error=>console.warn('Public marketplace read unavailable:',error));
   showMessage('loginMsg','You are signed out. Sign in with Google to continue.');
   $('googleLoginBtn').disabled=false;
