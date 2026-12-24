@@ -1492,7 +1492,16 @@ $('googleLoginBtn').addEventListener('click',async()=>{
   }else if(code==='auth/invalid-api-key'||code==='auth/api-key-not-valid'){
    message='Firebase rejected the website API key. Check the Web app API key in Firebase Project settings and its API restrictions.';
   }else if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment'){
-   message='The Google sign-in pop-up was blocked. Open this website directly in Chrome, allow pop-ups, and try again.';
+   // Chrome may block OAuth popups on Android; use Firebase's full-page
+   // redirect fallback so the visitor can still complete Google sign-in.
+   showMessage('loginMsg','Chrome blocked the sign-in window. Switching to secure Google sign-in…');
+   try{
+    await signInWithRedirect(auth,googleProvider);
+    return;
+   }catch(redirectError){
+    console.error('Google redirect fallback failed:',redirectError);
+    message='Google sign-in popup and redirect both failed: '+(redirectError.message||redirectError);
+   }
   }else if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request'){
    message='Google sign-in was closed before completion. Tap Continue with Google and finish signing in.';
   }
