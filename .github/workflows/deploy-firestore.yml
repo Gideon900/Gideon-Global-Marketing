@@ -24,23 +24,30 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GGM }}
         shell: bash
         run: |
-          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+          fail() {
             echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Firestore deployment skipped: repository secret FIREBASE_SERVICE_ACCOUNT_GGM is missing."
+            echo "::error::$1"
             exit 0
+          }
+
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            fail "GitHub did not provide FIREBASE_SERVICE_ACCOUNT_GGM to this workflow run. Check repository Actions secret scope/name."
           fi
 
-          # Validate the secret as JSON without printing or exposing its contents.
-          if ! printf '%s' "$FIREBASE_SERVICE_ACCOUNT" | jq -e '
-            type == "object" and
-            (.type == "service_account") and
-            (.project_id == "gen-lang-client-0229422047") and
-            (.client_email | type == "string" and length > 0) and
-            (.private_key | type == "string" and startswith("-----BEGIN PRIVATE KEY-----"))
-          ' >/dev/null 2>&1; then
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::error::FIREBASE_SERVICE_ACCOUNT_GGM exists but is not a valid, unencoded Google service-account JSON key for project gen-lang-client-0229422047. Replace its VALUE with the complete plain-text contents of the downloaded .json key file. Do not paste a ZIP, compressed file, base64 string, or filename."
-            exit 0
+          if ! printf '%s' "$FIREBASE_SERVICE_ACCOUNT" | jq -e 'type == "object"' >/dev/null 2>&1; then
+            fail "The existing FIREBASE_SERVICE_ACCOUNT_GGM value is not valid plain-text JSON. It must be the full contents of the downloaded Google service-account .json key file."
+          fi
+
+          if [ "$(printf '%s' "$FIREBASE_SERVICE_ACCOUNT" | jq -r '.type // ""')" != "service_account" ]; then
+            fail "The JSON is readable, but its type is not service_account. Use a Google Cloud service-account key JSON file."
+          fi
+
+          if [ "$(printf '%s' "$FIREBASE_SERVICE_ACCOUNT" | jq -r '.project_id // ""')" != "gen-lang-client-0229422047" ]; then
+            fail "The JSON is readable, but project_id does not match Firebase project gen-lang-client-0229422047. Use the service-account key belonging to this project."
+          fi
+
+          if ! printf '%s' "$FIREBASE_SERVICE_ACCOUNT" | jq -e '(.client_email | type == "string" and length > 0) and (.private_key | type == "string" and startswith("-----BEGIN PRIVATE KEY-----"))' >/dev/null 2>&1; then
+            fail "The JSON and project ID are correct, but the client_email or private_key field is missing/incorrect. Use the complete, unmodified service-account JSON key."
           fi
 
           echo "available=true" >> "$GITHUB_OUTPUT"
