@@ -233,7 +233,7 @@ service cloud.firestore {
 
     match /membershipApplications/{applicationId} {
       // Explicit CEO access for dashboard-wide collection reads; other users see only their own records.
-      allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow get, list: if isAdmin() || (isSignedIn() && (resource.data.userId == request.auth.uid || (request.auth.token.email is string && resource.data.email == request.auth.token.email)));
       allow create: if isSignedIn() &&
         incoming().keys().hasAll(['userId','fullName','email','phone','plan','amountXaf','paymentStatus','membershipStatus','paymentReference','createdAt','updatedAt']) &&
         incoming().keys().hasOnly(['userId','fullName','email','phone','plan','amountXaf','paymentStatus','membershipStatus','paymentReference','createdAt','updatedAt']) &&
