@@ -1267,7 +1267,7 @@ setTimeout(function () {
   if (!window.__gideonFirebaseReady) {
     var status = document.getElementById('loginMsg');
     if (status) status.textContent = 'Firebase sign-in code did not start. The browser failed to load the website authentication module.';  }
-}, 10000);
+}, 45000);
 </script>
 
 <script>/* Queue an early tap while the Firebase ES module is still downloading.
@@ -1298,16 +1298,22 @@ document.addEventListener('click', function (event) {
 }, true);
 </script>
 
-<script src="./assets/firebase-modules.js?v=20261224-2"></script>
+<script src="./assets/firebase-modules.js?v=20261224-3" onerror="console.warn('Local Firebase bundle unavailable; using Firebase CDN fallback.')"></script>
 
-<script>
+<script type="module">
+// Prefer the local bundle. If it is unavailable in a mobile browser or static cache,
+// load the same pinned Firebase SDK modules from the official Firebase CDN.
+const firebaseModules = window.__GGM_FIREBASE_MODULES || await (async () => {
+  const [app, auth, firestore] = await Promise.all([
+    import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js'),
+    import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js')
+  ]);
+  return { app, auth, firestore };
+})();
 // Firebase SDK is bundled and hosted with this website. The bundle is loaded
 // locally above, so this page does not need an ES-module script or CDN imports. Sign-in no longer
 // depends on third-party CDN imports or cross-CDN module resolution.
-const firebaseModules = window.__GGM_FIREBASE_MODULES;
-if (!firebaseModules) {
-  throw new Error('The locally hosted Firebase bundle did not load. Reload the page and check assets/firebase-modules.js.');
-}
 const { app: firebaseAppModule, auth: firebaseAuthModule, firestore: firebaseFirestoreModule } = firebaseModules;
 const { initializeApp } = firebaseAppModule;
 const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence } = firebaseAuthModule;
