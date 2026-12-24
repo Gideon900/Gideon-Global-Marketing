@@ -36,7 +36,7 @@ jobs:
       - name: Build locally hosted Firebase SDK
         run: |
           mkdir -p assets
-          NODE_PATH=/tmp/ggm-build/node_modules /tmp/ggm-build/node_modules/.bin/esbuild firebase-entry.js --bundle --format=iife --target=es2020 --outfile=assets/firebase-modules.js
+          NODE_PATH=/tmp/ggm-build/node_modules /tmp/ggm-build/node_modules/.bin/esbuild firebase-entry.js --bundle --format=iife --target=es2020 --minify --legal-comments=none --outfile=assets/firebase-modules.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
