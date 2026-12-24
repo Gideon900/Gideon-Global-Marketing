@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "scripts": {
+    "build:firebase": "esbuild firebase-entry.js --bundle --format=iife --target=es2020 --outfile=assets/firebase-modules.js"
+  },
+  "dependencies": {
+    "firebase": "11.10.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.5"
+  }
+}
