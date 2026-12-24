@@ -1253,8 +1253,9 @@ window.__gideonFirebaseReady = false;
 window.addEventListener('error', function (event) {
   if (!window.__gideonFirebaseReady) {
     var msg = event.message || 'Firebase JavaScript could not be loaded.';
+    var location = event.filename ? ' (' + event.filename.split('/').pop() + ':' + (event.lineno || 0) + ':' + (event.colno || 0) + ')' : '';
     var status = document.getElementById('loginMsg');
-    if (status) status.textContent = 'Website sign-in script error: ' + msg + '. Please send Gideon this message.';
+    if (status) status.textContent = 'Website sign-in script error: ' + msg + location + '. Please send Gideon this message.';
   }
 });
 window.addEventListener('unhandledrejection', function (event) {
@@ -1299,7 +1300,7 @@ document.addEventListener('click', function (event) {
 </script>
 
 <!-- Firebase SDK loader: official Firebase CDN with alternate CDN fallback. -->
-<script type="module" onerror="(function(){var s=document.getElementById('loginMsg');if(s)s.textContent='Google sign-in could not start because the Firebase module failed to load. Check your connection and reload.';})()">
+<script type="module" crossorigin="anonymous" onerror="(function(){var s=document.getElementById('loginMsg');if(s)s.textContent='Google sign-in module failed to load. Check that Chrome is online, then reload this page. If it continues, send Gideon the exact error shown in Chrome.';})()">
 // Load the pinned Firebase SDK from Google's CDN first. If that host is blocked
 // or unavailable on a mobile network, retry the same SDK version through esm.sh.
 async function loadGgmFirebaseModules() {
