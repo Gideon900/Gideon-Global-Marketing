@@ -614,3 +614,34 @@ test("Conference registration binds each ticket to its meeting room and protects
     meetingRoom: "room with spaces",
   }));
 });
+
+
+test("CEO can reject a conference registration before assigning a meeting room", async () => {
+  const registration = {
+    userId: SELLER_UID,
+    eventTitle: "Global Business Opportunities Forum",
+    meetingRoom: "",
+    fullName: "Pauline Etoga",
+    email: "pauline@seller.cm",
+    phone: "+237677112233",
+    ticketType: "FREE",
+    amountXaf: 0,
+    paymentMethod: "NONE",
+    paymentReference: "",
+    paymentStatus: "NOT_REQUIRED",
+    ticketStatus: "PENDING",
+    ticketCode: "",
+    createdAt: SERVER_TS,
+    updatedAt: SERVER_TS,
+  };
+  await assertSucceeds(
+    sellerDb().collection("conferenceRegistrations").doc("conference_no_room").set(registration)
+  );
+  await assertSucceeds(
+    ceoDb().collection("conferenceRegistrations").doc("conference_no_room").update({
+      ticketStatus: "REJECTED",
+      verifiedBy: CEO_EMAIL,
+      updatedAt: SERVER_TS,
+    })
+  );
+});
