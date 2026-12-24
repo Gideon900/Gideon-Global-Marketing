@@ -34,7 +34,9 @@ jobs:
       - name: Install Firebase SDK and bundler outside website folder
         run: npm install --prefix /tmp/ggm-build --no-save --no-audit --no-fund firebase@11.10.0 esbuild@0.25.5
       - name: Build locally hosted Firebase SDK
-        run: NODE_PATH=/tmp/ggm-build/node_modules /tmp/ggm-build/node_modules/.bin/esbuild firebase-entry.js --bundle --format=iife --target=es2020 --outfile=assets/firebase-modules.js
+        run: |
+          mkdir -p assets
+          NODE_PATH=/tmp/ggm-build/node_modules /tmp/ggm-build/node_modules/.bin/esbuild firebase-entry.js --bundle --format=iife --target=es2020 --outfile=assets/firebase-modules.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
