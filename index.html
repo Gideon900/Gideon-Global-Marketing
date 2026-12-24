@@ -1298,18 +1298,29 @@ document.addEventListener('click', function (event) {
 }, true);
 </script>
 
-<!-- Firebase SDK modules are loaded directly from the pinned official Firebase CDN below. No missing local bundle is requested. -->
+<!-- Firebase SDK loader: official Firebase CDN with alternate CDN fallback. -->
 <script type="module" onerror="(function(){var s=document.getElementById('loginMsg');if(s)s.textContent='Google sign-in could not start because the Firebase module failed to load. Check your connection and reload.';})()">
-// Prefer the local bundle. If it is unavailable in a mobile browser or static cache,
-// load the same pinned Firebase SDK modules from the official Firebase CDN.
-const firebaseModules = window.__GGM_FIREBASE_MODULES || await (async () => {
-  const [app, auth, firestore] = await Promise.all([
-    import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),
-    import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js'),
-    import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js')
-  ]);
-  return { app, auth, firestore };
-})();
+// Load the pinned Firebase SDK from Google's CDN first. If that host is blocked
+// or unavailable on a mobile network, retry the same SDK version through esm.sh.
+async function loadGgmFirebaseModules() {
+  try {
+    const [app, auth, firestore] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js'),
+      import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js')
+    ]);
+    return { app, auth, firestore };
+  } catch (primaryError) {
+    console.warn('Firebase primary CDN unavailable; trying alternate module CDN.', primaryError);
+    const [app, auth, firestore] = await Promise.all([
+      import('https://esm.sh/firebase@11.10.0/app'),
+      import('https://esm.sh/firebase@11.10.0/auth'),
+      import('https://esm.sh/firebase@11.10.0/firestore')
+    ]);
+    return { app, auth, firestore };
+  }
+}
+const firebaseModules = window.__GGM_FIREBASE_MODULES || await loadGgmFirebaseModules();
 // Firebase SDK is bundled and hosted with this website. The bundle is loaded
 // locally above, so this page does not need an ES-module script or CDN imports. Sign-in no longer
 // depends on third-party CDN imports or cross-CDN module resolution.
