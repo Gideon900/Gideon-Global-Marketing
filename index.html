@@ -1303,46 +1303,47 @@ document.addEventListener('click', function (event) {
 // Load the pinned Firebase SDK from Google's CDN first. If that host is blocked
 // or unavailable on a mobile network, retry the same SDK version through esm.sh.
 async function loadGgmFirebaseModules() {
-  // Try independent CDNs in order. A failure from one host must not prevent
-  // the next provider from loading the same pinned Firebase SDK version.
+  // Keep the official Firebase CDN first. Use single bundled module fallbacks
+  // so Android browsers do not have to resolve several CDN module graphs.
   const providers = [
     {
       name: 'Google Firebase CDN',
-      load: () => Promise.all([
-        import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),
-        import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js'),
-        import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js')
-      ])
+      load: async () => {
+        const [app, auth, firestore] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js')
+        ]);
+        return { app, auth, firestore };
+      }
     },
     {
-      name: 'esm.sh',
-      load: () => Promise.all([
-        import('https://esm.sh/firebase@11.10.0/app'),
-        import('https://esm.sh/firebase@11.10.0/auth'),
-        import('https://esm.sh/firebase@11.10.0/firestore')
-      ])
+      name: 'esm.sh bundled Firebase',
+      load: async () => {
+        const firebase = await import('https://esm.sh/firebase@11.10.0?bundle');
+        return { app: firebase, auth: firebase, firestore: firebase };
+      }
     },
     {
-      name: 'jsDelivr',
-      load: () => Promise.all([
-        import('https://cdn.jsdelivr.net/npm/firebase@11.10.0/app/+esm'),
-        import('https://cdn.jsdelivr.net/npm/firebase@11.10.0/auth/+esm'),
-        import('https://cdn.jsdelivr.net/npm/firebase@11.10.0/firestore/+esm')
-      ])
+      name: 'jsDelivr bundled Firebase',
+      load: async () => {
+        const firebase = await import('https://cdn.jsdelivr.net/npm/firebase@11.10.0/+esm');
+        return { app: firebase, auth: firebase, firestore: firebase };
+      }
     }
   ];
   let lastError;
   for (const provider of providers) {
     try {
-      const [app, auth, firestore] = await provider.load();
+      const modules = await provider.load();
       console.info('Firebase SDK loaded through ' + provider.name + '.');
-      return { app, auth, firestore };
+      return modules;
     } catch (error) {
       lastError = error;
-      console.warn(provider.name + ' failed; trying the next Firebase CDN.', error);
+      console.warn(provider.name + ' failed; trying the next Firebase provider.', error);
     }
   }
-  throw new Error('All Firebase module CDNs failed. Last error: ' +
+  throw new Error('Firebase SDK could not load from the available providers. Last error: ' +
     (lastError && lastError.message ? lastError.message : String(lastError)));
 }
 const firebaseModules = window.__GGM_FIREBASE_MODULES || await loadGgmFirebaseModules();
