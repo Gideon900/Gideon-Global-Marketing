@@ -1297,39 +1297,13 @@ document.addEventListener('click', function (event) {
 </script>
 
 <script type="module">
-// Load Firebase modules with CDN failover. A blocked primary CDN must not
-// prevent the entire marketplace sign-in module from starting.
-async function loadFirebaseModule(path) {
-  const sources = [
-    `https://www.gstatic.com/firebasejs/11.10.0/firebase-${path}.js`,
-    `https://www.gstatic.com/firebasejs/10.14.1/firebase-${path}.js`,
-    `https://cdn.jsdelivr.net/npm/firebase@11.10.0/${path}`,
-    `https://esm.sh/firebase@11.10.0/${path}?bundle`
-  ];
-  let lastError;
-  for (const url of sources) {
-    let timeoutId;
-    try {
-      // A stalled CDN request must not block all fallback sources forever.
-      const timeout = new Promise((_, reject) => {
-        timeoutId = setTimeout(() => reject(new Error('CDN request timed out after 7 seconds')), 7000);
-      });
-      const module = await Promise.race([import(url), timeout]);
-      clearTimeout(timeoutId);
-      return module;
-    } catch (error) {
-      clearTimeout(timeoutId);
-      lastError = error;
-      console.warn('Firebase module source failed or timed out; trying fallback:', url, error);
-    }
-  }
-  throw new Error('Unable to load Firebase ' + path + ' from the available secure CDNs: ' + (lastError?.message || 'network error'));
+// Firebase SDK is bundled and hosted with this website. Sign-in no longer
+// depends on third-party CDN imports or cross-CDN module resolution.
+const firebaseModules = window.__GGM_FIREBASE_MODULES;
+if (!firebaseModules) {
+  throw new Error('The locally hosted Firebase bundle did not load. Reload the page and check assets/firebase-modules.js.');
 }
-const [firebaseAppModule, firebaseAuthModule, firebaseFirestoreModule] = await Promise.all([
-  loadFirebaseModule('app'),
-  loadFirebaseModule('auth'),
-  loadFirebaseModule('firestore')
-]);
+const { app: firebaseAppModule, auth: firebaseAuthModule, firestore: firebaseFirestoreModule } = firebaseModules;
 const { initializeApp } = firebaseAppModule;
 const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence } = firebaseAuthModule;
 const { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, addDoc, serverTimestamp } = firebaseFirestoreModule;
