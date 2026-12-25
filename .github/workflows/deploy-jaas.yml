@@ -1,0 +1,59 @@
+name: Deploy JaaS conference token service
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-jaas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check required secrets
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GGM }}
+          JAAS_PRIVATE_KEY: ${{ secrets.JAAS_PRIVATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$FIREBASE_SERVICE_ACCOUNT" || { echo "::error::Missing repository secret FIREBASE_SERVICE_ACCOUNT_GGM"; exit 1; }
+          test -n "$JAAS_PRIVATE_KEY" || { echo "::error::Missing repository secret JAAS_PRIVATE_KEY"; exit 1; }
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" | jq -e '.type == "service_account" and .project_id == "gen-lang-client-0229422047"' >/dev/null
+          case "$JAAS_PRIVATE_KEY" in
+            *"-----BEGIN"*"PRIVATE KEY-----"*) ;;
+            *) echo "::error::JAAS_PRIVATE_KEY does not look like a PEM private key"; exit 1 ;;
+          esac
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GGM }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+
+      - name: Install function dependencies
+        working-directory: functions
+        run: npm ci || npm install
+
+      - name: Configure JaaS signing key in Firebase Secret Manager
+        env:
+          JAAS_PRIVATE_KEY: ${{ secrets.JAAS_PRIVATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$JAAS_PRIVATE_KEY" > "$RUNNER_TEMP/jaas-private.pem"
+          firebase functions:secrets:set JAAS_PRIVATE_KEY --data-file "$RUNNER_TEMP/jaas-private.pem" --project gen-lang-client-0229422047 --force
+          rm -f "$RUNNER_TEMP/jaas-private.pem"
+
+      - name: Deploy JaaS callable function
+        run: firebase deploy --only functions:createJaasToken --project gen-lang-client-0229422047 --non-interactive
