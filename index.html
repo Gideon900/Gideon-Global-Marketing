@@ -2226,7 +2226,34 @@ document.querySelectorAll('.nav-programs .program-menu a').forEach(function(link
  let api=null,invite='',mainRoom='';
  function roomToken(){const bytes=new Uint8Array(18);crypto.getRandomValues(bytes);return 'GGM-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');}
  function normaliseRoom(value){let v=(value||'').trim();try{if(/^https:\/\//i.test(v)){const u=new URL(v);if(u.hostname!=='8x8.vc')throw new Error('Please use a valid Gideon Global JaaS meeting invitation.');const parts=u.pathname.split('/').filter(Boolean);if(parts[0]!=='vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec')throw new Error('This invitation belongs to a different meeting service.');v=parts[1]||'';}}catch(e){throw e;}v=v.replace(/[^a-zA-Z0-9_-]/g,'');if(v.length<4||v.length>100)throw new Error('Enter a valid meeting room name or Gideon Global meeting invitation link.');return v;}
- function loadJitsi(){return new Promise((resolve,reject)=>{if(window.JitsiMeetExternalAPI)return resolve();let script=document.querySelector('script[data-ggm-jaas]');if(!script){script=document.createElement('script');script.src='https://8x8.vc/vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec/external_api.js';script.async=true;script.dataset.ggmJaas='1';document.head.appendChild(script);}script.addEventListener('load',resolve,{once:true});script.addEventListener('error',()=>reject(new Error('8x8 JaaS could not load. Check your internet connection and confirm the JaaS app is active.')),{once:true});});}
+ function loadJitsi(){
+  return new Promise((resolve,reject)=>{
+    if(typeof window.JitsiMeetExternalAPI==='function')return resolve();
+    const src='https://8x8.vc/vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec/external_api.js';
+    let script=document.querySelector('script[data-ggm-jaas]');
+    let settled=false;
+    const finish=(error)=>{
+      if(settled)return;settled=true;clearTimeout(timer);
+      if(error)return reject(error);
+      if(typeof window.JitsiMeetExternalAPI==='function')return resolve();
+      reject(new Error('JaaS script loaded, but the meeting interface did not initialise. Please refresh the page and try again.'));
+    };
+    const timer=setTimeout(()=>finish(new Error('JaaS is taking too long to load. Check your connection, disable content blockers for this site, and try again.')),20000);
+    if(script){
+      script.addEventListener('load',()=>finish(),{once:true});
+      script.addEventListener('error',()=>finish(new Error('8x8 JaaS could not load. Check your internet connection or content blocker settings.')),{once:true});
+      // A script may already have fired its load event before this function was called.
+      if(typeof window.JitsiMeetExternalAPI==='function')finish();
+      else if(script.dataset.ggmLoaded==='true')finish(new Error('JaaS script was loaded but its meeting interface is unavailable. Refresh the page and try again.'));
+      return;
+    }
+    script=document.createElement('script');
+    script.src=src;script.async=true;script.dataset.ggmJaas='1';
+    script.addEventListener('load',()=>{script.dataset.ggmLoaded='true';finish();},{once:true});
+    script.addEventListener('error',()=>finish(new Error('8x8 JaaS could not load. Check your internet connection or content blocker settings.')),{once:true});
+    document.head.appendChild(script);
+  });
+}
  async function canEnterRoom(room){if(!ctx().currentUser)throw new Error('Please sign in with Google before opening a conference room.');if(ctx().isCeo())return true;const groupQuery=await ctx().getDocs(ctx().query(ctx().collection(ctx().db,'breakoutGroups'),ctx().where('roomName','==',room)));let parentRoom=room;if(!groupQuery.empty){const group=groupQuery.docs[0].data();if(group.active!==true)throw new Error('This breakout room has been closed by the host.');parentRoom=group.parentRoom;mainRoom=group.parentRoom;}const q=await ctx().getDocs(ctx().query(ctx().collection(ctx().db,'conferenceRegistrations'),ctx().where('userId','==',ctx().currentUser.uid),ctx().where('meetingRoom','==',parentRoom),ctx().where('ticketStatus','==','ISSUED')));const valid=q.docs.some(d=>{const t=d.data();return t.ticketType==='FREE'?t.paymentStatus==='NOT_REQUIRED':t.ticketType==='PAID'&&t.paymentStatus==='PAYMENT_VERIFIED';});if(!valid)throw new Error('Access not approved. You need an issued ticket for the main conference before joining its breakout rooms. Paid tickets require verified MTN MoMo payment.');}
  async function requestHostAdmission(room){if(ctx().isCeo())return true;const requestRef=await ctx().addDoc(ctx().collection(ctx().db,'conferenceAdmissionRequests'),{roomName:mainRoom||room,parentRoom:mainRoom||room,userId:ctx().currentUser.uid,fullName:ctx().currentProfile?.fullName||ctx().currentUser.displayName||'Conference attendee',email:ctx().currentUser.email||'',status:'WAITING',createdAt:ctx().serverTimestamp(),updatedAt:ctx().serverTimestamp()});status.textContent='Your request has been sent to the host. Please wait for admission…';const started=Date.now();while(Date.now()-started<300000){await new Promise(resolve=>setTimeout(resolve,3000));const snap=await ctx().getDoc(requestRef);if(!snap.exists())throw new Error('Your admission request is no longer available. Please request entry again.');const state=snap.data().status;if(state==='ADMITTED')return true;if(state==='REJECTED')throw new Error('The host declined your request to enter this conference.');if(state==='CANCELLED')throw new Error('This conference admission request was cancelled.');}throw new Error('Your request is still waiting. Please ask the host to check the admission lobby and try again.');}
  const admissionPanel=document.getElementById('ggmAdmissionPanel'),admissionList=document.getElementById('ggmAdmissionRequests'),admissionStatus=document.getElementById('ggmAdmissionStatus');
