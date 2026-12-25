@@ -83,13 +83,13 @@ exports.createJaasToken = onCall(
           id: uid,
           name: userRecord.displayName || email,
           email,
-          moderator: role === "moderator" ? "true" : "false"
+          moderator: role === "moderator"
         },
         features: {
-          recording: "false",
-          livestreaming: "false",
-          transcription: "false",
-          "outbound-call": "false"
+          recording: false,
+          livestreaming: false,
+          transcription: false,
+          "outbound-call": false
         }
       }
     };
