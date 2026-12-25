@@ -24,12 +24,7 @@ jobs:
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" | jq -e '.type == "service_account" and .project_id == "gen-lang-client-0229422047"' >/dev/null
           umask 077
           printf '%s' "$JAAS_PRIVATE_KEY" > "$RUNNER_TEMP/jaas-private.pem"
-          openssl pkey -in "$RUNNER_TEMP/jaas-private.pem" -check -noout
-          KEY_TYPE="$(openssl pkey -in "$RUNNER_TEMP/jaas-private.pem" -text -noout | head -n 1)"
-          case "$KEY_TYPE" in
-            "Private-Key: ("*")"|"RSA Private-Key: ("*")") ;;
-            *) echo "::error::JaaS signing key must be an RSA private key"; exit 1 ;;
-          esac
+          openssl rsa -in "$RUNNER_TEMP/jaas-private.pem" -check -noout
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
