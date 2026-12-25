@@ -30,9 +30,22 @@ exports.createJaasToken = onCall(
     }
 
     if (!isCeo) {
+      // Resolve an active breakout room on the server. Never trust a parent-room
+      // value supplied by the browser when checking the attendee's ticket.
+      let ticketRoom = room;
+      const breakout = await admin.firestore().collection("breakoutGroups")
+        .where("roomName", "==", room).limit(1).get();
+      if (!breakout.empty) {
+        const group = breakout.docs[0].data();
+        if (group.active !== true || typeof group.parentRoom !== "string") {
+          throw new HttpsError("permission-denied", "This breakout room is closed or invalid.");
+        }
+        ticketRoom = group.parentRoom;
+      }
+
       const tickets = await admin.firestore().collection("conferenceRegistrations")
         .where("userId", "==", uid)
-        .where("meetingRoom", "==", room)
+        .where("meetingRoom", "==", ticketRoom)
         .where("ticketStatus", "==", "ISSUED")
         .get();
       const allowed = tickets.docs.some((doc) => {
@@ -42,6 +55,16 @@ exports.createJaasToken = onCall(
       });
       if (!allowed) {
         throw new HttpsError("permission-denied", "An approved ticket for this conference is required.");
+      }
+
+      // Enforce host admission on the server as well as in the browser UI.
+      const admission = await admin.firestore().collection("conferenceAdmissionRequests")
+        .where("roomName", "==", room)
+        .where("userId", "==", uid)
+        .where("status", "==", "ADMITTED")
+        .limit(1).get();
+      if (admission.empty) {
+        throw new HttpsError("permission-denied", "The host must admit you before your meeting token can be issued.");
       }
     }
 
