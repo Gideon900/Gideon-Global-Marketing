@@ -1,9 +1,11 @@
 const {onCall, HttpsError} = require("firebase-functions/v2/https");
 const {defineSecret} = require("firebase-functions/params");
 const admin = require("firebase-admin");
+const {getFirestore} = require("firebase-admin/firestore");
 const jwt = require("jsonwebtoken");
 
 admin.initializeApp();
+const db = getFirestore(admin.app(), "ai-studio-android-gideongl-02f056c4-827b-41d4-a86b-025033c197d6");
 const jaasPrivateKey = defineSecret("JAAS_PRIVATE_KEY");
 
 const APP_ID = "vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec";
@@ -33,7 +35,7 @@ exports.createJaasToken = onCall(
       // Resolve an active breakout room on the server. Never trust a parent-room
       // value supplied by the browser when checking the attendee's ticket.
       let ticketRoom = room;
-      const breakout = await admin.firestore().collection("breakoutGroups")
+      const breakout = await db.collection("breakoutGroups")
         .where("roomName", "==", room).limit(1).get();
       if (!breakout.empty) {
         const group = breakout.docs[0].data();
@@ -43,7 +45,7 @@ exports.createJaasToken = onCall(
         ticketRoom = group.parentRoom;
       }
 
-      const tickets = await admin.firestore().collection("conferenceRegistrations")
+      const tickets = await db.collection("conferenceRegistrations")
         .where("userId", "==", uid)
         .where("meetingRoom", "==", ticketRoom)
         .where("ticketStatus", "==", "ISSUED")
@@ -58,7 +60,7 @@ exports.createJaasToken = onCall(
       }
 
       // Enforce host admission on the server as well as in the browser UI.
-      const admission = await admin.firestore().collection("conferenceAdmissionRequests")
+      const admission = await db.collection("conferenceAdmissionRequests")
         .where("roomName", "==", room)
         .where("userId", "==", uid)
         .where("status", "==", "ADMITTED")
