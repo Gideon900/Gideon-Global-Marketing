@@ -1,0 +1,82 @@
+const {onCall, HttpsError} = require("firebase-functions/v2/https");
+const {defineSecret} = require("firebase-functions/params");
+const admin = require("firebase-admin");
+const jwt = require("jsonwebtoken");
+
+admin.initializeApp();
+const jaasPrivateKey = defineSecret("JAAS_PRIVATE_KEY");
+
+const APP_ID = "vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec";
+const API_KEY_ID = "vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec/e67f35";
+const CEO_EMAIL = "agchu30@gmail.com";
+
+exports.createJaasToken = onCall(
+  { region: "us-central1", secrets: [jaasPrivateKey], enforceAppCheck: false },
+  async (request) => {
+    if (!request.auth) throw new HttpsError("unauthenticated", "Sign in before joining a conference.");
+    const uid = request.auth.uid;
+    const userRecord = await admin.auth().getUser(uid);
+    const email = (userRecord.email || "").toLowerCase();
+    const isCeo = email === CEO_EMAIL && userRecord.emailVerified === true;
+
+    const room = String(request.data?.room || "").trim();
+    if (!/^[A-Za-z0-9_-]{4,100}$/.test(room)) {
+      throw new HttpsError("invalid-argument", "A valid conference room name is required.");
+    }
+
+    const role = request.data?.role === "moderator" && isCeo ? "moderator" : "participant";
+    if (role === "moderator" && !isCeo) {
+      throw new HttpsError("permission-denied", "Only the verified CEO account can host conferences.");
+    }
+
+    if (!isCeo) {
+      const tickets = await admin.firestore().collection("conferenceRegistrations")
+        .where("userId", "==", uid)
+        .where("meetingRoom", "==", room)
+        .where("ticketStatus", "==", "ISSUED")
+        .get();
+      const allowed = tickets.docs.some((doc) => {
+        const t = doc.data();
+        return (t.ticketType === "FREE" && t.paymentStatus === "NOT_REQUIRED") ||
+          (t.ticketType === "PAID" && t.paymentStatus === "PAYMENT_VERIFIED");
+      });
+      if (!allowed) {
+        throw new HttpsError("permission-denied", "An approved ticket for this conference is required.");
+      }
+    }
+
+    const now = Math.floor(Date.now() / 1000);
+    const payload = {
+      aud: "jitsi",
+      iss: "chat",
+      sub: APP_ID,
+      room: "*",
+      nbf: now - 5,
+      exp: now + 60 * 60,
+      context: {
+        user: {
+          id: uid,
+          name: userRecord.displayName || email,
+          email,
+          moderator: role === "moderator" ? "true" : "false"
+        },
+        features: {
+          recording: "false",
+          livestreaming: "false",
+          transcription: "false",
+          "outbound-call": "false"
+        }
+      }
+    };
+
+    let privateKey = jaasPrivateKey.value();
+    if (!privateKey) throw new HttpsError("failed-precondition", "JaaS signing key is not configured on the server.");
+    privateKey = privateKey.replace(/\\n/g, "\n");
+    const token = jwt.sign(payload, privateKey, {
+      algorithm: "RS256",
+      keyid: API_KEY_ID,
+      header: { typ: "JWT" }
+    });
+    return { token, appId: APP_ID, room, moderator: role === "moderator" };
+  }
+);
