@@ -61,7 +61,7 @@ exports.createJaasToken = onCall(
 
       // Enforce host admission on the server as well as in the browser UI.
       const admission = await db.collection("conferenceAdmissionRequests")
-        .where("roomName", "==", room)
+        .where("roomName", "==", ticketRoom)
         .where("userId", "==", uid)
         .where("status", "==", "ADMITTED")
         .limit(1).get();
@@ -75,7 +75,7 @@ exports.createJaasToken = onCall(
       aud: "jitsi",
       iss: "chat",
       sub: APP_ID,
-      room: "*",
+      room,
       nbf: now - 5,
       exp: now + 60 * 60,
       context: {
