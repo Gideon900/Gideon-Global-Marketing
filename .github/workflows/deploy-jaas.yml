@@ -12,19 +12,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check required secrets
+      - name: Validate deployment secrets and JaaS RSA key
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GGM }}
           JAAS_PRIVATE_KEY: ${{ secrets.JAAS_PRIVATE_KEY }}
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$FIREBASE_SERVICE_ACCOUNT" || { echo "::error::Missing repository secret FIREBASE_SERVICE_ACCOUNT_GGM"; exit 1; }
-          test -n "$JAAS_PRIVATE_KEY" || { echo "::error::Missing repository secret JAAS_PRIVATE_KEY"; exit 1; }
+          test -n "$FIREBASE_SERVICE_ACCOUNT" || { echo "::error::Missing FIREBASE_SERVICE_ACCOUNT_GGM repository secret"; exit 1; }
+          test -n "$JAAS_PRIVATE_KEY" || { echo "::error::Missing JAAS_PRIVATE_KEY repository secret. Add the PEM text from the existing JaaS .pk file in GitHub Settings > Secrets and variables > Actions."; exit 1; }
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" | jq -e '.type == "service_account" and .project_id == "gen-lang-client-0229422047"' >/dev/null
-          case "$JAAS_PRIVATE_KEY" in
-            *"-----BEGIN"*"PRIVATE KEY-----"*) ;;
-            *) echo "::error::JAAS_PRIVATE_KEY does not look like a PEM private key"; exit 1 ;;
+          umask 077
+          printf '%s' "$JAAS_PRIVATE_KEY" > "$RUNNER_TEMP/jaas-private.pem"
+          openssl pkey -in "$RUNNER_TEMP/jaas-private.pem" -check -noout
+          KEY_TYPE="$(openssl pkey -in "$RUNNER_TEMP/jaas-private.pem" -text -noout | head -n 1)"
+          case "$KEY_TYPE" in
+            "Private-Key: ("*")"|"RSA Private-Key: ("*")") ;;
+            *) echo "::error::JaaS signing key must be an RSA private key"; exit 1 ;;
           esac
 
       - name: Authenticate to Google Cloud
@@ -42,7 +46,7 @@ jobs:
 
       - name: Install function dependencies
         working-directory: functions
-        run: npm ci || npm install
+        run: npm install --no-audit --no-fund
 
       - name: Configure JaaS signing key in Firebase Secret Manager
         env:
