@@ -91,7 +91,7 @@ export default {
         );
         if (!ticketValid) return response(403,{error:"An approved ticket for this conference is required."});
         const admissions = await queryDocuments(idToken,"conferenceAdmissionRequests",[
-          equal("roomName",ticketRoom),equal("userId",user.localId),equal("status","ADMITTED")
+          equal("parentRoom",ticketRoom),equal("userId",user.localId),equal("status","ADMITTED")
         ]);
         if (!admissions.length) return response(403,{error:"The host must admit you before a meeting token can be issued."});
       }
