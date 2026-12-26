@@ -3,6 +3,7 @@ const API_KEY_ID = APP_ID + "/e67f35";
 const CEO_EMAIL = "agchu30@gmail.com";
 const PROJECT = "gen-lang-client-0229422047";
 const DATABASE = "ai-studio-android-gideongl-02f056c4-827b-41d4-a86b-025033c197d6";
+const FIREBASE_API_KEY = "AIzaSyB0a7H56jjzJIjXzk1NB0crM9TFbPHQPWA";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -68,8 +69,8 @@ export default {
       const body = await request.json();
       const room = String(body.room || "").trim();
       if (!/^[A-Za-z0-9_-]{4,100}$/.test(room)) return response(400,{error:"A valid conference room is required."});
-      if (!env.FIREBASE_API_KEY || !env.JAAS_PRIVATE_KEY) throw new Error("Conference signing service is not configured.");
-      const user = await lookupUser(idToken,env.FIREBASE_API_KEY);
+      if (!env.JAAS_PRIVATE_KEY) throw new Error("Conference signing service is not configured.");
+      const user = await lookupUser(idToken,env.FIREBASE_API_KEY || FIREBASE_API_KEY);
       const email = (user.email||"").toLowerCase();
       const isCeo = email === CEO_EMAIL && user.emailVerified === true;
       const moderator = body.role === "moderator";
