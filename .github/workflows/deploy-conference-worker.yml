@@ -31,7 +31,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: d02388a514ce5c0c4626fb4e95522e2f
-          command: deploy workers/conference-token/index.js --name ggm-conference-token --compatibility-date 2026-12-26
+          command: deploy --config workers/conference-token/wrangler.toml
           secrets: |
             FIREBASE_API_KEY
             JAAS_PRIVATE_KEY
