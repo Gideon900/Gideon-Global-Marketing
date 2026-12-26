@@ -1,0 +1,40 @@
+name: Deploy Gideon Global conference token Worker
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/conference-token/**'
+      - '.github/workflows/deploy-conference-worker.yml'
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Cloudflare and JaaS secrets
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          JAAS_KEY: ${{ secrets.JAAS_PRIVATE_KEY }}
+          FIREBASE_KEY: ${{ secrets.FIREBASE_API_KEY_GGM }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CF_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret."; exit 1; }
+          test -n "$JAAS_KEY" || { echo "::error::Missing JAAS_PRIVATE_KEY repository secret."; exit 1; }
+          test -n "$FIREBASE_KEY" || { echo "::error::Missing FIREBASE_API_KEY_GGM repository secret."; exit 1; }
+          printf '%s' "$JAAS_KEY" > "$RUNNER_TEMP/jaas.pem"
+          openssl rsa -in "$RUNNER_TEMP/jaas.pem" -check -noout
+          rm -f "$RUNNER_TEMP/jaas.pem"
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: d02388a514ce5c0c4626fb4e95522e2f
+          command: deploy --config workers/conference-token/wrangler.toml
+          secrets: |
+            FIREBASE_API_KEY
+            JAAS_PRIVATE_KEY
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY_GGM }}
+          JAAS_PRIVATE_KEY: ${{ secrets.JAAS_PRIVATE_KEY }}

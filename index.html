@@ -1531,7 +1531,7 @@ window.__GGM_CONFERENCE = {
  get currentUser(){ return currentUser; },
  get currentProfile(){ return currentProfile; },
  isCeo: function(){ return isCeo(); },
- createJaasToken: async function(room, role){const call=httpsCallable(cloudFunctions,'createJaasToken',{timeout:30000});let timer;try{const result=await Promise.race([call({room,role}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Secure meeting token request timed out after 30 seconds. The createJaasToken Firebase Function may not be deployed or its JAAS_PRIVATE_KEY secret may not be configured.')),30000);})]);return result.data;}finally{clearTimeout(timer);}},
+ createJaasToken: async function(room, role){const user=auth.currentUser||currentUser;if(!user)throw new Error('Please sign in with Google before opening a conference.');const idToken=await user.getIdToken();const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),30000);try{const response=await fetch('https://ggm-conference-token.agchu30.workers.dev',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({room,role}),signal:controller.signal});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Secure conference token service returned HTTP '+response.status+'.');return data;}catch(error){if(error.name==='AbortError')throw new Error('Secure conference token request timed out after 30 seconds.');throw error;}finally{clearTimeout(timer);}},
  db, collection, query, where, getDocs, getDoc, doc, addDoc, updateDoc, serverTimestamp
 };
 function showMessage(id,message){const el=$(id);if(el)el.textContent=message;}
