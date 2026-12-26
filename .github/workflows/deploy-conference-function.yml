@@ -53,12 +53,9 @@ jobs:
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
 
-      - name: Verify JaaS signing secret exists
-        shell: bash
-        run: |
-          set -euo pipefail
-          firebase functions:secrets:access JAAS_PRIVATE_KEY --project gen-lang-client-0229422047 >/dev/null
-          echo "JAAS_PRIVATE_KEY is available to the deployment identity."
+      # Secret availability is validated by the Functions deployment itself.
+      # Avoid a separate secret-read preflight that can fail before deployment
+      # and hide the actionable deployment diagnostic.
 
       - name: Deploy secure conference token function
         run: firebase deploy --only functions:createJaasToken --project gen-lang-client-0229422047 --non-interactive
