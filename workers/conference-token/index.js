@@ -48,20 +48,28 @@ function concatBytes(...parts) {
   return out;
 }
 function privateKeyBytes(pem) {
-  let normalized = String(pem || "").replace(/^\\uFEFF/, "").trim();
+  let normalized = String(pem || "").replace(/^\uFEFF/, "").trim();
   if ((normalized.startsWith('"') && normalized.endsWith('"')) ||
       (normalized.startsWith("'") && normalized.endsWith("'"))) {
     normalized = normalized.slice(1, -1).trim();
   }
+  // Accept both real PEM line breaks and secrets stored with escaped \\n sequences.
   normalized = normalized.replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n")
-    .replace(/\\r/g, "\n").replace(/\\r\n?/g, "\n");
-  const isPkcs1 = /-----BEGIN RSA PRIVATE KEY-----/.test(normalized);
-  const isPkcs8 = /-----BEGIN PRIVATE KEY-----/.test(normalized);
+    .replace(/\\r/g, "\n").replace(/\\r\n?/g, "\n").trim();
+  const isPkcs1 = normalized.startsWith("-----BEGIN RSA PRIVATE KEY-----");
+  const isPkcs8 = normalized.startsWith("-----BEGIN PRIVATE KEY-----");
   if (!isPkcs1 && !isPkcs8) {
     throw new Error("JAAS_PRIVATE_KEY must be a complete PEM private key with BEGIN/END PRIVATE KEY lines.");
   }
-  const clean = normalized.replace(/-----BEGIN (?:RSA )?PRIVATE KEY-----/g, "")
-    .replace(/-----END (?:RSA )?PRIVATE KEY-----/g, "").replace(/\\s/g, "");
+  const label = isPkcs1 ? "RSA PRIVATE KEY" : "PRIVATE KEY";
+  const pemMatch = normalized.match(new RegExp("^-----BEGIN " + label + "-----([\\s\\S]+?)-----END " + label + "-----$"));
+  if (!pemMatch) {
+    throw new Error("JAAS_PRIVATE_KEY has missing or mismatched PEM BEGIN/END lines.");
+  }
+  const clean = pemMatch[1].replace(/\\s/g, "");
+  if (!clean || !/^[A-Za-z0-9+/]+={0,2}$/.test(clean)) {
+    throw new Error("JAAS_PRIVATE_KEY contains invalid Base64. Store the complete private-key PEM.");
+  }
   let raw;
   try { raw = Uint8Array.from(atob(clean), c => c.charCodeAt(0)); }
   catch (_) { throw new Error("JAAS_PRIVATE_KEY contains invalid Base64. Store the complete private-key PEM, including its BEGIN and END lines."); }
