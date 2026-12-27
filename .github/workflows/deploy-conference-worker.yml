@@ -41,21 +41,21 @@ jobs:
           # Extract one complete supported PEM block even if the secret contains
           # surrounding whitespace or harmless copy/paste labels.
           pattern = re.compile(
-              r"-----BEGIN (RSA )?PRIVATE KEY-----([\\s\\S]*?)-----END (RSA )?PRIVATE KEY-----",
+              r"-----BEGIN (RSA )?PRIVATE KEY-----([\s\S]*?)-----END (RSA )?PRIVATE KEY-----",
               re.I
           )
           matches = list(pattern.finditer(s))
-          if len(matches) != 1 or matches[0].group(1).upper() != matches[0].group(3).upper():
+          if len(matches) != 1 or (matches[0].group(1) or "") != (matches[0].group(3) or ""):
               has_begin = "-----BEGIN" in s
               has_end = "-----END" in s
               print(f"PEM diagnostic: begin_marker={has_begin}, end_marker={has_end}, "
                     f"candidate_blocks={len(matches)}. Secret value was not printed.")
               raise SystemExit("JAAS_PRIVATE_KEY must contain exactly one complete matching PEM private-key block. Replace it with the newly rotated full key.")
           m = matches[0]
-          body = re.sub(r"\\s+", "", m.group(2))
+          body = re.sub(r"\s+", "", m.group(2))
           if not body or not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", body):
               raise SystemExit("JAAS_PRIVATE_KEY PEM body is empty or contains invalid Base64 characters.")
-          label = "RSA " if m.group(1).upper() == "RSA " else ""
+          label = "RSA " if (m.group(1) or "") == "RSA " else ""
           pem = (f"-----BEGIN {label}PRIVATE KEY-----\n" +
                  "\n".join(body[i:i+64] for i in range(0, len(body), 64)) +
                  f"\n-----END {label}PRIVATE KEY-----\n")
