@@ -9,7 +9,7 @@ const db = getFirestore(admin.app(), "ai-studio-android-gideongl-02f056c4-827b-4
 const jaasPrivateKey = defineSecret("JAAS_PRIVATE_KEY");
 
 const APP_ID = "vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec";
-const API_KEY_ID = "vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec/e67f35";
+const API_KEY_ID = "vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec/65228e";
 const CEO_EMAIL = "agchu30@gmail.com";
 
 exports.createJaasToken = onCall(
@@ -61,7 +61,7 @@ exports.createJaasToken = onCall(
 
       // Enforce host admission on the server as well as in the browser UI.
       const admission = await db.collection("conferenceAdmissionRequests")
-        .where("roomName", "==", ticketRoom)
+        .where("parentRoom", "==", ticketRoom)
         .where("userId", "==", uid)
         .where("status", "==", "ADMITTED")
         .limit(1).get();
