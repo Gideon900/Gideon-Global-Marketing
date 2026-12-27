@@ -20,8 +20,27 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$CF_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret."; exit 1; }
+      - name: Validate JaaS private key secret
+        env:
+          JAAS_PRIVATE_KEY: ${{ secrets.JAAS_PRIVATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$JAAS_PRIVATE_KEY" || { echo "::error::Missing JAAS_PRIVATE_KEY repository secret. Add the complete JaaS private-key PEM in GitHub Actions secrets."; exit 1; }
+          KEY="$(printf '%s' "$JAAS_PRIVATE_KEY" | tr -d '\r')"
+          if ! printf '%s' "$KEY" | grep -qE -- '-----BEGIN (RSA )?PRIVATE KEY-----' || ! printf '%s' "$KEY" | grep -qE -- '-----END (RSA )?PRIVATE KEY-----'; then
+            echo "::error::JAAS_PRIVATE_KEY must contain the complete PEM, including matching BEGIN and END PRIVATE KEY lines. The secret value is not printed."; exit 1
+          fi
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: d02388a514ce5c0c4626fb4e95522e2f
           command: deploy --config workers/conference-token/wrangler.toml
+      - name: Sync JaaS signing key to the deployed Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          JAAS_PRIVATE_KEY: ${{ secrets.JAAS_PRIVATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$JAAS_PRIVATE_KEY" | npx --yes wrangler@4 secret put JAAS_PRIVATE_KEY --config workers/conference-token/wrangler.toml
