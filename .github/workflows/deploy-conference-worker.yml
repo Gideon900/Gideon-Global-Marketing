@@ -13,33 +13,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate and normalize Cloudflare and JaaS secrets
+      - name: Validate Cloudflare deployment secret
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          JAAS_KEY: ${{ secrets.JAAS_PRIVATE_KEY }}
         shell: bash
         run: |
           set -euo pipefail
           test -n "$CF_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret."; exit 1; }
-          test -n "$JAAS_KEY" || { echo "::error::Missing JAAS_PRIVATE_KEY repository secret."; exit 1; }
-          # Accept PEM secrets pasted with either real newlines or literal \\n sequences.
-          printf '%s' "$JAAS_KEY" | sed 's/\\n/\n/g' > "$RUNNER_TEMP/jaas-input.pem"
-          if ! openssl rsa -in "$RUNNER_TEMP/jaas-input.pem" -check -noout 2>/dev/null; then
-            echo "::error::JAAS_PRIVATE_KEY is not a readable RSA private key in PEM format. Use the JaaS API private key, not the API key ID or public key."
-            exit 1
-          fi
-          # Cloudflare Worker WebCrypto imports PKCS#8, so normalize PKCS#1/PKCS#8 input.
-          openssl pkcs8 -topk8 -nocrypt -in "$RUNNER_TEMP/jaas-input.pem" -out "$RUNNER_TEMP/jaas-pkcs8.pem"
-          {
-            echo 'JAAS_PRIVATE_KEY<<GGM_JAAS_KEY_EOF'
-            cat "$RUNNER_TEMP/jaas-pkcs8.pem"
-            echo 'GGM_JAAS_KEY_EOF'
-          } >> "$GITHUB_ENV"
-          rm -f "$RUNNER_TEMP/jaas-input.pem" "$RUNNER_TEMP/jaas-pkcs8.pem"
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: d02388a514ce5c0c4626fb4e95522e2f
           command: deploy --config workers/conference-token/wrangler.toml
-          secrets: |
-            JAAS_PRIVATE_KEY
