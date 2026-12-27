@@ -20,8 +20,13 @@ function base64url(bytes) {
   return btoa(binary).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
 }
 function privateKeyBytes(pem) {
-  const clean = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");
-  const raw = atob(clean);
+  // Accept PEM pasted with real line breaks or literal \\n sequences.
+  const normalized = String(pem || "").replace(/\\\\n/g, "\n").trim();
+  const clean = normalized.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g,"");
+  if (!clean) throw new Error("The JaaS private key secret is empty.");
+  let raw;
+  try { raw = atob(clean); }
+  catch (_) { throw new Error("The JaaS private key is not valid base64 PEM data."); }
   return Uint8Array.from(raw, c => c.charCodeAt(0));
 }
 async function createJwt(room, user, moderator, pem) {
