@@ -66,7 +66,7 @@ function privateKeyBytes(pem) {
   if (!pemMatch) {
     throw new Error("JAAS_PRIVATE_KEY has missing or mismatched PEM BEGIN/END lines.");
   }
-  const clean = pemMatch[1].replace(/\\s/g, "");
+  const clean = pemMatch[1].replace(/\s/g, "");
   if (!clean || !/^[A-Za-z0-9+/]+={0,2}$/.test(clean)) {
     throw new Error("JAAS_PRIVATE_KEY contains invalid Base64. Store the complete private-key PEM.");
   }
