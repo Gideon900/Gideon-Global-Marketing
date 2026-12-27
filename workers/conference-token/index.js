@@ -20,8 +20,18 @@ function base64url(bytes) {
   return btoa(binary).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
 }
 function privateKeyBytes(pem) {
-  // Accept real PEM line breaks, CRLF, and secrets pasted with literal \n.
-  const normalized = String(pem || "").replaceAll("\\n", "\n").replace(/\r/g, "").trim();
+  // Normalize PEM copied from Windows files, dashboards, and GitHub secrets.
+  let normalized = String(pem || "").replace(/^\uFEFF/, "").trim();
+  // Remove one pair of wrapping quotes sometimes added by secret editors.
+  if ((normalized.startsWith('"') && normalized.endsWith('"')) ||
+      (normalized.startsWith("'") && normalized.endsWith("'"))) {
+    normalized = normalized.slice(1, -1).trim();
+  }
+  normalized = normalized
+    .replace(/\\r\\n/g, "\n")
+    .replace(/\\n/g, "\n")
+    .replace(/\\r/g, "\n")
+    .replace(/\r\n?/g, "\n");
   const clean = normalized
     .replace(/-----BEGIN (?:RSA )?PRIVATE KEY-----/g, "")
     .replace(/-----END (?:RSA )?PRIVATE KEY-----/g, "")
@@ -29,7 +39,8 @@ function privateKeyBytes(pem) {
   if (!clean) throw new Error("The JaaS private key secret is empty.");
   let raw;
   try { raw = atob(clean); }
-  catch (_) { throw new Error("The JaaS private key is not valid base64 PEM data. Check that the complete PEM key was saved."); }
+  catch (_) { throw new Error("The JaaS private key secret contains invalid Base64. Replace the Cloudflare Worker JAAS_PRIVATE_KEY value with the complete PEM file, including its BEGIN and END lines.");
+  }
   return Uint8Array.from(raw, c => c.charCodeAt(0));
 }
 async function createJwt(room, user, moderator, pem) {
