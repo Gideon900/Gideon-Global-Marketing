@@ -468,7 +468,7 @@ service cloud.firestore {
          (incoming().packageCode == 'CORPORATE_50' && incoming().packageName == 'Corporate · 50' && incoming().attendeeLimit == 50 && incoming().amountXaf == 100000) ||
          (incoming().packageCode == 'LARGE_100' && incoming().packageName == 'Large event · 100' && incoming().attendeeLimit == 100 && incoming().amountXaf == 200000)) &&
         incoming().eventName is string && incoming().eventName.size() >= 3 && incoming().eventName.size() <= 120 &&
-        incoming().eventDate is string && incoming().eventDate.matches('^\\\\d{4}-\\\\d{2}-\\\\d{2}
+        incoming().eventDate is string && incoming().eventDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
       // Attendees can read only their own tickets; the verified CEO can manage all tickets.
       allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
 
