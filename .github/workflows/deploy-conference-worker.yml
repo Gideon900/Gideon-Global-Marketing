@@ -28,30 +28,42 @@ jobs:
             exit 1
           fi
 
-          # Convert literal backslash-n sequences to real newlines and remove CR characters.
-          printf '%s' "$JAAS_PRIVATE_KEY" |
-            sed 's/\\n/\n/g' |
-            tr -d '\r' > "$RUNNER_TEMP/jaas-private-key.pem"
-
-          # If the value is a single-line PEM, put the Base64 body on 64-character lines.
+          # Normalize pasted PEM values without printing or exposing the secret.
           python3 - "$RUNNER_TEMP/jaas-private-key.pem" <<'PY'
-          import pathlib, re, sys
-          p = pathlib.Path(sys.argv[1])
-          s = p.read_text().strip().strip('"').strip("'").strip()
-          m = re.fullmatch(r'-----BEGIN (RSA )?PRIVATE KEY-----\s*(.*?)\s*-----END (RSA )?PRIVATE KEY-----', s, re.S)
-          if not m or m.group(1) != m.group(3):
-              raise SystemExit("JAAS_PRIVATE_KEY must contain matching complete PEM BEGIN/END lines.")
-          body = re.sub(r'\s+', '', m.group(2))
-          if not body or not re.fullmatch(r'[A-Za-z0-9+/]+={0,2}', body):
-              raise SystemExit("JAAS_PRIVATE_KEY contains invalid Base64 characters.")
-          label = "RSA " if m.group(1) else ""
-          p.write_text(f"-----BEGIN {label}PRIVATE KEY-----\n" +
-                       "\n".join(body[i:i+64] for i in range(0, len(body), 64)) +
-                       f"\n-----END {label}PRIVATE KEY-----\n")
+          import os, pathlib, re, sys
+          raw = os.environ.get("JAAS_PRIVATE_KEY", "")
+          s = raw.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\n")
+          s = s.replace("\r\n", "\n").replace("\r", "\n").replace("\\", "")
+          s = s.strip().lstrip("\ufeff")
+          if len(s) >= 2 and s[0] == s[-1] and s[0] in ("'", '"'):
+              s = s[1:-1].strip()
+
+          # Extract one complete supported PEM block even if the secret contains
+          # surrounding whitespace or harmless copy/paste labels.
+          pattern = re.compile(
+              r"-----BEGIN (RSA )?PRIVATE KEY-----([\\s\\S]*?)-----END (RSA )?PRIVATE KEY-----",
+              re.I
+          )
+          matches = list(pattern.finditer(s))
+          if len(matches) != 1 or matches[0].group(1).upper() != matches[0].group(3).upper():
+              has_begin = "-----BEGIN" in s
+              has_end = "-----END" in s
+              print(f"PEM diagnostic: begin_marker={has_begin}, end_marker={has_end}, "
+                    f"candidate_blocks={len(matches)}. Secret value was not printed.")
+              raise SystemExit("JAAS_PRIVATE_KEY must contain exactly one complete matching PEM private-key block. Replace it with the newly rotated full key.")
+          m = matches[0]
+          body = re.sub(r"\\s+", "", m.group(2))
+          if not body or not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", body):
+              raise SystemExit("JAAS_PRIVATE_KEY PEM body is empty or contains invalid Base64 characters.")
+          label = "RSA " if m.group(1).upper() == "RSA " else ""
+          pem = (f"-----BEGIN {label}PRIVATE KEY-----\n" +
+                 "\n".join(body[i:i+64] for i in range(0, len(body), 64)) +
+                 f"\n-----END {label}PRIVATE KEY-----\n")
+          pathlib.Path(sys.argv[1]).write_text(pem)
           PY
 
           if ! openssl pkey -in "$RUNNER_TEMP/jaas-private-key.pem" -noout >/dev/null 2>&1; then
-            echo "::error::JAAS_PRIVATE_KEY is not a valid private-key PEM. Replace the GitHub secret with the complete matching key from the JaaS API key pair. Do not paste it into chat."
+            echo "::error::JAAS_PRIVATE_KEY PEM boundaries were found, but the key data is not a valid private key. Create a new JaaS API key pair and update the GitHub secret. Do not paste the private key into chat."
             exit 1
           fi
 
