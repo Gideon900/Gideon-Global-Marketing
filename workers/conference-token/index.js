@@ -1,5 +1,5 @@
 const APP_ID = "vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec";
-const API_KEY_ID = APP_ID + "/e67f35";
+const API_KEY_ID = APP_ID + "/65228e";
 const CEO_EMAIL = "agchu30@gmail.com";
 const PROJECT = "gen-lang-client-0229422047";
 const DATABASE = "ai-studio-android-gideongl-02f056c4-827b-41d4-a86b-025033c197d6";
