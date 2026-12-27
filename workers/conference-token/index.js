@@ -28,29 +28,51 @@ function base64url(bytes) {
   for (const byte of new Uint8Array(bytes)) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
 }
+function derLength(length) {
+  if (length < 128) return Uint8Array.of(length);
+  const bytes = [];
+  while (length > 0) { bytes.unshift(length & 255); length >>>= 8; }
+  return Uint8Array.of(0x80 | bytes.length, ...bytes);
+}
+function der(tag, content) {
+  const body = content instanceof Uint8Array ? content : new Uint8Array(content);
+  const length = derLength(body.length);
+  const out = new Uint8Array(1 + length.length + body.length);
+  out[0] = tag; out.set(length, 1); out.set(body, 1 + length.length);
+  return out;
+}
+function concatBytes(...parts) {
+  const size = parts.reduce((n, p) => n + p.length, 0);
+  const out = new Uint8Array(size); let offset = 0;
+  for (const part of parts) { out.set(part, offset); offset += part.length; }
+  return out;
+}
 function privateKeyBytes(pem) {
-  // Normalize PEM copied from Windows files, dashboards, and GitHub secrets.
-  let normalized = String(pem || "").replace(/^\uFEFF/, "").trim();
-  // Remove one pair of wrapping quotes sometimes added by secret editors.
+  let normalized = String(pem || "").replace(/^\\uFEFF/, "").trim();
   if ((normalized.startsWith('"') && normalized.endsWith('"')) ||
       (normalized.startsWith("'") && normalized.endsWith("'"))) {
     normalized = normalized.slice(1, -1).trim();
   }
-  normalized = normalized
-    .replace(/\\r\\n/g, "\n")
-    .replace(/\\n/g, "\n")
-    .replace(/\\r/g, "\n")
-    .replace(/\r\n?/g, "\n");
-  const clean = normalized
-    .replace(/-----BEGIN (?:RSA )?PRIVATE KEY-----/g, "")
-    .replace(/-----END (?:RSA )?PRIVATE KEY-----/g, "")
-    .replace(/\s/g, "");
-  if (!clean) throw new Error("The JaaS private key secret is empty.");
-  let raw;
-  try { raw = atob(clean); }
-  catch (_) { throw new Error("The JaaS private key secret contains invalid Base64. Replace the Cloudflare Worker JAAS_PRIVATE_KEY value with the complete PEM file, including its BEGIN and END lines.");
+  normalized = normalized.replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n")
+    .replace(/\\r/g, "\n").replace(/\\r\n?/g, "\n");
+  const isPkcs1 = /-----BEGIN RSA PRIVATE KEY-----/.test(normalized);
+  const isPkcs8 = /-----BEGIN PRIVATE KEY-----/.test(normalized);
+  if (!isPkcs1 && !isPkcs8) {
+    throw new Error("JAAS_PRIVATE_KEY must be a complete PEM private key with BEGIN/END PRIVATE KEY lines.");
   }
-  return Uint8Array.from(raw, c => c.charCodeAt(0));
+  const clean = normalized.replace(/-----BEGIN (?:RSA )?PRIVATE KEY-----/g, "")
+    .replace(/-----END (?:RSA )?PRIVATE KEY-----/g, "").replace(/\\s/g, "");
+  let raw;
+  try { raw = Uint8Array.from(atob(clean), c => c.charCodeAt(0)); }
+  catch (_) { throw new Error("JAAS_PRIVATE_KEY contains invalid Base64. Store the complete private-key PEM, including its BEGIN and END lines."); }
+  if (raw.length < 128) throw new Error("JAAS_PRIVATE_KEY is incomplete or too short.");
+  if (isPkcs1) {
+    // WebCrypto imports PKCS#8; wrap an RSA PKCS#1 DER key in the PKCS#8 structure.
+    const rsaEncryptionOid = Uint8Array.of(0x30,0x0d,0x06,0x09,0x2a,0x86,0x48,0x86,0xf7,0x0d,0x01,0x01,0x01,0x05,0x00);
+    const privateKeyOctets = der(0x04, raw);
+    return der(0x30, concatBytes(Uint8Array.of(0x02,0x01,0x00), rsaEncryptionOid, privateKeyOctets));
+  }
+  return raw;
 }
 async function createJwt(room, user, moderator, pem) {
   const key = await crypto.subtle.importKey("pkcs8", privateKeyBytes(pem),
