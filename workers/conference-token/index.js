@@ -11,6 +11,15 @@ const CORS = {
   "Content-Type": "application/json"
 };
 const response = (status, data) => new Response(JSON.stringify(data), {status, headers:CORS});
+async function fetchWithTimeout(url, options, label) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try { return await fetch(url, {...options, signal:controller.signal}); }
+  catch (error) {
+    if (error.name === "AbortError") throw new Error(label + " timed out after 12 seconds. Check the Worker network request and Firebase service availability.");
+    throw new Error(label + " network request failed: " + (error.message || "unknown network error"));
+  } finally { clearTimeout(timer); }
+}
 const equal = (field, value) => ({fieldFilter:{field:{fieldPath:field},op:"EQUAL",value:{stringValue:value}}});
 const value = (fields, name) => fields[name]?.stringValue || "";
 const truth = (fields, name) => fields[name]?.booleanValue === true;
@@ -58,7 +67,7 @@ async function createJwt(room, user, moderator, pem) {
   return input+"."+base64url(signature);
 }
 async function lookupUser(idToken, apiKey) {
-  const result = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+encodeURIComponent(apiKey), {
+  const result = await fetchWithTimeout("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+encodeURIComponent(apiKey), {
     method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({idToken})
   });
   if (!result.ok) throw new Error("Google sign-in could not be verified. Sign out and sign in again.");
@@ -69,7 +78,7 @@ async function lookupUser(idToken, apiKey) {
 async function queryDocuments(idToken, collection, filters) {
   const where = filters.length === 1 ? filters[0] : {compositeFilter:{op:"AND",filters}};
   const url = "https://firestore.googleapis.com/v1/projects/"+PROJECT+"/databases/"+DATABASE+"/documents:runQuery";
-  const result = await fetch(url, {
+  const result = await fetchWithTimeout(url, {
     method:"POST",
     headers:{Authorization:"Bearer "+idToken,"Content-Type":"application/json"},
     body:JSON.stringify({structuredQuery:{from:[{collectionId:collection}],where,limit:10}})
