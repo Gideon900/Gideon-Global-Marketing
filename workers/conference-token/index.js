@@ -69,7 +69,8 @@ export default {
       const body = await request.json();
       const room = String(body.room || "").trim();
       if (!/^[A-Za-z0-9_-]{4,100}$/.test(room)) return response(400,{error:"A valid conference room is required."});
-      if (!env.JAAS_PRIVATE_KEY) throw new Error("Conference signing service is not configured.");
+      const privateKey = env.JAAS_PRIVATE_KEY || env.JITSI_PRIVATE_KEY;
+      if (!privateKey) throw new Error("Conference signing service is not configured. Add JAAS_PRIVATE_KEY or JITSI_PRIVATE_KEY as a Worker secret.");
       const user = await lookupUser(idToken,env.FIREBASE_API_KEY || FIREBASE_API_KEY);
       const email = (user.email||"").toLowerCase();
       const isCeo = email === CEO_EMAIL && user.emailVerified === true;
@@ -95,7 +96,7 @@ export default {
         ]);
         if (!admissions.length) return response(403,{error:"The host must admit you before a meeting token can be issued."});
       }
-      const token = await createJwt(room,user,moderator,env.JAAS_PRIVATE_KEY);
+      const token = await createJwt(room,user,moderator,privateKey);
       return response(200,{token,appId:APP_ID,room,moderator});
     } catch (error) {
       return response(500,{error:error.message||"Secure conference token service failed."});
