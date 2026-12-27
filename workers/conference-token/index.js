@@ -1,3 +1,4 @@
+// Deployment refresh: use the current JaaS key and ticket/admission checks.
 const APP_ID = "vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec";
 const API_KEY_ID = APP_ID + "/65228e";
 const CEO_EMAIL = "agchu30@gmail.com";
