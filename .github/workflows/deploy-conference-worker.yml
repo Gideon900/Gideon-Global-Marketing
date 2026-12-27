@@ -40,7 +40,7 @@ jobs:
 
           # Accept a complete PEM block or a DER key body pasted without PEM boundaries.
           pattern = re.compile(
-              r"-----BEGIN (RSA )?PRIVATE KEY-----([\\s\\S]*?)-----END (RSA )?PRIVATE KEY-----",
+              r"-----BEGIN (RSA )?PRIVATE KEY-----([\s\S]*?)-----END (RSA )?PRIVATE KEY-----",
               re.I
           )
           matches = list(pattern.finditer(s))
@@ -51,22 +51,22 @@ jobs:
               if (m.group(1) or "") != (m.group(3) or ""):
                   raise SystemExit("JAAS_PRIVATE_KEY has mismatched PEM boundary labels.")
               label = "RSA " if (m.group(1) or "") == "RSA " else ""
-              body = re.sub(r"\\s+", "", m.group(2))
+              body = re.sub(r"\s+", "", m.group(2))
           else:
               # A key copied from a PEM file may have lost only its boundary lines.
-              rsa_hint = bool(re.search(r"RSA\\s+PRIVATE\\s+KEY", s, re.I))
-              s = re.sub(r"(?im)^\\s*-*BEGIN (?:RSA )?PRIVATE KEY-*\\s*$", "", s)
-              s = re.sub(r"(?im)^\\s*-*END (?:RSA )?PRIVATE KEY-*\\s*$", "", s)
-              body = re.sub(r"\\s+", "", s)
+              rsa_hint = bool(re.search(r"RSA\s+PRIVATE\s+KEY", s, re.I))
+              s = re.sub(r"(?im)^\s*-*BEGIN (?:RSA )?PRIVATE KEY-*\s*$", "", s)
+              s = re.sub(r"(?im)^\s*-*END (?:RSA )?PRIVATE KEY-*\s*$", "", s)
+              body = re.sub(r"\s+", "", s)
               label = "RSA " if rsa_hint else ""
               if not body or not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", body):
                   print("PEM diagnostic: no complete PEM block or plain Base64 DER body detected; secret value was not printed.")
                   raise SystemExit("JAAS_PRIVATE_KEY must be the complete private key. Recreate and store the full key securely.")
           if not body or not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", body):
               raise SystemExit("JAAS_PRIVATE_KEY contains invalid Base64 characters.")
-          pem = (f"-----BEGIN {label}PRIVATE KEY-----\\n" +
-                 "\\n".join(body[i:i+64] for i in range(0, len(body), 64)) +
-                 f"\\n-----END {label}PRIVATE KEY-----\\n")
+          pem = (f"-----BEGIN {label}PRIVATE KEY-----\n" +
+                 "\n".join(body[i:i+64] for i in range(0, len(body), 64)) +
+                 f"\n-----END {label}PRIVATE KEY-----\n")
           pathlib.Path(sys.argv[1]).write_text(pem)
           PY
 
