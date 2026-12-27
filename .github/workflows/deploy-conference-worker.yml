@@ -23,7 +23,7 @@ jobs:
           test -n "$CF_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret."; exit 1; }
           test -n "$JAAS_KEY" || { echo "::error::Missing JAAS_PRIVATE_KEY repository secret."; exit 1; }
           # Accept PEM secrets pasted with either real newlines or literal \\n sequences.
-          printf '%s' "$JAAS_KEY" | sed 's/\\\\n/\n/g' > "$RUNNER_TEMP/jaas-input.pem"
+          printf '%s' "$JAAS_KEY" | sed 's/\\n/\n/g' > "$RUNNER_TEMP/jaas-input.pem"
           if ! openssl rsa -in "$RUNNER_TEMP/jaas-input.pem" -check -noout 2>/dev/null; then
             echo "::error::JAAS_PRIVATE_KEY is not a readable RSA private key in PEM format. Use the JaaS API private key, not the API key ID or public key."
             exit 1
@@ -43,5 +43,3 @@ jobs:
           command: deploy --config workers/conference-token/wrangler.toml
           secrets: |
             JAAS_PRIVATE_KEY
-        env:
-          JAAS_PRIVATE_KEY: ${{ env.JAAS_PRIVATE_KEY }}
