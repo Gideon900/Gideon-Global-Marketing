@@ -2300,7 +2300,7 @@ document.querySelectorAll('.nav-programs .program-menu a').forEach(function(link
  let api=null,invite='',mainRoom='';
  function roomToken(){const bytes=new Uint8Array(18);crypto.getRandomValues(bytes);return 'GGM-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');}
  function normaliseRoom(value){let v=(value||'').trim();try{if(/^https:\/\//i.test(v)){const u=new URL(v);if(u.hostname!=='8x8.vc')throw new Error('Please use a valid Gideon Global JaaS meeting invitation.');const parts=u.pathname.split('/').filter(Boolean);if(parts[0]!=='vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec')throw new Error('This invitation belongs to a different meeting service.');v=parts[1]||'';}}catch(e){throw e;}v=v.replace(/[^a-zA-Z0-9_-]/g,'');if(v.length<4||v.length>100)throw new Error('Enter a valid meeting room name or Gideon Global meeting invitation link.');return v;}
- f function loadJitsi(){
+ function loadJitsi(){
   if(typeof window.JitsiMeetExternalAPI==='function')return Promise.resolve();
   if(window.__GGM_JAAS_LOAD_PROMISE)return window.__GGM_JAAS_LOAD_PROMISE;
   window.__GGM_JAAS_LOAD_PROMISE=new Promise((resolve,reject)=>{
