@@ -2303,31 +2303,39 @@ document.querySelectorAll('.nav-programs .program-menu a').forEach(function(link
  function loadJitsi(){
   if(typeof window.JitsiMeetExternalAPI==='function')return Promise.resolve();
   if(window.__GGM_JAAS_LOAD_PROMISE)return window.__GGM_JAAS_LOAD_PROMISE;
-  window.__GGM_JAAS_LOAD_PROMISE=new Promise((resolve,reject)=>{
-    const src='https://8x8.vc/vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec/external_api.js';
-    let script=document.querySelector('script[data-ggm-jaas]'),settled=false,poll=null;
-    const finish=(error)=>{
-      if(settled)return;settled=true;clearTimeout(timer);if(poll)clearInterval(poll);
-      if(error){window.__GGM_JAAS_LOAD_PROMISE=null;reject(error);return;}
-      if(typeof window.JitsiMeetExternalAPI==='function'){resolve();return;}
-      window.__GGM_JAAS_LOAD_PROMISE=null;
-      reject(new Error('JaaS loaded but its meeting interface did not initialise. Please try again.'));
-    };
-    // A longer mobile-network allowance plus a short API-ready poll prevents
-    // concurrent callers and idle preloading from racing the same script.
-    const timer=setTimeout(()=>finish(new Error('JaaS is taking too long to load. Check your connection or try Chrome without content blockers.')),45000);
-    const check=()=>{if(typeof window.JitsiMeetExternalAPI==='function')finish();};
-    poll=setInterval(check,150);
-    if(!script){
-      script=document.createElement('script');script.src=src;script.async=true;
-      script.fetchPriority='high';script.dataset.ggmJaas='1';
-      script.addEventListener('load',()=>{script.dataset.ggmLoaded='true';check();},{once:true});
-      script.addEventListener('error',()=>finish(new Error('8x8 JaaS could not load. Check your internet connection or content blocker settings.')),{once:true});
+  window.__GGM_JAAS_LOAD_PROMISE=new Promise(async(resolve,reject)=>{
+    const sources=[
+      'https://8x8.vc/vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec/external_api.js',
+      'https://8x8.vc/external_api.js'
+    ];
+    const loadOne=(src)=>new Promise((done,fail)=>{
+      if(typeof window.JitsiMeetExternalAPI==='function'){done();return;}
+      const previous=document.querySelector('script[data-ggm-jaas]');
+      if(previous)previous.remove();
+      const script=document.createElement('script');
+      let settled=false,poll=null;
+      const finish=(error)=>{
+        if(settled)return;settled=true;clearTimeout(timer);if(poll)clearInterval(poll);
+        if(error){script.remove();fail(error);return;}
+        if(typeof window.JitsiMeetExternalAPI==='function'){script.dataset.ggmLoaded='true';done();return;}
+        script.remove();fail(new Error('JaaS script loaded without its meeting API.'));
+      };
+      const check=()=>{if(typeof window.JitsiMeetExternalAPI==='function')finish();};
+      const timer=setTimeout(()=>finish(new Error('JaaS script request timed out.')),12000);
+      poll=setInterval(check,100);
+      script.src=src;script.async=true;script.dataset.ggmJaas='1';
+      script.fetchPriority='high';
+      script.addEventListener('load',check,{once:true});
+      script.addEventListener('error',()=>finish(new Error('Could not download JaaS script.')),{once:true});
       document.head.appendChild(script);
-    }else{
-      script.addEventListener('error',()=>finish(new Error('8x8 JaaS could not load. Check your internet connection or content blocker settings.')),{once:true});
-      check();
-    }
+    });
+    try{
+      for(const src of sources){
+        try{await loadOne(src);window.__GGM_JAAS_LOAD_PROMISE=null;resolve();return;}
+        catch(error){console.warn('GGM JaaS loader attempt failed:',src,error.message);}
+      }
+      throw new Error('JaaS could not be reached from this connection. Open the site in Chrome, disable data-saving/content blockers for gideon900.github.io, and try Wi-Fi or another network. Your conference account and API keys have not been changed.');
+    }catch(error){window.__GGM_JAAS_LOAD_PROMISE=null;reject(error);}
   });
   return window.__GGM_JAAS_LOAD_PROMISE;
 }// Warm the JaaS client while the conference page is idle, so the first click does not wait for the script download.
