@@ -1465,10 +1465,10 @@ googleProvider.setCustomParameters({prompt:'select_account'});
 // Attach Google sign-in immediately after Firebase Auth initializes.
 const $ = id => document.getElementById(id);
 $('googleLoginBtn').dataset.authHandlerReady='true';
-// Keep the sign-in button tappable while browser storage/redirect recovery runs.
-// A slow or blocked storage API must never leave the user-facing button disabled.
-$('googleLoginBtn').disabled=false;
-$('googleLoginBtn').textContent='Continue with Google';
+// Wait until Firebase has selected durable browser persistence before OAuth
+// can start. This avoids a fast tap racing the asynchronous setPersistence call.
+$('googleLoginBtn').disabled=true;
+$('googleLoginBtn').textContent='Preparing secure sign-in…';
 window.__gideonFirebaseReady = true;
 authPersistenceReady.then(async mode => {
   $('googleLoginBtn').disabled=false;
@@ -2300,35 +2300,37 @@ document.querySelectorAll('.nav-programs .program-menu a').forEach(function(link
  let api=null,invite='',mainRoom='';
  function roomToken(){const bytes=new Uint8Array(18);crypto.getRandomValues(bytes);return 'GGM-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');}
  function normaliseRoom(value){let v=(value||'').trim();try{if(/^https:\/\//i.test(v)){const u=new URL(v);if(u.hostname!=='8x8.vc')throw new Error('Please use a valid Gideon Global JaaS meeting invitation.');const parts=u.pathname.split('/').filter(Boolean);if(parts[0]!=='vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec')throw new Error('This invitation belongs to a different meeting service.');v=parts[1]||'';}}catch(e){throw e;}v=v.replace(/[^a-zA-Z0-9_-]/g,'');if(v.length<4||v.length>100)throw new Error('Enter a valid meeting room name or Gideon Global meeting invitation link.');return v;}
- function loadJitsi(){
-  return new Promise((resolve,reject)=>{
-    if(typeof window.JitsiMeetExternalAPI==='function')return resolve();
+ f function loadJitsi(){
+  if(typeof window.JitsiMeetExternalAPI==='function')return Promise.resolve();
+  if(window.__GGM_JAAS_LOAD_PROMISE)return window.__GGM_JAAS_LOAD_PROMISE;
+  window.__GGM_JAAS_LOAD_PROMISE=new Promise((resolve,reject)=>{
     const src='https://8x8.vc/vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec/external_api.js';
-    let script=document.querySelector('script[data-ggm-jaas]');
-    let settled=false;
+    let script=document.querySelector('script[data-ggm-jaas]'),settled=false,poll=null;
     const finish=(error)=>{
-      if(settled)return;settled=true;clearTimeout(timer);
-      if(error)return reject(error);
-      if(typeof window.JitsiMeetExternalAPI==='function')return resolve();
-      reject(new Error('JaaS script loaded, but the meeting interface did not initialise. Please refresh the page and try again.'));
+      if(settled)return;settled=true;clearTimeout(timer);if(poll)clearInterval(poll);
+      if(error){window.__GGM_JAAS_LOAD_PROMISE=null;reject(error);return;}
+      if(typeof window.JitsiMeetExternalAPI==='function'){resolve();return;}
+      window.__GGM_JAAS_LOAD_PROMISE=null;
+      reject(new Error('JaaS loaded but its meeting interface did not initialise. Please try again.'));
     };
-    const timer=setTimeout(()=>finish(new Error('JaaS is taking too long to load. Check your connection, disable content blockers for this site, and try again.')),20000);
-    if(script){
-      script.addEventListener('load',()=>finish(),{once:true});
+    // A longer mobile-network allowance plus a short API-ready poll prevents
+    // concurrent callers and idle preloading from racing the same script.
+    const timer=setTimeout(()=>finish(new Error('JaaS is taking too long to load. Check your connection or try Chrome without content blockers.')),45000);
+    const check=()=>{if(typeof window.JitsiMeetExternalAPI==='function')finish();};
+    poll=setInterval(check,150);
+    if(!script){
+      script=document.createElement('script');script.src=src;script.async=true;
+      script.fetchPriority='high';script.dataset.ggmJaas='1';
+      script.addEventListener('load',()=>{script.dataset.ggmLoaded='true';check();},{once:true});
       script.addEventListener('error',()=>finish(new Error('8x8 JaaS could not load. Check your internet connection or content blocker settings.')),{once:true});
-      // A script may already have fired its load event before this function was called.
-      if(typeof window.JitsiMeetExternalAPI==='function')finish();
-      else if(script.dataset.ggmLoaded==='true')finish(new Error('JaaS script was loaded but its meeting interface is unavailable. Refresh the page and try again.'));
-      return;
+      document.head.appendChild(script);
+    }else{
+      script.addEventListener('error',()=>finish(new Error('8x8 JaaS could not load. Check your internet connection or content blocker settings.')),{once:true});
+      check();
     }
-    script=document.createElement('script');
-    script.src=src;script.async=true;script.fetchPriority='high';script.dataset.ggmJaas='1';
-    script.addEventListener('load',()=>{script.dataset.ggmLoaded='true';finish();},{once:true});
-    script.addEventListener('error',()=>finish(new Error('8x8 JaaS could not load. Check your internet connection or content blocker settings.')),{once:true});
-    document.head.appendChild(script);
   });
-}
- // Warm the JaaS client while the conference page is idle, so the first click does not wait for the script download.
+  return window.__GGM_JAAS_LOAD_PROMISE;
+}// Warm the JaaS client while the conference page is idle, so the first click does not wait for the script download.
  if('requestIdleCallback' in window)window.requestIdleCallback(()=>loadJitsi().catch(()=>{}),{timeout:1500});else setTimeout(()=>loadJitsi().catch(()=>{}),500);
  async function canEnterRoom(room){if(!ctx().currentUser)throw new Error('Please sign in with Google before opening a conference room.');if(ctx().isCeo())return true;const groupQuery=await ctx().getDocs(ctx().query(ctx().collection(ctx().db,'breakoutGroups'),ctx().where('roomName','==',room)));let parentRoom=room;if(!groupQuery.empty){const group=groupQuery.docs[0].data();if(group.active!==true)throw new Error('This breakout room has been closed by the host.');parentRoom=group.parentRoom;mainRoom=group.parentRoom;}const q=await ctx().getDocs(ctx().query(ctx().collection(ctx().db,'conferenceRegistrations'),ctx().where('userId','==',ctx().currentUser.uid),ctx().where('meetingRoom','==',parentRoom),ctx().where('ticketStatus','==','ISSUED')));const valid=q.docs.some(d=>{const t=d.data();return t.ticketType==='FREE'?t.paymentStatus==='NOT_REQUIRED':t.ticketType==='PAID'&&t.paymentStatus==='PAYMENT_VERIFIED';});if(!valid)throw new Error('Access not approved. You need an issued ticket for the main conference before joining its breakout rooms. Paid tickets require verified MTN MoMo payment.');}
  async function requestHostAdmission(room){if(ctx().isCeo())return true;const requestRef=await ctx().addDoc(ctx().collection(ctx().db,'conferenceAdmissionRequests'),{roomName:mainRoom||room,parentRoom:mainRoom||room,userId:ctx().currentUser.uid,fullName:ctx().currentProfile?.fullName||ctx().currentUser.displayName||'Conference attendee',email:ctx().currentUser.email||'',status:'WAITING',createdAt:ctx().serverTimestamp(),updatedAt:ctx().serverTimestamp()});status.textContent='Your request has been sent to the host. Please wait for admission…';const started=Date.now();while(Date.now()-started<300000){await new Promise(resolve=>setTimeout(resolve,3000));const snap=await ctx().getDoc(requestRef);if(!snap.exists())throw new Error('Your admission request is no longer available. Please request entry again.');const state=snap.data().status;if(state==='ADMITTED')return true;if(state==='REJECTED')throw new Error('The host declined your request to enter this conference.');if(state==='CANCELLED')throw new Error('This conference admission request was cancelled.');}throw new Error('Your request is still waiting. Please ask the host to check the admission lobby and try again.');}
