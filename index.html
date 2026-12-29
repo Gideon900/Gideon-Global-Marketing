@@ -1528,8 +1528,15 @@ $('googleLoginBtn').addEventListener('click',async()=>{
   // before opening the popup: Android browsers require the popup to be opened
   // directly inside the user's tap gesture.
   showMessage('loginMsg','Opening Google sign-in securely…');
-  // Use popup sign-in on all devices. Redirect sign-in can lose OAuth
-  // state in storage-partitioned Android in-app browsers.
+  // On phones, use a full-page Google redirect instead of a popup. Android
+  // browsers and VPN/in-app browser windows can close OAuth popups before
+  // Firebase receives the result. The redirect result is handled on page load.
+  const isMobileBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (isMobileBrowser) {
+    showMessage('loginMsg','Redirecting to Google. Choose your account and approve sign-in; you will return here automatically.');
+    await signInWithRedirect(auth,googleProvider);
+    return;
+  }
   const credential = await signInWithPopup(auth,googleProvider);
   if (credential?.user) {
     // Render the authenticated account directly from the popup credential.
