@@ -2321,7 +2321,6 @@ document.querySelectorAll('.nav-programs .program-menu a').forEach(function(link
       poll=setInterval(check,150);
       script.src=src+(src.includes('?')?'&':'?')+'ggm_retry='+Date.now()+'_'+attempt;
       script.async=true;script.dataset.ggmJaas='1';script.fetchPriority='high';
-      script.crossOrigin='anonymous';
       script.addEventListener('load',check,{once:true});
       script.addEventListener('error',()=>finish(new Error('The JaaS host rejected or could not deliver the script on attempt '+attempt+'.')),{once:true});
       document.head.appendChild(script);
