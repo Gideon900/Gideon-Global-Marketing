@@ -1442,17 +1442,23 @@ const auth = getAuth(app);
 // in-app browsers. If local storage is unavailable, fall back to session storage,
 // then in-memory auth so the current sign-in can still complete.
 const authPersistenceReady = (async () => {
+  // Never leave the Google button disabled indefinitely if a mobile browser
+  // blocks or stalls its storage APIs. Fall back to session, then memory.
+  const withTimeout = (promise, label, ms = 7000) => Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(label + ' timed out')), ms))
+  ]);
   try {
-    await setPersistence(auth, browserLocalPersistence);
+    await withTimeout(setPersistence(auth, browserLocalPersistence), 'Local sign-in storage');
     return 'local';
   } catch (localError) {
     console.warn('Local Firebase Auth persistence unavailable:', localError);
     try {
-      await setPersistence(auth, browserSessionPersistence);
+      await withTimeout(setPersistence(auth, browserSessionPersistence), 'Session sign-in storage');
       return 'session';
     } catch (sessionError) {
       console.warn('Session Firebase Auth persistence unavailable:', sessionError);
-      await setPersistence(auth, inMemoryPersistence);
+      await withTimeout(setPersistence(auth, inMemoryPersistence), 'Temporary sign-in storage');
       return 'memory';
     }
   }
