@@ -2320,7 +2320,7 @@ document.querySelectorAll('.nav-programs .program-menu a').forEach(function(link
     const appId='vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec';
     // 8x8 documents these regional JaaS domains. Try its automatic global routing first,
     // then London and Frankfurt, followed by other published regions.
-    const domains=['8x8.vc','london.8x8.vc','frankfurt.8x8.vc','saopaulo.8x8.vc','mumbai.8x8.vc'];
+    const domains=['8x8.vc','frankfurt.8x8.vc','london.8x8.vc','ashburn.8x8.vc','oregon.8x8.vc','saopaulo.8x8.vc','mumbai.8x8.vc','sydney.8x8.vc'];
     const loadOne=(domain,attempt)=>new Promise((done,fail)=>{
       if(typeof window.JitsiMeetExternalAPI==='function'){window.__GGM_JAAS_DOMAIN=domain;done();return;}
       document.querySelectorAll('script[data-ggm-jaas]').forEach(node=>node.remove());
