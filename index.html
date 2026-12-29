@@ -1418,7 +1418,7 @@ const firebaseModules = window.__GGM_FIREBASE_MODULES || await loadGgmFirebaseMo
 // Use the Firebase modules returned by the resilient CDN loader above.
 const { app: firebaseAppModule, auth: firebaseAuthModule, firestore: firebaseFirestoreModule, functions: firebaseFunctionsModule } = firebaseModules;
 const { initializeApp } = firebaseAppModule;
-const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence } = firebaseAuthModule;
+const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence } = firebaseAuthModule;
 const { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, addDoc, serverTimestamp } = firebaseFirestoreModule;
 const { getFunctions, httpsCallable } = firebaseFunctionsModule;
 
@@ -1479,27 +1479,9 @@ window.__gideonFirebaseReady = true;
 authPersistenceReady.then(async mode => {
   $('googleLoginBtn').disabled=false;
   $('googleLoginBtn').textContent='Continue with Google';
-  try {
-    const result = await getRedirectResult(auth);
-    if (result?.user) {
-      // A redirect result is already an authenticated Firebase user. Open the
-      // account panel directly here as well, rather than only changing the status text.
-      currentUser = result.user;
-      currentProfile = null;
-      $('accountGuest').classList.add('hidden');
-      $('accountPanel').classList.remove('hidden');
-      $('profileName').textContent = result.user.displayName || result.user.email?.split('@')[0] || 'Marketplace member';
-      $('profileEmail').textContent = result.user.email || '';
-      $('profileRole').textContent = isCeo(result.user) ? 'CEO OWNER ADMIN' : 'REGISTERED MEMBER';
-      $('googleLoginBtn').textContent = 'Signed in with Google';
-      $('googleLoginBtn').disabled = false;
-      showMessage('loginMsg','Your Google account is open. Loading your marketplace account…');
-      $('account').scrollIntoView({behavior:'smooth', block:'start'});
-    }
-  } catch (error) {
-    console.error('Google redirect sign-in result error:',error);
-    showMessage('loginMsg','Google sign-in could not finish ('+(error.code||'unknown')+'): '+(error.message||'Please try again.'));
-  }
+  // Popup OAuth only: do not inspect redirect state on this GitHub Pages origin.
+  // Mobile browsers can partition sessionStorage between GitHub Pages and the
+  // Firebase authDomain, causing Firebase's "missing initial state" error.
   $('googleLoginBtn').disabled=false;
   $('googleLoginBtn').textContent='Continue with Google';
   if (!auth.currentUser) showMessage('loginMsg', mode==='local'
@@ -1570,16 +1552,7 @@ $('googleLoginBtn').addEventListener('click',async()=>{
   }else if(code==='auth/invalid-api-key'||code==='auth/api-key-not-valid'){
    message='Firebase rejected the website API key. Check the Web app API key in Firebase Project settings and its API restrictions.';
   }else if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment'){
-   // Chrome may block OAuth popups on Android; use Firebase's full-page
-   // redirect fallback so the visitor can still complete Google sign-in.
-   showMessage('loginMsg','Chrome blocked the sign-in window. Switching to secure Google sign-in…');
-   try{
-    await signInWithRedirect(auth,googleProvider);
-    return;
-   }catch(redirectError){
-    console.error('Google redirect fallback failed:',redirectError);
-    message='Google sign-in popup and redirect both failed: '+(redirectError.message||redirectError);
-   }
+   message='This browser blocked the Google sign-in window. Open the website directly in Chrome (not inside another app), allow pop-ups for gideon900.github.io, then tap Continue with Google again. Redirect sign-in is disabled because this browser loses Firebase session state.';
   }else if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request'){
    message='Google sign-in was closed before completion. Tap Continue with Google and finish signing in.';
   }
