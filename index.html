@@ -2304,37 +2304,35 @@ document.querySelectorAll('.nav-programs .program-menu a').forEach(function(link
   if(typeof window.JitsiMeetExternalAPI==='function')return Promise.resolve();
   if(window.__GGM_JAAS_LOAD_PROMISE)return window.__GGM_JAAS_LOAD_PROMISE;
   window.__GGM_JAAS_LOAD_PROMISE=new Promise(async(resolve,reject)=>{
-    const sources=[
-      'https://8x8.vc/vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec/external_api.js',
-      'https://8x8.vc/external_api.js'
-    ];
-    const loadOne=(src)=>new Promise((done,fail)=>{
+    const src='https://8x8.vc/vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec/external_api.js';
+    const loadOne=(attempt)=>new Promise((done,fail)=>{
       if(typeof window.JitsiMeetExternalAPI==='function'){done();return;}
-      const previous=document.querySelector('script[data-ggm-jaas]');
-      if(previous)previous.remove();
+      document.querySelectorAll('script[data-ggm-jaas]').forEach(node=>node.remove());
       const script=document.createElement('script');
       let settled=false,poll=null;
       const finish=(error)=>{
         if(settled)return;settled=true;clearTimeout(timer);if(poll)clearInterval(poll);
         if(error){script.remove();fail(error);return;}
         if(typeof window.JitsiMeetExternalAPI==='function'){script.dataset.ggmLoaded='true';done();return;}
-        script.remove();fail(new Error('JaaS script loaded without its meeting API.'));
+        script.remove();fail(new Error('JaaS loaded but its meeting API was not available.'));
       };
       const check=()=>{if(typeof window.JitsiMeetExternalAPI==='function')finish();};
-      const timer=setTimeout(()=>finish(new Error('JaaS script request timed out.')),12000);
-      poll=setInterval(check,100);
-      script.src=src;script.async=true;script.dataset.ggmJaas='1';
-      script.fetchPriority='high';
+      const timer=setTimeout(()=>finish(new Error('JaaS script timed out on attempt '+attempt+'.')),30000);
+      poll=setInterval(check,150);
+      script.src=src+(src.includes('?')?'&':'?')+'ggm_retry='+Date.now()+'_'+attempt;
+      script.async=true;script.dataset.ggmJaas='1';script.fetchPriority='high';
+      script.crossOrigin='anonymous';
       script.addEventListener('load',check,{once:true});
-      script.addEventListener('error',()=>finish(new Error('Could not download JaaS script.')),{once:true});
+      script.addEventListener('error',()=>finish(new Error('The JaaS host rejected or could not deliver the script on attempt '+attempt+'.')),{once:true});
       document.head.appendChild(script);
     });
     try{
-      for(const src of sources){
-        try{await loadOne(src);window.__GGM_JAAS_LOAD_PROMISE=null;resolve();return;}
-        catch(error){console.warn('GGM JaaS loader attempt failed:',src,error.message);}
+      let lastError=null;
+      for(let attempt=1;attempt<=3;attempt++){
+        try{await loadOne(attempt);window.__GGM_JAAS_LOAD_PROMISE=null;resolve();return;}
+        catch(error){lastError=error;console.warn('GGM JaaS load attempt '+attempt+' failed:',error.message);if(attempt<3)await new Promise(r=>setTimeout(r,700*attempt));}
       }
-      throw new Error('JaaS could not be reached from this connection. Open the site in Chrome, disable data-saving/content blockers for gideon900.github.io, and try Wi-Fi or another network. Your conference account and API keys have not been changed.');
+      throw new Error('The JaaS meeting service is not responding through this network/VPN. The website retried the official JaaS endpoint three times. Your Google sign-in, conference tickets, room permissions and API keys are unchanged. Keep Proton VPN on and try again shortly; if it continues, this VPN connection may be filtering 8x8.vc. ('+(lastError?.message||'Network error')+')');
     }catch(error){window.__GGM_JAAS_LOAD_PROMISE=null;reject(error);}
   });
   return window.__GGM_JAAS_LOAD_PROMISE;
