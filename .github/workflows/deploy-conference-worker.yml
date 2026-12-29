@@ -34,6 +34,7 @@ jobs:
       - name: Install Daily API key as Worker secret
         shell: bash
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           DAILY_API_KEY: ${{ secrets.DAILY_API_KEY }}
         run: |
           set -euo pipefail
