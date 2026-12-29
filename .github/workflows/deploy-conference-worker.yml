@@ -16,7 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Validate deployment secrets
         shell: bash
         env:
@@ -26,14 +25,12 @@ jobs:
           set -euo pipefail
           test -n "${CF_TOKEN:-}" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret."; exit 1; }
           test -n "${DAILY_KEY:-}" || { echo "::error::Missing DAILY_API_KEY repository secret."; exit 1; }
-
       - name: Deploy Daily conference token Worker
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: d02388a514ce5c0c4626fb4e95522e2f
           command: deploy --config workers/conference-token/wrangler.toml
-
       - name: Install Daily API key as Worker secret
         shell: bash
         env:
