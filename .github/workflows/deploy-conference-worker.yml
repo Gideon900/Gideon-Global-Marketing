@@ -20,22 +20,12 @@ jobs:
         shell: bash
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          DAILY_KEY: ${{ secrets.DAILY_API_KEY }}
         run: |
           set -euo pipefail
           test -n "${CF_TOKEN:-}" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret."; exit 1; }
-          test -n "${DAILY_KEY:-}" || { echo "::error::Missing DAILY_API_KEY repository secret."; exit 1; }
       - name: Deploy Daily conference token Worker
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: d02388a514ce5c0c4626fb4e95522e2f
           command: deploy --config workers/conference-token/wrangler.toml
-      - name: Install Daily API key as Worker secret
-        shell: bash
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          DAILY_API_KEY: ${{ secrets.DAILY_API_KEY }}
-        run: |
-          set -euo pipefail
-          printf '%s' "$DAILY_API_KEY" | npx --yes wrangler@4 secret put DAILY_API_KEY --config workers/conference-token/wrangler.toml
