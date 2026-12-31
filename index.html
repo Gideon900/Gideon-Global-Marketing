@@ -1549,6 +1549,8 @@ $('googleLoginBtn').addEventListener('click',async()=>{
   let message='Google sign-in failed ('+code+'): '+(error.message||'Please try again.');
   if(code==='auth/unauthorized-domain'){
    message='Website domain not authorized. Add gideon900.github.io in Firebase Console → Authentication → Settings → Authorized domains.';
+  }else if(code==='auth/network-request-failed'){
+   message='Firebase could not reach its Authentication server. Check your internet connection, disable VPN/ad-blocking or Private DNS temporarily, and open this site directly in Chrome. If it still fails on another network, check Firebase Console: Authentication must be enabled, the Web API key must allow Identity Toolkit API, and gideon900.github.io must be an authorised domain. This is a network/service connection error, not a conference-room error.';
   }else if(code==='auth/invalid-api-key'||code==='auth/api-key-not-valid'){
    message='Firebase rejected the website API key. Check the Web app API key in Firebase Project settings and its API restrictions.';
   }else if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment'){
