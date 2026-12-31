@@ -149,6 +149,20 @@ async function ensureDailyRoom(room, apiKey) {
 
 export default {
   async fetch(request, env) {
+    // Public, read-only diagnostic: confirms the deployed Worker is reachable
+    // without exposing credentials or creating a meeting.
+    if (request.method === "GET") {
+      const origin = request.headers.get("Origin");
+      if (origin && origin !== SITE_ORIGIN) return reply(403, { error: "This website is not authorised to use the conference service." });
+      return reply(200, {
+        service: "Gideon Global Marketing Daily conference token service",
+        status: "online",
+        dailyApiKeyConfigured: Boolean(env.DAILY_API_KEY),
+        firebaseProject: PROJECT,
+        databaseConfigured: Boolean(DATABASE),
+        timestamp: new Date().toISOString()
+      });
+    }
     if (request.method === "OPTIONS") {
       const origin = request.headers.get("Origin");
       if (origin && origin !== SITE_ORIGIN) return new Response(null, { status: 403, headers: CORS });
