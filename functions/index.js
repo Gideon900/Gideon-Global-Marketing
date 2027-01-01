@@ -95,13 +95,31 @@ exports.createJaasToken = onCall(
     };
 
     let privateKey = jaasPrivateKey.value();
-    if (!privateKey) throw new HttpsError("failed-precondition", "JaaS signing key is not configured on the server.");
-    privateKey = privateKey.replace(/\\n/g, "\n");
-    const token = jwt.sign(payload, privateKey, {
-      algorithm: "RS256",
-      keyid: API_KEY_ID,
-      header: { typ: "JWT" }
-    });
+    if (!privateKey) {
+      throw new HttpsError("failed-precondition", "JaaS signing key is not configured. The JAAS_PRIVATE_KEY secret must be deployed.");
+    }
+    privateKey = privateKey.replace(/\\n/g, "\n").trim();
+    let signingKey;
+    try {
+      signingKey = require("node:crypto").createPrivateKey(privateKey);
+      if (signingKey.asymmetricKeyType !== "rsa") {
+        throw new Error("The configured JaaS key is not an RSA private key.");
+      }
+    } catch (keyError) {
+      console.error("GGM JaaS private-key validation failed:", keyError.message);
+      throw new HttpsError("failed-precondition", "The JaaS signing key is invalid. Recheck the JAAS_PRIVATE_KEY GitHub secret against the JaaS private .pk key.");
+    }
+    let token;
+    try {
+      token = jwt.sign(payload, signingKey, {
+        algorithm: "RS256",
+        keyid: API_KEY_ID,
+        header: { typ: "JWT" }
+      });
+    } catch (signError) {
+      console.error("GGM JaaS token signing failed:", signError.message);
+      throw new HttpsError("internal", "The JaaS token could not be signed. Check the JaaS API Key ID and RSA private key pairing.");
+    }
     return { token, appId: APP_ID, room, moderator: role === "moderator" };
   }
 );
