@@ -101,12 +101,14 @@ async function queryDocuments(idToken, collectionName, filters) {
 function base64Url(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
 
 function pemBytes(pem) {
-  const clean = String(pem || "").replace(/-----BEGIN [^-]+-----/g, "")
-    .replace(/-----END [^-]+-----/g, "").replace(/\\s/g, "");
+  const clean = String(pem || "").trim().replace(/^["\']|["\']$/g, "")
+    .replace(/\\r\\n|\\n|\\r/g, "")
+    .replace(/-----BEGIN [^-]+-----/g, "")
+    .replace(/-----END [^-]+-----/g, "").replace(/\s/g, "");
   const binary = atob(clean);
   return Uint8Array.from(binary, c => c.charCodeAt(0));
 }
