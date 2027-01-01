@@ -2,6 +2,13 @@ name: Deploy JaaS conference token service
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'functions/index.js'
+      - 'functions/package.json'
+      - 'functions/package-lock.json'
+      - '.github/workflows/deploy-jaas.yml'
 
 permissions:
   contents: read
