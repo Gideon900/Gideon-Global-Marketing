@@ -5,3 +5,19 @@
 name = "ggm-conference-token"
 main = "workers/conference-token/index.js"
 compatibility_date = "2026-12-26"
+
+# Keep Worker observability disabled; Wrangler config overrides dashboard toggles.
+[observability]
+enabled = false
+
+[observability.logs]
+enabled = false
+invocation_logs = false
+persist = false
+
+[observability.traces]
+enabled = false
+persist = false
+
+[observability.issues]
+enabled = false
