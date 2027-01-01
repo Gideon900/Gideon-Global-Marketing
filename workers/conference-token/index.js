@@ -3,6 +3,8 @@ const PROJECT = "gen-lang-client-0229422047";
 const DATABASE = "ai-studio-android-gideongl-02f056c4-827b-41d4-a86b-025033c197d6";
 const FIREBASE_API_KEY = "AIzaSyB0a7H56jjzJIjXzk1NB0crM9TFbPHQPWA";
 const DAILY_DOMAIN = "gideonglobal.daily.co";
+const JAAS_APP_ID = "vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec";
+const JAAS_API_KEY_ID = "vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec/65228e";
 const SITE_ORIGIN = "https://gideon900.github.io";
 const CORS = {
   "Access-Control-Allow-Origin": SITE_ORIGIN,
@@ -96,6 +98,92 @@ async function queryDocuments(idToken, collectionName, filters) {
     .map(item => item.document.fields || {});
 }
 
+function base64Url(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+}
+
+function pemBytes(pem) {
+  const clean = String(pem || "").replace(/-----BEGIN [^-]+-----/g, "")
+    .replace(/-----END [^-]+-----/g, "").replace(/\\s/g, "");
+  const binary = atob(clean);
+  return Uint8Array.from(binary, c => c.charCodeAt(0));
+}
+
+function derLength(length) {
+  if (length < 128) return Uint8Array.of(length);
+  const bytes = [];
+  while (length > 0) { bytes.unshift(length & 255); length >>>= 8; }
+  return Uint8Array.of(0x80 | bytes.length, ...bytes);
+}
+
+function der(tag, value) {
+  const length = derLength(value.length);
+  const out = new Uint8Array(1 + length.length + value.length);
+  out[0] = tag; out.set(length, 1); out.set(value, 1 + length.length);
+  return out;
+}
+
+function pkcs8Bytes(pem) {
+  const raw = pemBytes(pem);
+  if (/-----BEGIN PRIVATE KEY-----/.test(pem)) return raw;
+  if (!/-----BEGIN RSA PRIVATE KEY-----/.test(pem)) {
+    throw new Error("The JaaS private key must be a PKCS#8 or PKCS#1 RSA PEM key.");
+  }
+  const algorithm = Uint8Array.of(0x30,0x0d,0x06,0x09,0x2a,0x86,0x48,0x86,0xf7,0x0d,0x01,0x01,0x01,0x05,0x00);
+  const version = Uint8Array.of(0x02,0x01,0x00);
+  const octets = der(0x04, raw);
+  const body = new Uint8Array(version.length + algorithm.length + octets.length);
+  body.set(version); body.set(algorithm, version.length); body.set(octets, version.length + algorithm.length);
+  return der(0x30, body);
+}
+
+async function createJaasToken(user, email, room, moderator, env) {
+  const privatePem = env.JITSI_PRIVATE_KEY || env.JAAS_PRIVATE_KEY;
+  if (!privatePem) throw new HttpError(503, "Cloudflare is missing JITSI_PRIVATE_KEY or JAAS_PRIVATE_KEY. Add the existing JaaS RSA private key as a Worker secret.");
+  const keyBytes = pkcs8Bytes(privatePem);
+  let key;
+  try {
+    key = await crypto.subtle.importKey("pkcs8", keyBytes, {
+      name: "RSASSA-PKCS1-v1_5", hash: "SHA-256"
+    }, false, ["sign"]);
+  } catch (error) {
+    console.error("JaaS RSA key import failed:", error.message);
+    throw new HttpError(503, "The Cloudflare JaaS private key could not be imported. Check that the secret contains the matching RSA private .pk key.");
+  }
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: "RS256", typ: "JWT", kid: JAAS_API_KEY_ID };
+  const payload = {
+    aud: "jitsi", iss: "chat", sub: JAAS_APP_ID, room,
+    nbf: now - 5, exp: now + 3600,
+    context: {
+      user: {
+        id: String(user.localId).slice(0, 36),
+        name: String(user.displayName || email || "GGM attendee").slice(0, 80),
+        email,
+        moderator: moderator === true
+      },
+      features: {
+        recording: false, livestreaming: false, transcription: false,
+        "outbound-call": false
+      }
+    }
+  };
+  const encode = value => base64Url(new TextEncoder().encode(JSON.stringify(value)));
+  const signingInput = encode(header) + "." + encode(payload);
+  const signature = await crypto.subtle.sign(
+    "RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(signingInput)
+  );
+  return {
+    token: signingInput + "." + base64Url(new Uint8Array(signature)),
+    appId: JAAS_APP_ID,
+    room,
+    moderator: moderator === true,
+    provider: "jaas"
+  };
+}
+
 async function daily(path, apiKey, method = "GET", body) {
   const response = await request("https://api.daily.co/v1" + path, {
     method,
@@ -174,10 +262,6 @@ export default {
     if (origin && origin !== SITE_ORIGIN) return reply(403, { error: "This website is not authorised to use the conference service." });
 
     try {
-      if (!env.DAILY_API_KEY) {
-        throw new HttpError(503, "Cloudflare Worker secret DAILY_API_KEY is missing.");
-      }
-
       const authorization = request.headers.get("Authorization") || "";
       const idToken = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
       if (!idToken) throw new HttpError(401, "Sign in with Google before opening or joining a conference.");
@@ -233,6 +317,13 @@ export default {
         }
       }
 
+      const provider = String(body.provider || "jaas").toLowerCase();
+      if (provider === "jaas" || provider === "jitsi") {
+        const meeting = await createJaasToken(user, email, room, isCeo, env);
+        return reply(200, meeting);
+      }
+      if (provider !== "daily") throw new HttpError(400, "Unsupported conference provider.");
+      if (!env.DAILY_API_KEY) throw new HttpError(503, "Cloudflare Worker secret DAILY_API_KEY is missing.");
       const roomData = await ensureDailyRoom(room, env.DAILY_API_KEY);
       const tokenData = await daily("/meeting-tokens", env.DAILY_API_KEY, "POST", {
         properties: {
@@ -245,14 +336,11 @@ export default {
           enable_screenshare: true
         }
       });
-
       if (!tokenData.token) throw new HttpError(502, "Daily did not return a meeting token. Check the Daily API account and key.");
       return reply(200, {
-        token: tokenData.token,
-        room,
+        token: tokenData.token, room,
         url: roomData.url || ("https://" + DAILY_DOMAIN + "/" + room),
-        domain: DAILY_DOMAIN,
-        moderator: isCeo
+        domain: DAILY_DOMAIN, moderator: isCeo, provider: "daily"
       });
     } catch (error) {
       const status = Number.isInteger(error.status) ? error.status : 500;
