@@ -1,0 +1,7 @@
+# Root Wrangler configuration for the Daily conference token Worker.
+# Cloudflare's configured deploy command is `npx wrangler deploy` from the repository root.
+# Keep the Pages Functions directory in the repository; this config explicitly selects
+# the standalone Worker entry point so Wrangler does not try to migrate Pages Functions.
+name = "ggm-conference-token"
+main = "workers/conference-token/index.js"
+compatibility_date = "2026-12-26"
