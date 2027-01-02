@@ -2,7 +2,6 @@ const CEO_EMAIL = "agchu30@gmail.com";
 const PROJECT = "gen-lang-client-0229422047";
 const DATABASE = "ai-studio-android-gideongl-02f056c4-827b-41d4-a86b-025033c197d6";
 const FIREBASE_API_KEY = "AIzaSyB0a7H56jjzJIjXzk1NB0crM9TFbPHQPWA";
-const DAILY_DOMAIN = "gideonglobal.daily.co";
 const JAAS_APP_ID = "vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec";
 const JAAS_API_KEY_ID = "vpaas-magic-cookie-ee96786fd1504606ac1ac525946ec8ec/65228e";
 const SITE_ORIGIN = "https://gideon900.github.io";
@@ -200,56 +199,6 @@ async function createJaasToken(user, email, room, moderator, env) {
   };
 }
 
-async function daily(path, apiKey, method = "GET", body) {
-  const response = await request("https://api.daily.co/v1" + path, {
-    method,
-    headers: {
-      Authorization: "Bearer " + apiKey,
-      "Content-Type": "application/json"
-    },
-    ...(body ? { body: JSON.stringify(body) } : {})
-  }, "Daily video service");
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const message = data.info || data.error || data.message || ("Daily API HTTP " + response.status);
-    const status = response.status === 401 || response.status === 403
-      ? 502
-      : response.status === 404 ? 404
-      : response.status === 429 ? 503
-      : response.status >= 500 ? 502
-      : 502;
-    throw new HttpError(status, "Daily service: " + message);
-  }
-  return data;
-}
-
-async function ensureDailyRoom(room, apiKey) {
-  try {
-    return await daily("/rooms/" + encodeURIComponent(room), apiKey);
-  } catch (error) {
-    if (error.status !== 404) throw error;
-  }
-
-  try {
-    return await daily("/rooms", apiKey, "POST", {
-      name: room,
-      privacy: "private",
-      properties: {
-        exp: Math.floor(Date.now() / 1000) + 28800,
-        enable_chat: true,
-        enable_screenshare: true,
-        start_video_off: true,
-        start_audio_off: true
-      }
-    });
-  } catch (error) {
-    // A simultaneous host/participant request may have created this room.
-    if (error.message.includes("already exists") || error.message.includes("Room name is already in use")) {
-      return await daily("/rooms/" + encodeURIComponent(room), apiKey);
-    }
-    throw error;
-  }
-}
 
 export default {
   async fetch(request, env) {
@@ -259,9 +208,11 @@ export default {
       const origin = request.headers.get("Origin");
       if (origin && origin !== SITE_ORIGIN) return reply(403, { error: "This website is not authorised to use the conference service." });
       return reply(200, {
-        service: "Gideon Global Marketing Daily conference token service",
+        service: "Gideon Global Marketing Jitsi conference token service",
         status: "online",
-        dailyApiKeyConfigured: Boolean(env.DAILY_API_KEY),
+        provider: "jitsi-jaas",
+        jitsiPrivateKeyConfigured: Boolean(env.JITSI_PRIVATE_KEY || env.JAAS_PRIVATE_KEY),
+        jaasAppIdConfigured: Boolean(JAAS_APP_ID && JAAS_API_KEY_ID),
         firebaseProject: PROJECT,
         databaseConfigured: Boolean(DATABASE),
         timestamp: new Date().toISOString()
@@ -333,36 +284,17 @@ export default {
         }
       }
 
-      const provider = String(body.provider || "jaas").toLowerCase();
-      if (provider === "jaas" || provider === "jitsi") {
-        const meeting = await createJaasToken(user, email, room, isCeo, env);
-        return reply(200, meeting);
+      const provider = String(body.provider || "jitsi").toLowerCase();
+      if (provider !== "jitsi" && provider !== "jaas") {
+        throw new HttpError(410, "Daily meetings have been retired. This service now supports Jitsi only.");
       }
-      if (provider !== "daily") throw new HttpError(400, "Unsupported conference provider.");
-      if (!env.DAILY_API_KEY) throw new HttpError(503, "Cloudflare Worker secret DAILY_API_KEY is missing.");
-      const roomData = await ensureDailyRoom(room, env.DAILY_API_KEY);
-      const tokenData = await daily("/meeting-tokens", env.DAILY_API_KEY, "POST", {
-        properties: {
-          room_name: room,
-          is_owner: isCeo,
-          user_name: String(user.displayName || email || "GGM attendee").slice(0, 80),
-          user_id: String(user.localId).slice(0, 36),
-          exp: Math.floor(Date.now() / 1000) + 3600,
-          eject_at_token_exp: true,
-          enable_screenshare: true
-        }
-      });
-      if (!tokenData.token) throw new HttpError(502, "Daily did not return a meeting token. Check the Daily API account and key.");
-      return reply(200, {
-        token: tokenData.token, room,
-        url: roomData.url || ("https://" + DAILY_DOMAIN + "/" + room),
-        domain: DAILY_DOMAIN, moderator: isCeo, provider: "daily"
-      });
+      const meeting = await createJaasToken(user, email, room, isCeo, env);
+      return reply(200, meeting);
     } catch (error) {
       const status = Number.isInteger(error.status) ? error.status : 500;
       console.error("GGM conference token error:", error.message);
       return reply(status, {
-        error: error.message || "Daily conference token service failed."
+        error: error.message || "Jitsi conference token service failed."
       });
     }
   }
