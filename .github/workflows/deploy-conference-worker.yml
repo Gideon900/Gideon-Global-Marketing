@@ -1,4 +1,4 @@
-name: Deploy Gideon Global Daily conference Worker
+name: Deploy Gideon Global Jitsi conference Worker
 
 on:
   workflow_dispatch:
@@ -23,7 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "${CF_TOKEN:-}" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret."; exit 1; }
-      - name: Deploy Daily conference token Worker
+      - name: Deploy Jitsi conference token Worker
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
