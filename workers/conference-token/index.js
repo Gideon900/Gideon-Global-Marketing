@@ -105,11 +105,25 @@ function base64Url(bytes) {
 }
 
 function pemBytes(pem) {
-  const clean = String(pem || "").trim().replace(/^["\']|["\']$/g, "")
+  // Normalise PEM, escaped PEM and URL-safe/unpadded base64 before decoding.
+  let clean = String(pem || "").trim().replace(/^["']|["']$/g, "")
     .replace(/\\r\\n|\\n|\\r/g, "")
     .replace(/-----BEGIN [^-]+-----/g, "")
-    .replace(/-----END [^-]+-----/g, "").replace(/\s/g, "");
-  const binary = atob(clean);
+    .replace(/-----END [^-]+-----/g, "")
+    .replace(/\s/g, "")
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+  clean = clean.replace(/=+$/g, "");
+  if (!clean || !/^[A-Za-z0-9+/]+$/.test(clean) || clean.length % 4 === 1) {
+    throw new HttpError(503, "The JaaS private-key secret is not valid PEM/base64. Re-enter the complete RSA private key, including its BEGIN and END lines, as the JITSI_PRIVATE_KEY Worker secret.");
+  }
+  clean += "=".repeat((4 - (clean.length % 4)) % 4);
+  let binary;
+  try {
+    binary = atob(clean);
+  } catch {
+    throw new HttpError(503, "The JaaS private-key secret could not be decoded. Re-enter the complete RSA private key as the JITSI_PRIVATE_KEY Worker secret.");
+  }
   return Uint8Array.from(binary, c => c.charCodeAt(0));
 }
 
