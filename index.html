@@ -2339,5 +2339,6 @@ document.querySelectorAll('.nav-programs .program-menu a').forEach(function(link
  const roomFromLink=new URLSearchParams(location.search).get('room');if(roomFromLink&&input)input.value=roomFromLink;
  join.addEventListener('click',()=>{let room;try{room=normaliseRoom(input.value);}catch(e){status.textContent=e.message;return;}openRoom(room);});
 })();
+</script>
 </body>
 </html>
